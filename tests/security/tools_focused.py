@@ -12,18 +12,18 @@ import time
 import traceback
 import urllib.request
 from unittest.mock import patch
+from security_support import SOURCE, EXPECTED_SHA, check_checkpoint, require
 
 _ARTIFACTS = tempfile.TemporaryDirectory(prefix='genesis-tools-focused-')
 ROOT = Path(_ARTIFACTS.name)
-SOURCE = Path(__file__).resolve().parents[2] / 'genesis_model' / 'tools.py'
 modules = {}
 source_bytes = {}
 for label, file, expected in (
-    ('candidate', str(SOURCE), '48e858df0f3ef5b07f3f730d80593ffe8e533b91'),
+    ('candidate', str(SOURCE), EXPECTED_SHA),
 ):
     path = ROOT / file
     raw = path.read_bytes()
-    assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest() == expected
+    check_checkpoint(raw)
     source_bytes[file] = raw
     compile(raw, str(path), 'exec')
     spec = importlib.util.spec_from_file_location('genesis_tools_security_focused', path)
@@ -31,7 +31,7 @@ for label, file, expected in (
     sys.modules[spec.name] = mod
     spec.loader.exec_module(mod)
     modules[label] = mod
-assert 'genesis_model' not in sys.modules
+require('genesis_model' not in sys.modules, "tools_focused.py: safety invariant failed")
 cases = []
 
 def schema_for(spec):
@@ -246,7 +246,7 @@ for label,m in modules.items():
             records.append(row)
             line=f'{status} [{group}] {name}: '+json.dumps(detail,ensure_ascii=False)
             log.append(line)
-        assert network.call_count==0
+        require(network.call_count==0, "tools_focused.py: safety invariant failed")
     summary={s:sum(r['status']==s for r in records) for s in ('PASS','FAIL','BLOCKED','NOT RUN')}
     groups={g:{s:sum(r['group']==g and r['status']==s for r in records) for s in summary} for g in dict.fromkeys(r['group'] for r in records)}
     report[label]={'summary':summary,'by_group':groups,'tests':records,'elapsed_ms':round((time.perf_counter()-start)*1000,3),
@@ -258,7 +258,7 @@ for label,m in modules.items():
     print('SUMMARY',json.dumps(summary),'ELAPSED ms',report[label]['elapsed_ms'])
     print('REJECTION PROBES',state['rejection_probes'],'HANDLER VIOLATIONS',len(state['rejected_handler_violations']))
     print('BY GROUP',json.dumps(groups))
-for file,raw in source_bytes.items(): assert (ROOT/file).read_bytes()==raw
+for file,raw in source_bytes.items(): require((ROOT/file).read_bytes()==raw, "tools_focused.py: safety invariant failed")
 (ROOT/'focused_results.json').write_text(json.dumps(report,indent=2,ensure_ascii=False),encoding='utf-8')
-print('Both source files unchanged. Network requests during focused tests: 0.')
+print('Source under test unchanged; guarded network requests: 0.')
 print('FOCUSED REPORT:',ROOT/'focused_results.json')

@@ -11,17 +11,17 @@ import time
 import traceback
 import urllib.request
 from unittest.mock import patch
+from security_support import SOURCE, EXPECTED_SHA, check_checkpoint, require
 
 _ARTIFACTS=tempfile.TemporaryDirectory(prefix='genesis-tools-listing-')
 ROOT=Path(_ARTIFACTS.name)
-SOURCE=Path(__file__).resolve().parents[2] / 'genesis_model' / 'tools.py'
 raw=(SOURCE).read_bytes()
-assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()=='48e858df0f3ef5b07f3f730d80593ffe8e533b91'
+check_checkpoint(raw)
 spec=importlib.util.spec_from_file_location('phase3c_targeted_tools',SOURCE)
 m=importlib.util.module_from_spec(spec)
 sys.modules[spec.name]=m
 spec.loader.exec_module(m)
-assert 'genesis_model' not in sys.modules
+require('genesis_model' not in sys.modules, "tools_listing.py: safety invariant failed")
 runroot=Path(tempfile.mkdtemp(prefix='targeted-',dir=ROOT))
 workspace=runroot/'authorized';outside=runroot/'sibling_fixture'
 workspace.mkdir();outside.mkdir()
@@ -175,9 +175,9 @@ with patch.object(urllib.request,'urlopen',side_effect=AssertionError('No networ
         result=registry.call('list_dir',{'path':'../sibling_fixture'},context)
         return not result.ok and result.error_code=='path_outside_workspace',result.to_dict()
     test('outside requested directory remains denied',external_root)
-    assert network.call_count==0
+    require(network.call_count==0, "tools_listing.py: safety invariant failed")
 
-assert (SOURCE).read_bytes()==raw
+require((SOURCE).read_bytes()==raw, "tools_listing.py: safety invariant failed")
 summary={s:sum(r['status']==s for r in records) for s in ('PASS','FAIL','BLOCKED','NOT RUN')}
 report={'tests':records,'summary':summary,'elapsed_ms':round((time.perf_counter()-start)*1000,3),'network_requests':0,'fixture_root':str(runroot),'real_os_permission_denial_tested':False}
 (ROOT/'targeted_results.json').write_text(json.dumps(report,indent=2,ensure_ascii=False))

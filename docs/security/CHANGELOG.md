@@ -1,5 +1,21 @@
 # Native tool security development changelog
 
+## Phase 3F: confined search and always-active test integrity
+
+- Replace implicit recursive glob descent with checked per-entry traversal.
+- Omit outside, broken, looped, inaccessible and non-regular targets; preserve
+  internal file links and explicit confined directory-alias roots.
+- Preserve the 144 behavioral checks and add 42 bounded regressions, including
+  real listing truncation and independent approval-policy arms.
+- Centralize reviewed source hashes; separate attestation and behavior modes;
+  keep critical safety guards effective under Python -O.
+- Preserve sanitized failure details and accurate execution-platform metadata.
+- Correct stale comments without changing the native protocol or tool permissions.
+- Verify 186 PASS in normal and optimized CPython 3.14.7 on iPadOS; all 16
+  preservation checks pass in each. Other platforms and actual OS permissions
+  remain unverified. No merge, deployment or production-model changes.
+- Retain every historical Phase 3C report, review document and patch unchanged.
+
 ## Phase 3C / Phase 3D preservation checkpoint
 
 - Preserve the exact tested Phase 3C `genesis_model/tools.py` candidate.

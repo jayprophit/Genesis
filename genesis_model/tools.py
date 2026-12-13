@@ -10,7 +10,7 @@ Invariants:
   * the registry validates arguments before a handler runs;
   * path tools are confined to an explicit workspace;
   * risky tools require an approval decision;
-  * every call returns a structured result and an audit record.
+  * every registry call returns a structured result; callers own audit persistence.
 """
 from __future__ import annotations
 
@@ -167,8 +167,7 @@ _JSON_TYPES = {
 }
 
 
-# PROPOSED REPLACEMENT: _validate_arguments and new private helpers.
-# This text is for review only; it has not been applied or executed.
+# Closed, dependency-free schema subset; not a complete JSON Schema validator.
 def _is_json_number(value: Any) -> bool:
     return type(value) in (int, float) and (
         not isinstance(value, float) or math.isfinite(value)
@@ -405,16 +404,53 @@ def write_file(arguments: dict[str, Any], context: ToolContext) -> dict[str, Any
 
 def search_files(arguments: dict[str, Any], context: ToolContext) -> dict[str, Any]:
     import fnmatch
+    import stat
 
     pattern = str(arguments.get("pattern", "*"))
-    root = context.resolve(str(arguments.get("path", ".")))
+    try:
+        root = context.resolve(str(arguments.get("path", ".")))
+        if not root.is_dir():
+            raise ToolError("not_a_directory", "search root is not a directory")
+    except (OSError, RuntimeError) as exc:
+        raise ToolError("path_unavailable", "search root cannot be resolved") from exc
     limit = int(arguments.get("limit", 50))
     matches = []
-    for path in root.rglob("*"):
-        if path.is_file() and fnmatch.fnmatch(path.name, pattern):
-            matches.append(str(path.relative_to(context.workspace)))
-            if len(matches) >= limit:
-                break
+    pending = [root]
+    visited = set()
+    while pending:
+        directory = pending.pop()
+        try:
+            checked_dir = context.resolve(str(directory.relative_to(context.workspace)))
+            if checked_dir in visited:
+                continue
+            visited.add(checked_dir)
+            for path in checked_dir.iterdir():
+                try:
+                    checked = context.resolve(str(path.relative_to(context.workspace)))
+                    info = checked.stat()
+                except ToolError as exc:
+                    if exc.code == "path_outside_workspace":
+                        continue
+                    raise
+                except (OSError, RuntimeError):
+                    continue
+                if stat.S_ISREG(info.st_mode):
+                    if fnmatch.fnmatch(path.name, pattern):
+                        matches.append(str(path.relative_to(context.workspace)))
+                        if len(matches) >= limit:
+                            return {"matches": matches}
+                elif stat.S_ISDIR(info.st_mode) and checked == path:
+                    # Match rglob's no-directory-symlink-recursion policy.
+                    # A confined directory alias can still be an explicit root.
+                    pending.append(checked)
+        except ToolError as exc:
+            if exc.code == "path_outside_workspace":
+                continue
+            raise
+        except (OSError, RuntimeError) as exc:
+            if directory == root:
+                raise ToolError("path_unavailable", "search root cannot be listed") from exc
+            continue  # Inaccessible/disappearing nested entries are omitted.
     return {"matches": matches}
 
 
@@ -522,8 +558,8 @@ def parse_tool_calls(text: str) -> list[ToolCall]:
     """Extract tool proposals from model output.
 
     Accepts the native control-token form and a fenced JSON fallback (useful for
-    small models still learning the exact format). Malformed blocks are ignored
-    and surfaced by the caller as a format error.
+    small models still learning the exact format). Malformed blocks are ignored;
+    callers must explicitly distinguish format errors from ordinary answers.
     """
     calls: list[ToolCall] = []
     for match in TOOL_CALL_RE.finditer(text):

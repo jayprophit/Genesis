@@ -1,0 +1,5 @@
+# Scoped byte-stable security checkpoint files.
+/genesis_model/tools.py text eol=lf
+/tests/security/*.py text eol=lf
+/tests/security/checkpoint.json text eol=lf
+/docs/security/*.patch text eol=lf

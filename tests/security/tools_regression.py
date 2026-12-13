@@ -10,20 +10,19 @@ import time
 import traceback
 import urllib.request
 from unittest.mock import patch
+from security_support import SOURCE, EXPECTED_SHA, check_checkpoint, require
 
 _ARTIFACTS = tempfile.TemporaryDirectory(prefix='genesis-tools-regression-')
 ROOT = Path(_ARTIFACTS.name)
-SOURCE = Path(__file__).resolve().parents[2] / 'genesis_model' / 'tools.py'
-EXPECTED_SHA = '48e858df0f3ef5b07f3f730d80593ffe8e533b91'
 raw = SOURCE.read_bytes()
 sha = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()
-assert sha == EXPECTED_SHA
+check_checkpoint(raw)
 compile(raw, str(SOURCE), 'exec')
 spec = importlib.util.spec_from_file_location('genesis_phase3a_tools', SOURCE)
 m = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = m
 spec.loader.exec_module(m)
-assert 'genesis_model' not in sys.modules
+require('genesis_model' not in sys.modules, "tools_regression.py: safety invariant failed")
 run_root = Path(tempfile.mkdtemp(prefix='run-', dir=ROOT))
 workspace = run_root / 'authorized'
 sibling = run_root / 'sibling_fixture'
@@ -178,7 +177,7 @@ def structured():
     expected_keys={'name','ok','output','error','error_code','duration_ms'}
     return set(data)==expected_keys and result.duration_ms>=0 and rendered.startswith('<|tool_result|>') and rendered.endswith('<|/tool_result|>') and json.loads(rendered[len('<|tool_result|>'):-len('<|/tool_result|>')])==data, data
 test('Preserve','structured errors and result rendering',structured)
-test('Preserve','original source unchanged',lambda:(SOURCE.read_bytes()==raw,sha))
+test('Preserve','source under test unchanged',lambda:(SOURCE.read_bytes()==raw,sha))
 summary={s:sum(r['status']==s for r in records) for s in ('PASS','FAIL','BLOCKED','NOT RUN')}
 groups={g:{s:sum(r['status']==s and r['group']==g for r in records) for s in ('PASS','FAIL','BLOCKED','NOT RUN')} for g in dict.fromkeys(r['group'] for r in records)}
 report={'source_sha':sha,'python':sys.version,'tests':records,'summary':summary,'by_group':groups,
