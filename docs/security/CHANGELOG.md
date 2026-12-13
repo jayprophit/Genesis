@@ -1,5 +1,16 @@
 # Native tool security development changelog
 
+## Phase 3G: hosted cross-platform verification infrastructure
+
+- Add a read-only, immutable-action-pinned GitHub Actions workflow: 15 security
+  jobs across Linux/Windows/macOS and Python 3.10-3.14, normal and optimized modes.
+- Add three separate Python 3.12 CPU package jobs with reviewed primary dependency
+  pins and 24 existing tests; neural training and optimizer updates are prohibited.
+- Preserve actual platform/source/count evidence, including FAIL/BLOCKED/NOT RUN;
+  unsupported symlink/dependency setup cannot silently become a passing job.
+- Keep the 186 security checks, tools source and historical reports unchanged.
+- Hosted outcomes are pending at workflow introduction; no deployment or merge.
+
 ## Phase 3F: confined search and always-active test integrity
 
 - Replace implicit recursive glob descent with checked per-entry traversal.
