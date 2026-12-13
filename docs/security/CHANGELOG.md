@@ -1,5 +1,13 @@
 # Native tool security development changelog
 
+## Phase 3G: platform-native path comparisons
+
+- Diagnose the second run's Windows search comparison failures after all 144
+  original checks passed; correct POSIX-only expected strings using Path.
+- Strengthen negative subtree checks using path components on every OS.
+- Preserve native API output, all 186 checks and production source unchanged;
+  obtain new hosted evidence rather than accepting the earlier failures.
+
 ## Phase 3G: first hosted failures and test-only portability correction
 
 - Preserve the first 18-job hosted run: 5 PASS / 13 FAIL; all three real CPU

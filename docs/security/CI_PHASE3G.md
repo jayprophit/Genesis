@@ -114,3 +114,18 @@ Resolver internals remain outside this narrow instrumentation claim, as already
 documented before the correction. All 186 cases and all safety assertions remain;
 there is no production-source or checkpoint-hash change. Both modes passed on
 iPad after the test-only correction. Hosted rerun evidence is still required.
+
+
+## Second hosted run: native path representation
+
+Rerun commit: `6f6751422290c788479b6c9418672285077688c3`.
+Run: https://github.com/jayprophit/Genesis/actions/runs/49134635392 .
+All five Linux security versions passed after resolver-phase instrumentation.
+Windows then passed the original 144 checks and reached the added search cases;
+three comparisons incorrectly expected POSIX strings instead of native Windows
+relative paths. Actual results contained the correct nested files with backslash
+separators, not an escape or missing file. Expected paths now use str(Path(...));
+negative subtree comparisons use path components, which also closes a potential
+Windows false-positive in the test itself. Raw tool output and production behavior
+are unchanged. All 186 cases and exact refusal codes remain. Both iPad modes
+passed again; a further hosted run is required for final evidence.

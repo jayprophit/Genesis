@@ -72,7 +72,7 @@ def absent(names):
     require_links()
     r = search()
     matches = r.output.get('matches',[]) if r.ok else []
-    return r.ok and not any(name in matches or any(p.startswith(name+'/') for p in matches) for name in names), r.to_dict()
+    return r.ok and not any(name in matches or any(Path(p).parts and Path(p).parts[0]==name for p in matches) for name in names), r.to_dict()
 
 # 01-05: no outside, broken or looped entry returned.
 test('outside file link omitted', lambda: absent(['outside_file.txt']))
@@ -88,16 +88,16 @@ test('valid internal file link retained', internal_file)  # 06
 
 def internal_root():
     require_links();r=search('*.txt','inside_dir')
-    return r.ok and r.output['matches']==['nested/inner.txt'],r.to_dict()
+    return r.ok and r.output['matches']==[str(Path('nested/inner.txt'))],r.to_dict()
 test('valid internal directory alias as explicit root',internal_root)  # 07
 
 def no_alias_descent():
     require_links();r=search('inner.txt')
-    return r.ok and r.output['matches']==['nested/inner.txt'],r.to_dict()
+    return r.ok and r.output['matches']==[str(Path('nested/inner.txt'))],r.to_dict()
 test('directory aliases not recursively followed',no_alias_descent)  # 08
 
 def nested():
-    r=search('*.md');return r.ok and 'nested/deeper/deep.md' in r.output['matches'],r.to_dict()
+    r=search('*.md');return r.ok and str(Path('nested/deeper/deep.md')) in r.output['matches'],r.to_dict()
 test('ordinary nested directories searched',nested)  # 09
 
 def patterns():
@@ -158,7 +158,7 @@ def enum_fault(target, root=False):
         return original_iterdir(path)
     with patch.object(Path,'iterdir',enumerate_path):r=search('*.txt')
     if root:ok=not r.ok and r.error_code=='path_unavailable'
-    else:ok=r.ok and 'denied_dir/hidden.txt' not in r.output['matches'] and 'alpha.txt' in r.output['matches']
+    else:ok=r.ok and str(Path('denied_dir/hidden.txt')) not in r.output['matches'] and 'alpha.txt' in r.output['matches']
     return bool(calls) and ok,{'fault_calls':len(calls),'result':r.to_dict()}
 test('inaccessible nested directory skipped',lambda:enum_fault('denied_dir'),'controlled PermissionError injection')  # 19
 test('inaccessible root enumeration refused',lambda:enum_fault('.',True),'controlled PermissionError injection')  # 20
