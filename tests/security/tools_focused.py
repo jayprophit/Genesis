@@ -15,7 +15,7 @@ from unittest.mock import patch
 from security_support import SOURCE, EXPECTED_SHA, check_checkpoint, require
 
 _ARTIFACTS = tempfile.TemporaryDirectory(prefix='genesis-tools-focused-')
-ROOT = Path(_ARTIFACTS.name)
+ROOT = Path(_ARTIFACTS.name).resolve()
 modules = {}
 source_bytes = {}
 for label, file, expected in (

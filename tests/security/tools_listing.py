@@ -11,10 +11,10 @@ import time
 import traceback
 import urllib.request
 from unittest.mock import patch
-from security_support import SOURCE, EXPECTED_SHA, check_checkpoint, require
+from security_support import SOURCE, EXPECTED_SHA, check_checkpoint, require, track_resolution
 
 _ARTIFACTS=tempfile.TemporaryDirectory(prefix='genesis-tools-listing-')
-ROOT=Path(_ARTIFACTS.name)
+ROOT=Path(_ARTIFACTS.name).resolve()
 raw=(SOURCE).read_bytes()
 check_checkpoint(raw)
 spec=importlib.util.spec_from_file_location('phase3c_targeted_tools',SOURCE)
@@ -133,11 +133,12 @@ with patch.object(urllib.request,'urlopen',side_effect=AssertionError('No networ
     def inaccessible_stat():
         seen=[]
         def guarded(path,*args,**kwargs):
-            if path==workspace/'stat_error.txt':
+            if phase['depth']==0 and path==workspace/'stat_error.txt':
                 seen.append(str(path))
                 raise PermissionError(errno.EACCES,'disposable stat denial')
             return original_stat(path,*args,**kwargs)
-        with patch.object(Path,'stat',guarded):result=listing()
+        with track_resolution(m) as phase:
+            with patch.object(Path,'stat',guarded):result=listing()
         entries=result.output.get('entries',[]) if result.ok else []
         return result.ok and len(seen)==1 and not any(e['name']=='stat_error.txt' for e in entries),{'fault_calls':len(seen),'entry_omitted':not any(e['name']=='stat_error.txt' for e in entries),'error':result.error_code}
     test('inaccessible target stat safely omitted',inaccessible_stat,'controlled PermissionError injection')
@@ -145,11 +146,12 @@ with patch.object(urllib.request,'urlopen',side_effect=AssertionError('No networ
     def no_outside_stat():
         require_links();outside_calls=[]
         def guarded(path,*args,**kwargs):
-            if path==outside or outside in path.parents:
+            if phase['depth']==0 and (path==outside or outside in path.parents):
                 outside_calls.append(str(path))
                 raise AssertionError('Outside target stat must not be requested')
             return original_stat(path,*args,**kwargs)
-        with patch.object(Path,'stat',guarded):result=listing()
+        with track_resolution(m) as phase:
+            with patch.object(Path,'stat',guarded):result=listing()
         return result.ok and not outside_calls,{'listing_ok':result.ok,'outside_target_stat_calls':len(outside_calls)}
     test('confinement checked before explicit outside target stat',no_outside_stat,'disposable links plus stat instrumentation; not a claim about resolve internals')
 

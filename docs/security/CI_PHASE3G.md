@@ -87,3 +87,30 @@ ARM Linux/Raspberry Pi, Android/iOS sandbox-wide, GPU/NPU or container support.
 Raspberry Pi and Android need separate device/runtime jobs. SSRF/DNS/redirects,
 TOCTOU, resource budgets, audit/correlation, cross-agent/Aetherius authorization,
 HTTP auth/CORS, container isolation, Hermes and optional Nostr remain backlog.
+
+
+## First hosted run and reviewed test-only portability correction
+
+Workflow introduction commit: `ef9df197909ec58a47b6b00768d2abaade6fa001`.
+Run: https://github.com/jayprophit/Genesis/actions/runs/49133813694 .
+All 18 jobs completed: 5 PASS and 13 FAIL; none was silently skipped or labeled
+success while checks were unavailable. All three real CPU package jobs passed
+24/24 with zero prohibited-training attempts. Security passed initially only on
+Linux Python 3.13 and 3.14. Full first-run counts are preserved in
+`reports/security/ci-phase3g-attempt1.json`.
+
+The failures exposed fixture/instrumentation assumptions, not a reason to relax
+security requirements. Temporary roots are now canonicalized immediately after
+creation, aligning the test paths with ToolContext's canonical workspace. This
+addresses macOS temporary-path aliases and Windows temporary short-name aliases,
+including absolute missing symlink targets. Broken internal links still MUST
+return the original not_a_file refusal; no alternate error code was accepted.
+
+On older Python versions, pathlib.resolve() itself calls Path.stat(). The scoped
+fault/metadata guards now explicitly track ToolContext.resolve's phase. They
+inject/count post-resolution handler stat calls, not incidental canonicalization
+calls. Strict one-fault and zero-outside-handler-stat expectations are retained.
+Resolver internals remain outside this narrow instrumentation claim, as already
+documented before the correction. All 186 cases and all safety assertions remain;
+there is no production-source or checkpoint-hash change. Both modes passed on
+iPad after the test-only correction. Hosted rerun evidence is still required.

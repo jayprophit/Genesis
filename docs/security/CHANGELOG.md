@@ -1,5 +1,16 @@
 # Native tool security development changelog
 
+## Phase 3G: first hosted failures and test-only portability correction
+
+- Preserve the first 18-job hosted run: 5 PASS / 13 FAIL; all three real CPU
+  package jobs passed 24 existing tests without neural training or optimizer updates.
+- Canonicalize disposable temporary roots to align macOS and Windows aliases
+  with the canonical workspace used by ToolContext.
+- Separate resolver-internal stat calls from post-resolution fault/metadata
+  instrumentation on older Python, preserving strict safety expectations.
+- Preserve all 186 checks, refusal codes and production source; rerun the matrix
+  rather than suppressing failures or labeling unavailable features as success.
+
 ## Phase 3G: hosted cross-platform verification infrastructure
 
 - Add a read-only, immutable-action-pinned GitHub Actions workflow: 15 security

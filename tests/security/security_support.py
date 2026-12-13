@@ -1,4 +1,6 @@
 """Shared source attestation and safety assertions; effective under Python -O."""
+from contextlib import contextmanager
+from unittest.mock import patch
 import hashlib
 import json
 from pathlib import Path
@@ -36,3 +38,22 @@ def check_checkpoint(raw=None):
         require(identity['git_blob_sha'] == EXPECTED_SHA, 'Source differs from reviewed checkpoint')
         require(identity['sha256'] == CHECKPOINT['source_sha256'], 'Source SHA-256 differs from reviewed checkpoint')
     return identity
+
+
+@contextmanager
+def track_resolution(tool_module):
+    """Distinguish stdlib canonicalization from post-confinement handler stat.
+
+    Older pathlib implementations call Path.stat inside resolve. Their resolver
+    operations are not the handler metadata access tested by scoped faults.
+    """
+    phase = {'depth': 0}
+    original = tool_module.ToolContext.resolve
+    def resolving(context, relative):
+        phase['depth'] += 1
+        try:
+            return original(context, relative)
+        finally:
+            phase['depth'] -= 1
+    with patch.object(tool_module.ToolContext, 'resolve', resolving):
+        yield phase

@@ -13,7 +13,7 @@ from unittest.mock import patch
 from security_support import SOURCE, EXPECTED_SHA, check_checkpoint, require
 
 _ARTIFACTS = tempfile.TemporaryDirectory(prefix='genesis-tools-regression-')
-ROOT = Path(_ARTIFACTS.name)
+ROOT = Path(_ARTIFACTS.name).resolve()
 raw = SOURCE.read_bytes()
 sha = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()
 check_checkpoint(raw)

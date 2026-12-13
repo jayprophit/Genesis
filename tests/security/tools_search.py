@@ -12,7 +12,7 @@ import tempfile
 import time
 from unittest.mock import patch
 import security_support as support
-from security_support import SOURCE, check_checkpoint, require
+from security_support import SOURCE, check_checkpoint, require, track_resolution
 
 raw = SOURCE.read_bytes()
 check_checkpoint(raw)
@@ -23,7 +23,7 @@ sys.modules[spec.name] = m
 spec.loader.exec_module(m)
 require('genesis_model' not in sys.modules, 'Parent package was imported')
 _ARTIFACTS = tempfile.TemporaryDirectory(prefix='genesis-search-security-')
-ROOT = Path(_ARTIFACTS.name)
+ROOT = Path(_ARTIFACTS.name).resolve()
 workspace = ROOT / 'authorized'
 outside = ROOT / 'sibling_fixture'
 workspace.mkdir(); outside.mkdir()
@@ -132,10 +132,11 @@ original_iterdir = Path.iterdir
 def stat_fault(target, error):
     calls=[]
     def stat_path(path,*args,**kwargs):
-        if path==workspace/target:
+        if phase['depth']==0 and path==workspace/target:
             calls.append(True);raise error(errno.EACCES,'controlled disposable fixture error')
         return original_stat(path,*args,**kwargs)
-    with patch.object(Path,'stat',stat_path):r=search('*.txt')
+    with track_resolution(m) as phase:
+        with patch.object(Path,'stat',stat_path):r=search('*.txt')
     return r.ok and bool(calls) and target not in r.output['matches'],{'fault_calls':len(calls),'result':r.to_dict()}
 test('disappearing entry safely omitted',lambda:stat_fault('vanish.txt',FileNotFoundError),'controlled FileNotFoundError injection')  # 16
 test('inaccessible entry safely omitted',lambda:stat_fault('inaccessible.txt',PermissionError),'controlled PermissionError injection')  # 17
@@ -174,10 +175,11 @@ test('inaccessible root resolution safely reported',root_resolution_fault,'contr
 def no_outside_metadata():
     require_links();calls=[]
     def stat_path(path,*args,**kwargs):
-        if path==outside or outside in path.parents:
+        if phase['depth']==0 and (path==outside or outside in path.parents):
             calls.append(str(path));raise AssertionError('Outside explicit stat forbidden')
         return original_stat(path,*args,**kwargs)
-    with patch.object(Path,'stat',stat_path):r=search()
+    with track_resolution(m) as phase:
+        with patch.object(Path,'stat',stat_path):r=search()
     return r.ok and not calls,{'outside_explicit_stat_calls':len(calls),'result':r.to_dict()}
 test('confinement before explicit target metadata',no_outside_metadata,'Path.stat instrumentation; resolve internals are not sandboxed')  # 22
 
