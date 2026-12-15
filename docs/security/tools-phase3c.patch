@@ -1,0 +1,220 @@
+--- a/genesis_model/tools.py
++++ b/genesis_model/tools.py
+@@ -167,35 +167,144 @@
+ }
+ 
+ 
++# PROPOSED REPLACEMENT: _validate_arguments and new private helpers.
++# This text is for review only; it has not been applied or executed.
++def _is_json_number(value: Any) -> bool:
++    return type(value) in (int, float) and (
++        not isinstance(value, float) or math.isfinite(value)
++    )
++
++
++def _check_schema(schema: dict[str, Any], depth: int = 0) -> None:
++    """Preflight the complete schema, including absent optional properties.
++
++    Deliberately a closed subset, not a complete JSON Schema implementation.
++    Every node requires one of the six existing type names. Only title and
++    description are non-validating annotations. Array items and additional
++    properties may be unconstrained when their keywords are omitted.
++    """
++    def bad(message: str) -> None:
++        raise ToolError("unsupported_schema", message)
++
++    if depth > 32 or not isinstance(schema, dict):
++        bad("schema must be an object with nesting depth <= 32")
++    kind = schema.get("type")
++    if not isinstance(kind, str) or kind not in _JSON_TYPES:
++        bad("an explicit supported type is required")
++    allowed = {"type", "title", "description", "enum"}
++    if kind == "object":
++        allowed |= {"properties", "required", "additionalProperties"}
++    elif kind == "array":
++        allowed.add("items")
++    elif kind in ("integer", "number"):
++        allowed |= {"minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum"}
++    if set(schema) - allowed:
++        bad("unsupported schema keywords: " + repr(sorted(set(schema) - allowed, key=str)))
++    for key in ("title", "description"):
++        if key in schema and not isinstance(schema[key], str):
++            bad(key + " must be a string")
++    if "enum" in schema:
++        choices = schema["enum"]
++        if not isinstance(choices, list) or not choices:
++            bad("enum must be a non-empty list of JSON values")
++        try:
++            for choice in choices:
++                _check_json_value(choice)
++        except ToolError:
++            bad("enum must contain only finite JSON values")
++    if kind == "object":
++        props = schema.get("properties", {})
++        required = schema.get("required", [])
++        if not isinstance(props, dict) or not all(isinstance(k, str) for k in props):
++            bad("properties must map strings to schemas")
++        if not isinstance(required, list) or not all(isinstance(k, str) for k in required):
++            bad("required must be a list of strings")
++        if len(set(required)) != len(required) or set(required) - set(props):
++            bad("required entries must be unique declared properties")
++        if type(schema.get("additionalProperties", True)) is not bool:
++            bad("additionalProperties supports only true or false")
++        for child in props.values():
++            _check_schema(child, depth + 1)
++    if kind == "array" and "items" in schema:
++        _check_schema(schema["items"], depth + 1)
++    for key in ("minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum"):
++        if key in schema and not _is_json_number(schema[key]):
++            bad(key + " must be a finite JSON number (not a boolean)")
++
++
++def _check_json_value(value: Any, depth: int = 0) -> None:
++    if depth > 32:
++        raise ToolError("invalid_arguments", "JSON nesting exceeds 32")
++    if value is None or type(value) in (str, bool) or _is_json_number(value):
++        return
++    if isinstance(value, list):
++        for item in value:
++            _check_json_value(item, depth + 1)
++        return
++    if isinstance(value, dict) and all(isinstance(k, str) for k in value):
++        for item in value.values():
++            _check_json_value(item, depth + 1)
++        return
++    raise ToolError("invalid_arguments", "arguments must contain only finite JSON values")
++
++
++def _json_equal(left: Any, right: Any) -> bool:
++    # JSON numbers compare numerically, but true is never equal to 1.
++    if type(left) is bool or type(right) is bool:
++        return type(left) is type(right) and left == right
++    if isinstance(left, list) and isinstance(right, list):
++        return len(left) == len(right) and all(_json_equal(a, b) for a, b in zip(left, right))
++    if isinstance(left, dict) and isinstance(right, dict):
++        return left.keys() == right.keys() and all(_json_equal(left[k], right[k]) for k in left)
++    return left == right
++
++
++def _validate_value(schema: dict[str, Any], value: Any, path: str) -> None:
++    def reject(message: str) -> None:
++        raise ToolError("invalid_arguments", path + ": " + message)
++
++    kind = schema["type"]
++    if kind == "number":
++        valid = _is_json_number(value)
++    elif kind == "integer":
++        valid = _is_json_number(value) and (
++            type(value) is int or value.is_integer()
++        )
++    else:
++        valid = isinstance(value, _JSON_TYPES[kind])
++    if not valid:
++        reject("must be " + kind)
++    if "enum" in schema and not any(_json_equal(value, choice) for choice in schema["enum"]):
++        reject("value is not in enum")
++    if kind == "object":
++        props = schema.get("properties", {})
++        missing = set(schema.get("required", [])) - set(value)
++        if missing:
++            reject("missing required: " + repr(sorted(missing)))
++        extra = set(value) - set(props)
++        if schema.get("additionalProperties") is False and extra:
++            reject("unexpected: " + repr(sorted(extra)))
++        for key, item in value.items():
++            if key in props:
++                _validate_value(props[key], item, path + "." + key)
++    elif kind == "array" and "items" in schema:
++        for index, item in enumerate(value):
++            _validate_value(schema["items"], item, path + "[" + str(index) + "]")
++    elif kind in ("integer", "number"):
++        for key, compare in (("minimum", operator.ge), ("maximum", operator.le),
++                             ("exclusiveMinimum", operator.gt), ("exclusiveMaximum", operator.lt)):
++            if key in schema and not compare(value, schema[key]):
++                reject("violates " + key)
++
++
+ def _validate_arguments(schema: dict[str, Any], arguments: dict[str, Any]) -> None:
++    _check_schema(schema)
++    if schema["type"] != "object":
++        raise ToolError("unsupported_schema", "tool parameters must be an object schema")
+     if not isinstance(arguments, dict):
+         raise ToolError("invalid_arguments", "arguments must be a JSON object")
+-    properties = schema.get("properties", {})
+-    required = set(schema.get("required", []))
+-    missing = required - set(arguments)
+-    if missing:
+-        raise ToolError("invalid_arguments", f"missing required: {sorted(missing)}")
+-    if schema.get("additionalProperties") is False:
+-        extra = set(arguments) - set(properties)
+-        if extra:
+-            raise ToolError("invalid_arguments", f"unexpected: {sorted(extra)}")
+-    for key, value in arguments.items():
+-        spec = properties.get(key)
+-        if not spec:
+-            continue
+-        expected = spec.get("type")
+-        if expected in _JSON_TYPES and not isinstance(value, _JSON_TYPES[expected]):
+-            raise ToolError("invalid_arguments", f"{key} must be {expected}")
+-        if expected == "integer" and isinstance(value, bool):
+-            raise ToolError("invalid_arguments", f"{key} must be integer, not boolean")
+-        if "enum" in spec and value not in spec["enum"]:
+-            raise ToolError("invalid_arguments", f"{key} must be one of {spec['enum']}")
+-        if expected == "array" and "items" in spec:
+-            item_type = spec["items"].get("type")
+-            if item_type in _JSON_TYPES:
+-                for item in value:
+-                    if not isinstance(item, _JSON_TYPES[item_type]):
+-                        raise ToolError("invalid_arguments", f"{key} items must be {item_type}")
++    _check_json_value(arguments)
++    _validate_value(schema, arguments, "$")
+ 
+ 
+ # -- built-in handlers -------------------------------------------------------
+@@ -239,17 +348,39 @@
+ 
+ 
+ def list_dir(arguments: dict[str, Any], context: ToolContext) -> dict[str, Any]:
+-    path = context.resolve(str(arguments.get("path", ".")))
+-    if not path.is_dir():
+-        raise ToolError("not_a_directory", f"not a directory: {path.name}")
++    import stat
++
++    try:
++        path = context.resolve(str(arguments.get("path", ".")))
++        if not path.is_dir():
++            raise ToolError("not_a_directory", f"not a directory: {path.name}")
++        children = list(path.iterdir())
++    except (OSError, RuntimeError) as exc:
++        raise ToolError("path_unavailable", "directory cannot be resolved or listed") from exc
+     entries = []
+-    for child in sorted(path.iterdir(), key=lambda p: (p.is_file(), p.name.lower()))[:200]:
++    for child in children:
++        try:
++            checked = context.resolve(str(child.relative_to(context.workspace)))
++            info = checked.stat()
++        except ToolError as exc:
++            if exc.code == "path_outside_workspace":
++                continue
++            raise
++        except (OSError, RuntimeError):
++            continue  # Broken, inaccessible or unresolvable target: omit entry.
++        if stat.S_ISREG(info.st_mode):
++            kind = "file"
++        elif stat.S_ISDIR(info.st_mode):
++            kind = "directory"
++        else:
++            continue  # Do not mislabel other filesystem entry types.
+         entries.append({
+             "name": child.name,
+-            "type": "file" if child.is_file() else "directory",
+-            "size": child.stat().st_size if child.is_file() else None,
++            "type": kind,
++            "size": info.st_size if kind == "file" else None,
+         })
+-    return {"path": str(path.relative_to(context.workspace)), "entries": entries}
++    entries.sort(key=lambda entry: (entry["type"] == "file", entry["name"].lower()))
++    return {"path": str(path.relative_to(context.workspace)), "entries": entries[:200]}
+ 
+ 
+ def read_file(arguments: dict[str, Any], context: ToolContext) -> dict[str, Any]:

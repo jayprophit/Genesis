@@ -1,0 +1,779 @@
+{
+  "source_git_blob_sha": "48e858df0f3ef5b07f3f730d80593ffe8e533b91",
+  "source_sha256": "6f00cff3b8084b70f4a466e4b7039f59f18b0b352b127cd5383db634bb31a436",
+  "python_version": "3.14.7",
+  "suites": [
+    {
+      "file": "tools_regression.py",
+      "checks": 39,
+      "summary": {
+        "PASS": 39,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT RUN": 0
+      },
+      "preservation": {
+        "PASS": 16,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT RUN": 0
+      }
+    },
+    {
+      "file": "tools_focused.py",
+      "checks": 81,
+      "summary": {
+        "PASS": 81,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT RUN": 0
+      },
+      "rejection_probes": 51,
+      "invalid_handler_violations": 0
+    },
+    {
+      "file": "tools_listing.py",
+      "checks": 24,
+      "summary": {
+        "PASS": 24,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT RUN": 0
+      }
+    }
+  ],
+  "summary": {
+    "PASS": 144,
+    "FAIL": 0,
+    "BLOCKED": 0,
+    "NOT RUN": 0
+  },
+  "checks": [
+    {
+      "suite": "tools_regression.py",
+      "test": "nested required missing -> invalid_arguments",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_regression.py",
+      "test": "nested wrong type -> invalid_arguments",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_regression.py",
+      "test": "nested extra key -> invalid_arguments",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_regression.py",
+      "test": "valid nested object accepted",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_regression.py",
+      "test": "True is not a JSON number",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_regression.py",
+      "test": "False is not a JSON number",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_regression.py",
+      "test": "number 0 accepted",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_regression.py",
+      "test": "number 1 accepted",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_regression.py",
+      "test": "number 1.5 accepted",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_regression.py",
+      "test": "boolean True accepted as boolean",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_regression.py",
+      "test": "boolean True rejected as integer",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_regression.py",
+      "test": "minimum=1 rejects 0",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_regression.py",
+      "test": "minimum=1 accepts 1",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_regression.py",
+      "test": "maximum=3 rejects 4",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_regression.py",
+      "test": "maximum=3 accepts 3",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_regression.py",
+      "test": "exclusiveMinimum=1 rejects 1",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_regression.py",
+      "test": "exclusiveMinimum=1 accepts 2",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_regression.py",
+      "test": "exclusiveMaximum=3 rejects 3",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_regression.py",
+      "test": "exclusiveMaximum=3 accepts 2",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_regression.py",
+      "test": "omit outside-pointing links from listing",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_regression.py",
+      "test": "outside symlink content remains inaccessible",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_regression.py",
+      "test": "inside symlink read stays supported",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_regression.py",
+      "test": "unsupported pattern fails closed -> unsupported_schema",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_regression.py",
+      "test": "registry initialization",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_regression.py",
+      "test": "calculator and valid string arguments",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_regression.py",
+      "test": "native parsing",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_regression.py",
+      "test": "fenced parsing",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_regression.py",
+      "test": "unknown tool",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_regression.py",
+      "test": "wrong top-level type",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_regression.py",
+      "test": "missing top-level field",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_regression.py",
+      "test": "unexpected top-level field",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_regression.py",
+      "test": "write requires approval",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_regression.py",
+      "test": "approved write and readback",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_regression.py",
+      "test": "traversal read denied",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_regression.py",
+      "test": "approved traversal write denied",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_regression.py",
+      "test": "default network/approval denial",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_regression.py",
+      "test": "network-disabled after approval",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_regression.py",
+      "test": "structured errors and result rendering",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_regression.py",
+      "test": "original source unchanged",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "valid recursive objects/arrays",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "nested array missing count",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "nested missing rows",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "nested wrong array item type",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "nested extra property",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "nested count is bool",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "nested bound violation",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "empty nested arrays accepted",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "boolean versus True",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "boolean versus False",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "boolean versus 1",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "integer versus 1",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "integer versus 1.0",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "integer versus -2",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "integer versus -0.0",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "integer versus 1.25",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "integer versus True",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "integer versus False",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "number versus 1",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "number versus 1.25",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "number versus True",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "number versus False",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "number versus '1'",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "number versus None",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "inclusive lower boundary",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "inclusive upper float boundary",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "below inclusive lower",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "above inclusive upper",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "exclusive lower equality",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "exclusive upper equality",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "exclusive interior",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "exclusive outside lower",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "exclusive outside upper",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "zero minimum retained",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "zero maximum retained",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "numeric enum accepts integral float",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "numeric enum excludes boolean value",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "boolean enum excludes numeric choice",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "numeric enum excludes boolean choice",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "boolean enum valid",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "string enum excludes number",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "nested enum distinguishes bool/number",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "array enum distinguishes bool/number",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "object enum valid",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "reject keyword pattern",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "reject keyword maxLength",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "reject keyword format",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "reject keyword anyOf",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "reject union type list",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "reject missing explicit type",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "reject legacy boolean exclusive bound",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "reject schema-valued additionalProperties",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "reject unknown keyword on ABSENT optional property",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "reject array unsupported minItems",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "reject numeric nan",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "reject numeric inf",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "reject numeric -inf",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "reject nonfinite in untyped array",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "reject nonfinite in permitted extra property",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "reject nonfinite schema bound",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "reject nonfinite enum",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "reject tuple masquerading as JSON array",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "reject non-string object key",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "schema exactly at depth 32",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "schema exceeds depth 32",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "data exactly at depth 32",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "data exceeds depth 32",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "cyclic schema fails bounded preflight",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "cyclic input fails bounded traversal",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "internal file link read",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "external file link read denied",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "internal broken link read refused",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "external broken link read refused",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "listing confines external links and preserves internal links",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "broken link not mislabeled ordinary directory",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "list through confined internal directory link",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "refusing approver prevents handler",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "granting approver permits valid handler",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "invalid args rejected BEFORE approval",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "approved harmless write/read",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_focused.py",
+      "test": "refused write creates no file",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "listing entry broken_internal",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "listing entry internal_file",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "listing entry internal_dir",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "listing entry external_file",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "listing entry external_dir",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "listing entry broken_external",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "listing entry self_loop",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "listing entry pair_a",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "listing entry pair_b",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "listing entry Alpha.txt",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "listing entry Folder",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "valid internal file link still readable",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "valid internal directory link still listable",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "missing requested directory returns structured refusal",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "requested loop path safely refused",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "listing output keys/types/order/cap",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "child resolution PermissionError omitted",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "child resolution RuntimeError omitted",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "inaccessible target stat safely omitted",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "confinement checked before explicit outside target stat",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "requested directory resolution PermissionError",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "requested directory resolution RuntimeError",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "requested directory enumeration denial",
+      "status": "PASS"
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "outside requested directory remains denied",
+      "status": "PASS"
+    }
+  ],
+  "limitations": [
+    "Execution verified only in the Pi iPad runtime.",
+    "Permission/resolution error handling used controlled fault injection; OS permission enforcement was not tested.",
+    "No live HTTP/SSRF, resource-exhaustion or filesystem race tests.",
+    "This suite is not a comprehensive security certification or the full model test suite."
+  ]
+}

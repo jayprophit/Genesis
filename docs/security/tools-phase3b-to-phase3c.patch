@@ -1,0 +1,57 @@
+--- phase3b/genesis_model/tools.py
++++ phase3c/genesis_model/tools.py
+@@ -348,29 +348,39 @@
+ 
+ 
+ def list_dir(arguments: dict[str, Any], context: ToolContext) -> dict[str, Any]:
+-    path = context.resolve(str(arguments.get("path", ".")))
+-    if not path.is_dir():
+-        raise ToolError("not_a_directory", f"not a directory: {path.name}")
+-    safe_children = []
+-    for child in path.iterdir():
++    import stat
++
++    try:
++        path = context.resolve(str(arguments.get("path", ".")))
++        if not path.is_dir():
++            raise ToolError("not_a_directory", f"not a directory: {path.name}")
++        children = list(path.iterdir())
++    except (OSError, RuntimeError) as exc:
++        raise ToolError("path_unavailable", "directory cannot be resolved or listed") from exc
++    entries = []
++    for child in children:
+         try:
+             checked = context.resolve(str(child.relative_to(context.workspace)))
++            info = checked.stat()
+         except ToolError as exc:
+             if exc.code == "path_outside_workspace":
+-                continue  # Omit the entire entry; do not return target metadata.
++                continue
+             raise
+-        safe_children.append((child, checked))
+-    entries = []
+-    for child, checked in sorted(
+-        safe_children, key=lambda pair: (pair[1].is_file(), pair[0].name.lower())
+-    )[:200]:
+-        is_file = checked.is_file()
++        except (OSError, RuntimeError):
++            continue  # Broken, inaccessible or unresolvable target: omit entry.
++        if stat.S_ISREG(info.st_mode):
++            kind = "file"
++        elif stat.S_ISDIR(info.st_mode):
++            kind = "directory"
++        else:
++            continue  # Do not mislabel other filesystem entry types.
+         entries.append({
+             "name": child.name,
+-            "type": "file" if is_file else "directory",
+-            "size": checked.stat().st_size if is_file else None,
++            "type": kind,
++            "size": info.st_size if kind == "file" else None,
+         })
+-    return {"path": str(path.relative_to(context.workspace)), "entries": entries}
++    entries.sort(key=lambda entry: (entry["type"] == "file", entry["name"].lower()))
++    return {"path": str(path.relative_to(context.workspace)), "entries": entries[:200]}
+ 
+ 
+ def read_file(arguments: dict[str, Any], context: ToolContext) -> dict[str, Any]:

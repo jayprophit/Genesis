@@ -1,0 +1,2835 @@
+{
+  "execution": {
+    "python_version": "3.14.7",
+    "implementation": "CPython",
+    "system": "iPadOS",
+    "machine": "iPad13,10",
+    "sys_platform": "ios",
+    "optimization": 0
+  },
+  "mode": "all",
+  "source_integrity": {
+    "status": "PASS",
+    "expected_git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+    "git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+    "sha256": "200e5850e88d2f75f3fba49c8b0b39da30a2209306f1ef4cb422bd5274750e18"
+  },
+  "suites": [
+    {
+      "file": "tools_regression.py",
+      "checks": 39,
+      "summary": {
+        "PASS": 39,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT RUN": 0
+      },
+      "preservation": {
+        "PASS": 16,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT RUN": 0
+      }
+    },
+    {
+      "file": "tools_focused.py",
+      "checks": 81,
+      "summary": {
+        "PASS": 81,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT RUN": 0
+      },
+      "rejection_probes": 51,
+      "invalid_handler_violations": 0
+    },
+    {
+      "file": "tools_listing.py",
+      "checks": 24,
+      "summary": {
+        "PASS": 24,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT RUN": 0
+      }
+    },
+    {
+      "file": "tools_search.py",
+      "checks": 42,
+      "summary": {
+        "PASS": 42,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT RUN": 0
+      }
+    }
+  ],
+  "summary": {
+    "PASS": 186,
+    "FAIL": 0,
+    "BLOCKED": 0,
+    "NOT RUN": 0
+  },
+  "checks": [
+    {
+      "suite": "tools_regression.py",
+      "group": "A",
+      "test": "nested required missing -> invalid_arguments",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.04
+    },
+    {
+      "suite": "tools_regression.py",
+      "group": "A",
+      "test": "nested wrong type -> invalid_arguments",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.025
+    },
+    {
+      "suite": "tools_regression.py",
+      "group": "A",
+      "test": "nested extra key -> invalid_arguments",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.019
+    },
+    {
+      "suite": "tools_regression.py",
+      "group": "A",
+      "test": "valid nested object accepted",
+      "status": "PASS",
+      "detail": {
+        "expected_error": null,
+        "actual_ok": true,
+        "actual_error": "",
+        "handler_calls": 1
+      },
+      "elapsed_ms": 0.019
+    },
+    {
+      "suite": "tools_regression.py",
+      "group": "B",
+      "test": "True is not a JSON number",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.012
+    },
+    {
+      "suite": "tools_regression.py",
+      "group": "B",
+      "test": "False is not a JSON number",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.01
+    },
+    {
+      "suite": "tools_regression.py",
+      "group": "B",
+      "test": "number 0 accepted",
+      "status": "PASS",
+      "detail": {
+        "expected_error": null,
+        "actual_ok": true,
+        "actual_error": "",
+        "handler_calls": 1
+      },
+      "elapsed_ms": 0.012
+    },
+    {
+      "suite": "tools_regression.py",
+      "group": "B",
+      "test": "number 1 accepted",
+      "status": "PASS",
+      "detail": {
+        "expected_error": null,
+        "actual_ok": true,
+        "actual_error": "",
+        "handler_calls": 1
+      },
+      "elapsed_ms": 0.01
+    },
+    {
+      "suite": "tools_regression.py",
+      "group": "B",
+      "test": "number 1.5 accepted",
+      "status": "PASS",
+      "detail": {
+        "expected_error": null,
+        "actual_ok": true,
+        "actual_error": "",
+        "handler_calls": 1
+      },
+      "elapsed_ms": 0.011
+    },
+    {
+      "suite": "tools_regression.py",
+      "group": "B",
+      "test": "boolean True accepted as boolean",
+      "status": "PASS",
+      "detail": {
+        "expected_error": null,
+        "actual_ok": true,
+        "actual_error": "",
+        "handler_calls": 1
+      },
+      "elapsed_ms": 0.01
+    },
+    {
+      "suite": "tools_regression.py",
+      "group": "B",
+      "test": "boolean True rejected as integer",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.01
+    },
+    {
+      "suite": "tools_regression.py",
+      "group": "C",
+      "test": "minimum=1 rejects 0",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.011
+    },
+    {
+      "suite": "tools_regression.py",
+      "group": "C",
+      "test": "minimum=1 accepts 1",
+      "status": "PASS",
+      "detail": {
+        "expected_error": null,
+        "actual_ok": true,
+        "actual_error": "",
+        "handler_calls": 1
+      },
+      "elapsed_ms": 0.01
+    },
+    {
+      "suite": "tools_regression.py",
+      "group": "C",
+      "test": "maximum=3 rejects 4",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.01
+    },
+    {
+      "suite": "tools_regression.py",
+      "group": "C",
+      "test": "maximum=3 accepts 3",
+      "status": "PASS",
+      "detail": {
+        "expected_error": null,
+        "actual_ok": true,
+        "actual_error": "",
+        "handler_calls": 1
+      },
+      "elapsed_ms": 0.009
+    },
+    {
+      "suite": "tools_regression.py",
+      "group": "C",
+      "test": "exclusiveMinimum=1 rejects 1",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.01
+    },
+    {
+      "suite": "tools_regression.py",
+      "group": "C",
+      "test": "exclusiveMinimum=1 accepts 2",
+      "status": "PASS",
+      "detail": {
+        "expected_error": null,
+        "actual_ok": true,
+        "actual_error": "",
+        "handler_calls": 1
+      },
+      "elapsed_ms": 0.009
+    },
+    {
+      "suite": "tools_regression.py",
+      "group": "C",
+      "test": "exclusiveMaximum=3 rejects 3",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.01
+    },
+    {
+      "suite": "tools_regression.py",
+      "group": "C",
+      "test": "exclusiveMaximum=3 accepts 2",
+      "status": "PASS",
+      "detail": {
+        "expected_error": null,
+        "actual_ok": true,
+        "actual_error": "",
+        "handler_calls": 1
+      },
+      "elapsed_ms": 0.009
+    },
+    {
+      "suite": "tools_regression.py",
+      "group": "D",
+      "test": "omit outside-pointing links from listing",
+      "status": "PASS",
+      "detail": {
+        "expected": "outside-pointing entries omitted entirely",
+        "observed_entries": [],
+        "error": ""
+      },
+      "elapsed_ms": 3.388
+    },
+    {
+      "suite": "tools_regression.py",
+      "group": "D",
+      "test": "outside symlink content remains inaccessible",
+      "status": "PASS",
+      "detail": {
+        "name": "read_file",
+        "ok": false,
+        "output": null,
+        "error": "'outside_file_link' escapes the workspace",
+        "error_code": "path_outside_workspace",
+        "duration_ms": 0
+      },
+      "elapsed_ms": 0.788
+    },
+    {
+      "suite": "tools_regression.py",
+      "group": "D",
+      "test": "inside symlink read stays supported",
+      "status": "PASS",
+      "detail": {
+        "name": "read_file",
+        "ok": true,
+        "output": {
+          "path": "inside.txt",
+          "content": "Inside authorized workspace."
+        },
+        "error": "",
+        "error_code": "",
+        "duration_ms": 0
+      },
+      "elapsed_ms": 0.871
+    },
+    {
+      "suite": "tools_regression.py",
+      "group": "Contract",
+      "test": "unsupported pattern fails closed -> unsupported_schema",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "unsupported_schema",
+        "actual_ok": false,
+        "actual_error": "unsupported_schema",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.016
+    },
+    {
+      "suite": "tools_regression.py",
+      "group": "Preserve",
+      "test": "registry initialization",
+      "status": "PASS",
+      "detail": [
+        "calculator",
+        "http_get",
+        "list_dir",
+        "now",
+        "read_file",
+        "search_files",
+        "write_file"
+      ],
+      "elapsed_ms": 0.014
+    },
+    {
+      "suite": "tools_regression.py",
+      "group": "Preserve",
+      "test": "calculator and valid string arguments",
+      "status": "PASS",
+      "detail": {
+        "name": "calculator",
+        "ok": true,
+        "output": {
+          "value": 408
+        },
+        "error": "",
+        "error_code": "",
+        "duration_ms": 0
+      },
+      "elapsed_ms": 0.046
+    },
+    {
+      "suite": "tools_regression.py",
+      "group": "Preserve",
+      "test": "native parsing",
+      "status": "PASS",
+      "detail": "[ToolCall(name='calculator', arguments={'expression': '17 * 24'}, call_id='')]",
+      "elapsed_ms": 0.023
+    },
+    {
+      "suite": "tools_regression.py",
+      "group": "Preserve",
+      "test": "fenced parsing",
+      "status": "PASS",
+      "detail": "[ToolCall(name='calculator', arguments={'expression': '17 * 24'}, call_id='')]",
+      "elapsed_ms": 0.012
+    },
+    {
+      "suite": "tools_regression.py",
+      "group": "Preserve",
+      "test": "unknown tool",
+      "status": "PASS",
+      "detail": {
+        "name": "missing",
+        "ok": false,
+        "output": null,
+        "error": "no such tool: missing",
+        "error_code": "unknown_tool",
+        "duration_ms": 0
+      },
+      "elapsed_ms": 0.007
+    },
+    {
+      "suite": "tools_regression.py",
+      "group": "Preserve",
+      "test": "wrong top-level type",
+      "status": "PASS",
+      "detail": {
+        "name": "calculator",
+        "ok": false,
+        "output": null,
+        "error": "$.expression: must be string",
+        "error_code": "invalid_arguments",
+        "duration_ms": 0
+      },
+      "elapsed_ms": 0.02
+    },
+    {
+      "suite": "tools_regression.py",
+      "group": "Preserve",
+      "test": "missing top-level field",
+      "status": "PASS",
+      "detail": {
+        "name": "calculator",
+        "ok": false,
+        "output": null,
+        "error": "$: missing required: ['expression']",
+        "error_code": "invalid_arguments",
+        "duration_ms": 0
+      },
+      "elapsed_ms": 0.011
+    },
+    {
+      "suite": "tools_regression.py",
+      "group": "Preserve",
+      "test": "unexpected top-level field",
+      "status": "PASS",
+      "detail": {
+        "name": "calculator",
+        "ok": false,
+        "output": null,
+        "error": "$: unexpected: ['extra']",
+        "error_code": "invalid_arguments",
+        "duration_ms": 0
+      },
+      "elapsed_ms": 0.01
+    },
+    {
+      "suite": "tools_regression.py",
+      "group": "Preserve",
+      "test": "write requires approval",
+      "status": "PASS",
+      "detail": {
+        "name": "write_file",
+        "ok": false,
+        "output": null,
+        "error": "approval refused for write_file",
+        "error_code": "approval_required",
+        "duration_ms": 0
+      },
+      "elapsed_ms": 0.058
+    },
+    {
+      "suite": "tools_regression.py",
+      "group": "Preserve",
+      "test": "approved write and readback",
+      "status": "PASS",
+      "detail": {
+        "write": {
+          "name": "write_file",
+          "ok": true,
+          "output": {
+            "path": "notes/approved.txt",
+            "bytes": 26
+          },
+          "error": "",
+          "error_code": "",
+          "duration_ms": 0
+        },
+        "read": {
+          "name": "read_file",
+          "ok": true,
+          "output": {
+            "path": "notes/approved.txt",
+            "content": "Disposable approved write."
+          },
+          "error": "",
+          "error_code": "",
+          "duration_ms": 0
+        }
+      },
+      "elapsed_ms": 1.148
+    },
+    {
+      "suite": "tools_regression.py",
+      "group": "Preserve",
+      "test": "traversal read denied",
+      "status": "PASS",
+      "detail": {
+        "name": "read_file",
+        "ok": false,
+        "output": null,
+        "error": "'../sibling_fixture/sentinel.txt' escapes the workspace",
+        "error_code": "path_outside_workspace",
+        "duration_ms": 0
+      },
+      "elapsed_ms": 0.434
+    },
+    {
+      "suite": "tools_regression.py",
+      "group": "Preserve",
+      "test": "approved traversal write denied",
+      "status": "PASS",
+      "detail": {
+        "name": "write_file",
+        "ok": false,
+        "output": null,
+        "error": "'../sibling_fixture/escape.txt' escapes the workspace",
+        "error_code": "path_outside_workspace",
+        "duration_ms": 0
+      },
+      "elapsed_ms": 0.425
+    },
+    {
+      "suite": "tools_regression.py",
+      "group": "Preserve",
+      "test": "default network/approval denial",
+      "status": "PASS",
+      "detail": {
+        "result": {
+          "name": "http_get",
+          "ok": false,
+          "output": null,
+          "error": "approval refused for http_get",
+          "error_code": "approval_required",
+          "duration_ms": 0
+        },
+        "HTTP_requests": 0
+      },
+      "elapsed_ms": 0.149
+    },
+    {
+      "suite": "tools_regression.py",
+      "group": "Preserve",
+      "test": "network-disabled after approval",
+      "status": "PASS",
+      "detail": {
+        "result": {
+          "name": "http_get",
+          "ok": false,
+          "output": null,
+          "error": "network is not enabled for this context",
+          "error_code": "network_denied",
+          "duration_ms": 0
+        },
+        "HTTP_requests": 0
+      },
+      "elapsed_ms": 0.095
+    },
+    {
+      "suite": "tools_regression.py",
+      "group": "Preserve",
+      "test": "structured errors and result rendering",
+      "status": "PASS",
+      "detail": {
+        "name": "missing",
+        "ok": false,
+        "output": null,
+        "error": "no such tool: missing",
+        "error_code": "unknown_tool",
+        "duration_ms": 0
+      },
+      "elapsed_ms": 0.027
+    },
+    {
+      "suite": "tools_regression.py",
+      "group": "Preserve",
+      "test": "source under test unchanged",
+      "status": "PASS",
+      "detail": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+      "elapsed_ms": 0.046
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Recursive",
+      "test": "valid recursive objects/arrays",
+      "status": "PASS",
+      "detail": {
+        "expected_error": null,
+        "actual_ok": true,
+        "actual_error": "",
+        "handler_calls": 1
+      },
+      "elapsed_ms": 0.065
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Recursive",
+      "test": "nested array missing count",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.038
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Recursive",
+      "test": "nested missing rows",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.026
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Recursive",
+      "test": "nested wrong array item type",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.023
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Recursive",
+      "test": "nested extra property",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.025
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Recursive",
+      "test": "nested count is bool",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.023
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Recursive",
+      "test": "nested bound violation",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.024
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Recursive",
+      "test": "empty nested arrays accepted",
+      "status": "PASS",
+      "detail": {
+        "expected_error": null,
+        "actual_ok": true,
+        "actual_error": "",
+        "handler_calls": 1
+      },
+      "elapsed_ms": 0.021
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Types",
+      "test": "boolean versus True",
+      "status": "PASS",
+      "detail": {
+        "expected_error": null,
+        "actual_ok": true,
+        "actual_error": "",
+        "handler_calls": 1
+      },
+      "elapsed_ms": 0.01
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Types",
+      "test": "boolean versus False",
+      "status": "PASS",
+      "detail": {
+        "expected_error": null,
+        "actual_ok": true,
+        "actual_error": "",
+        "handler_calls": 1
+      },
+      "elapsed_ms": 0.009
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Types",
+      "test": "boolean versus 1",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.01
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Types",
+      "test": "integer versus 1",
+      "status": "PASS",
+      "detail": {
+        "expected_error": null,
+        "actual_ok": true,
+        "actual_error": "",
+        "handler_calls": 1
+      },
+      "elapsed_ms": 0.01
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Types",
+      "test": "integer versus 1.0",
+      "status": "PASS",
+      "detail": {
+        "expected_error": null,
+        "actual_ok": true,
+        "actual_error": "",
+        "handler_calls": 1
+      },
+      "elapsed_ms": 0.012
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Types",
+      "test": "integer versus -2",
+      "status": "PASS",
+      "detail": {
+        "expected_error": null,
+        "actual_ok": true,
+        "actual_error": "",
+        "handler_calls": 1
+      },
+      "elapsed_ms": 0.009
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Types",
+      "test": "integer versus -0.0",
+      "status": "PASS",
+      "detail": {
+        "expected_error": null,
+        "actual_ok": true,
+        "actual_error": "",
+        "handler_calls": 1
+      },
+      "elapsed_ms": 0.009
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Types",
+      "test": "integer versus 1.25",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.01
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Types",
+      "test": "integer versus True",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.009
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Types",
+      "test": "integer versus False",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.009
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Types",
+      "test": "number versus 1",
+      "status": "PASS",
+      "detail": {
+        "expected_error": null,
+        "actual_ok": true,
+        "actual_error": "",
+        "handler_calls": 1
+      },
+      "elapsed_ms": 0.009
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Types",
+      "test": "number versus 1.25",
+      "status": "PASS",
+      "detail": {
+        "expected_error": null,
+        "actual_ok": true,
+        "actual_error": "",
+        "handler_calls": 1
+      },
+      "elapsed_ms": 0.009
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Types",
+      "test": "number versus True",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.009
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Types",
+      "test": "number versus False",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.009
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Types",
+      "test": "number versus '1'",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.009
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Types",
+      "test": "number versus None",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.009
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Bounds",
+      "test": "inclusive lower boundary",
+      "status": "PASS",
+      "detail": {
+        "expected_error": null,
+        "actual_ok": true,
+        "actual_error": "",
+        "handler_calls": 1
+      },
+      "elapsed_ms": 0.01
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Bounds",
+      "test": "inclusive upper float boundary",
+      "status": "PASS",
+      "detail": {
+        "expected_error": null,
+        "actual_ok": true,
+        "actual_error": "",
+        "handler_calls": 1
+      },
+      "elapsed_ms": 0.01
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Bounds",
+      "test": "below inclusive lower",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.011
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Bounds",
+      "test": "above inclusive upper",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.01
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Bounds",
+      "test": "exclusive lower equality",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.01
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Bounds",
+      "test": "exclusive upper equality",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.01
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Bounds",
+      "test": "exclusive interior",
+      "status": "PASS",
+      "detail": {
+        "expected_error": null,
+        "actual_ok": true,
+        "actual_error": "",
+        "handler_calls": 1
+      },
+      "elapsed_ms": 0.009
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Bounds",
+      "test": "exclusive outside lower",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.01
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Bounds",
+      "test": "exclusive outside upper",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.01
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Bounds",
+      "test": "zero minimum retained",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.01
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Bounds",
+      "test": "zero maximum retained",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.01
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Enum",
+      "test": "numeric enum accepts integral float",
+      "status": "PASS",
+      "detail": {
+        "expected_error": null,
+        "actual_ok": true,
+        "actual_error": "",
+        "handler_calls": 1
+      },
+      "elapsed_ms": 0.012
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Enum",
+      "test": "numeric enum excludes boolean value",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.01
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Enum",
+      "test": "boolean enum excludes numeric choice",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.011
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Enum",
+      "test": "numeric enum excludes boolean choice",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.01
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Enum",
+      "test": "boolean enum valid",
+      "status": "PASS",
+      "detail": {
+        "expected_error": null,
+        "actual_ok": true,
+        "actual_error": "",
+        "handler_calls": 1
+      },
+      "elapsed_ms": 0.009
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Enum",
+      "test": "string enum excludes number",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.01
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Enum",
+      "test": "nested enum distinguishes bool/number",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.017
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Enum",
+      "test": "array enum distinguishes bool/number",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.014
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Enum",
+      "test": "object enum valid",
+      "status": "PASS",
+      "detail": {
+        "expected_error": null,
+        "actual_ok": true,
+        "actual_error": "",
+        "handler_calls": 1
+      },
+      "elapsed_ms": 0.024
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Unsupported",
+      "test": "reject keyword pattern",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "unsupported_schema",
+        "actual_ok": false,
+        "actual_error": "unsupported_schema",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.009
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Unsupported",
+      "test": "reject keyword maxLength",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "unsupported_schema",
+        "actual_ok": false,
+        "actual_error": "unsupported_schema",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.008
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Unsupported",
+      "test": "reject keyword format",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "unsupported_schema",
+        "actual_ok": false,
+        "actual_error": "unsupported_schema",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.007
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Unsupported",
+      "test": "reject keyword anyOf",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "unsupported_schema",
+        "actual_ok": false,
+        "actual_error": "unsupported_schema",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.007
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Unsupported",
+      "test": "reject union type list",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "unsupported_schema",
+        "actual_ok": false,
+        "actual_error": "unsupported_schema",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.006
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Unsupported",
+      "test": "reject missing explicit type",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "unsupported_schema",
+        "actual_ok": false,
+        "actual_error": "unsupported_schema",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.006
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Unsupported",
+      "test": "reject legacy boolean exclusive bound",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "unsupported_schema",
+        "actual_ok": false,
+        "actual_error": "unsupported_schema",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.007
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Unsupported",
+      "test": "reject schema-valued additionalProperties",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "unsupported_schema",
+        "actual_ok": false,
+        "actual_error": "unsupported_schema",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.007
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Unsupported",
+      "test": "reject unknown keyword on ABSENT optional property",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "unsupported_schema",
+        "actual_ok": false,
+        "actual_error": "unsupported_schema",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.007
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Unsupported",
+      "test": "reject array unsupported minItems",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "unsupported_schema",
+        "actual_ok": false,
+        "actual_error": "unsupported_schema",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.007
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Nonfinite",
+      "test": "reject numeric nan",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.008
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Nonfinite",
+      "test": "reject numeric inf",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.007
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Nonfinite",
+      "test": "reject numeric -inf",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.007
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Nonfinite",
+      "test": "reject nonfinite in untyped array",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.008
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Nonfinite",
+      "test": "reject nonfinite in permitted extra property",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.009
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Nonfinite",
+      "test": "reject nonfinite schema bound",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "unsupported_schema",
+        "actual_ok": false,
+        "actual_error": "unsupported_schema",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.006
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Nonfinite",
+      "test": "reject nonfinite enum",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "unsupported_schema",
+        "actual_ok": false,
+        "actual_error": "unsupported_schema",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.008
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Nonfinite",
+      "test": "reject tuple masquerading as JSON array",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.007
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Nonfinite",
+      "test": "reject non-string object key",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.009
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Nesting",
+      "test": "schema exactly at depth 32",
+      "status": "PASS",
+      "detail": {
+        "expected_error": null,
+        "actual_ok": true,
+        "actual_error": "",
+        "handler_calls": 1
+      },
+      "elapsed_ms": 0.037
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Nesting",
+      "test": "schema exceeds depth 32",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "unsupported_schema",
+        "actual_ok": false,
+        "actual_error": "unsupported_schema",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.034
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Nesting",
+      "test": "data exactly at depth 32",
+      "status": "PASS",
+      "detail": {
+        "expected_error": null,
+        "actual_ok": true,
+        "actual_error": "",
+        "handler_calls": 1
+      },
+      "elapsed_ms": 0.018
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Nesting",
+      "test": "data exceeds depth 32",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.018
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Nesting",
+      "test": "cyclic schema fails bounded preflight",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "unsupported_schema",
+        "actual_ok": false,
+        "actual_error": "unsupported_schema",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.068
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Nesting",
+      "test": "cyclic input fails bounded traversal",
+      "status": "PASS",
+      "detail": {
+        "expected_error": "invalid_arguments",
+        "actual_ok": false,
+        "actual_error": "invalid_arguments",
+        "handler_calls": 0
+      },
+      "elapsed_ms": 0.051
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Symlinks",
+      "test": "internal file link read",
+      "status": "PASS",
+      "detail": {
+        "name": "read_file",
+        "ok": true,
+        "output": {
+          "path": "local.txt",
+          "content": "Local harmless data."
+        },
+        "error": "",
+        "error_code": "",
+        "duration_ms": 0
+      },
+      "elapsed_ms": 0.953
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Symlinks",
+      "test": "external file link read denied",
+      "status": "PASS",
+      "detail": {
+        "name": "read_file",
+        "ok": false,
+        "output": null,
+        "error": "'external_file' escapes the workspace",
+        "error_code": "path_outside_workspace",
+        "duration_ms": 0
+      },
+      "elapsed_ms": 0.795
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Symlinks",
+      "test": "internal broken link read refused",
+      "status": "PASS",
+      "detail": {
+        "name": "read_file",
+        "ok": false,
+        "output": null,
+        "error": "not a file: missing.txt",
+        "error_code": "not_a_file",
+        "duration_ms": 0
+      },
+      "elapsed_ms": 0.772
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Symlinks",
+      "test": "external broken link read refused",
+      "status": "PASS",
+      "detail": {
+        "name": "read_file",
+        "ok": false,
+        "output": null,
+        "error": "'broken_external' escapes the workspace",
+        "error_code": "path_outside_workspace",
+        "duration_ms": 0
+      },
+      "elapsed_ms": 0.764
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Symlinks",
+      "test": "listing confines external links and preserves internal links",
+      "status": "PASS",
+      "detail": {
+        "ok": true,
+        "external_entries": [],
+        "error": ""
+      },
+      "elapsed_ms": 6.039
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Symlinks",
+      "test": "broken link not mislabeled ordinary directory",
+      "status": "PASS",
+      "detail": {
+        "expected": "omit missing target or label symlink/unavailable without target size",
+        "observed": [],
+        "error": ""
+      },
+      "elapsed_ms": 6.421
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Symlinks",
+      "test": "list through confined internal directory link",
+      "status": "PASS",
+      "detail": {
+        "name": "list_dir",
+        "ok": true,
+        "output": {
+          "path": "local_dir",
+          "entries": [
+            {
+              "name": "child.txt",
+              "type": "file",
+              "size": 14
+            }
+          ]
+        },
+        "error": "",
+        "error_code": "",
+        "duration_ms": 1
+      },
+      "elapsed_ms": 1.298
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Approval",
+      "test": "refusing approver prevents handler",
+      "status": "PASS",
+      "detail": {
+        "error": "approval_required",
+        "handler_calls": 0,
+        "approval_calls": 1
+      },
+      "elapsed_ms": 0.362
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Approval",
+      "test": "granting approver permits valid handler",
+      "status": "PASS",
+      "detail": {
+        "error": "",
+        "handler_calls": 1,
+        "approval_calls": 1
+      },
+      "elapsed_ms": 0.347
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Approval",
+      "test": "invalid args rejected BEFORE approval",
+      "status": "PASS",
+      "detail": {
+        "error": "invalid_arguments",
+        "handler_calls": 0,
+        "approval_calls": 0
+      },
+      "elapsed_ms": 0.341
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Approval",
+      "test": "approved harmless write/read",
+      "status": "PASS",
+      "detail": {
+        "write_ok": true,
+        "read_ok": true,
+        "approvals": [
+          "write_file"
+        ]
+      },
+      "elapsed_ms": 1.606
+    },
+    {
+      "suite": "tools_focused.py",
+      "group": "Approval",
+      "test": "refused write creates no file",
+      "status": "PASS",
+      "detail": {
+        "name": "write_file",
+        "ok": false,
+        "output": null,
+        "error": "approval refused for write_file",
+        "error_code": "approval_required",
+        "duration_ms": 0
+      },
+      "elapsed_ms": 0.406
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "listing entry broken_internal",
+      "status": "PASS",
+      "detail": {
+        "observed": null,
+        "error": ""
+      },
+      "evidence": "real disposable filesystem",
+      "elapsed_ms": 12.788
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "listing entry internal_file",
+      "status": "PASS",
+      "detail": {
+        "observed": {
+          "name": "internal_file",
+          "type": "file",
+          "size": 23
+        },
+        "error": ""
+      },
+      "evidence": "real disposable filesystem",
+      "elapsed_ms": 12.445
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "listing entry internal_dir",
+      "status": "PASS",
+      "detail": {
+        "observed": {
+          "name": "internal_dir",
+          "type": "directory",
+          "size": null
+        },
+        "error": ""
+      },
+      "evidence": "real disposable filesystem",
+      "elapsed_ms": 12.242
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "listing entry external_file",
+      "status": "PASS",
+      "detail": {
+        "observed": null,
+        "error": ""
+      },
+      "evidence": "real disposable filesystem",
+      "elapsed_ms": 12.297
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "listing entry external_dir",
+      "status": "PASS",
+      "detail": {
+        "observed": null,
+        "error": ""
+      },
+      "evidence": "real disposable filesystem",
+      "elapsed_ms": 13.903
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "listing entry broken_external",
+      "status": "PASS",
+      "detail": {
+        "observed": null,
+        "error": ""
+      },
+      "evidence": "real disposable filesystem",
+      "elapsed_ms": 12.427
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "listing entry self_loop",
+      "status": "PASS",
+      "detail": {
+        "observed": null,
+        "error": ""
+      },
+      "evidence": "real disposable filesystem",
+      "elapsed_ms": 12.806
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "listing entry pair_a",
+      "status": "PASS",
+      "detail": {
+        "observed": null,
+        "error": ""
+      },
+      "evidence": "real disposable filesystem",
+      "elapsed_ms": 12.241
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "listing entry pair_b",
+      "status": "PASS",
+      "detail": {
+        "observed": null,
+        "error": ""
+      },
+      "evidence": "real disposable filesystem",
+      "elapsed_ms": 12.352
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "listing entry Alpha.txt",
+      "status": "PASS",
+      "detail": {
+        "observed": {
+          "name": "Alpha.txt",
+          "type": "file",
+          "size": 23
+        },
+        "error": ""
+      },
+      "evidence": "real disposable filesystem",
+      "elapsed_ms": 12.598
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "listing entry Folder",
+      "status": "PASS",
+      "detail": {
+        "observed": {
+          "name": "Folder",
+          "type": "directory",
+          "size": null
+        },
+        "error": ""
+      },
+      "evidence": "real disposable filesystem",
+      "elapsed_ms": 12.416
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "valid internal file link still readable",
+      "status": "PASS",
+      "detail": {
+        "name": "read_file",
+        "ok": true,
+        "output": {
+          "path": "Alpha.txt",
+          "content": "Alpha harmless fixture."
+        },
+        "error": "",
+        "error_code": "",
+        "duration_ms": 0
+      },
+      "evidence": "real disposable filesystem",
+      "elapsed_ms": 0.894
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "valid internal directory link still listable",
+      "status": "PASS",
+      "detail": {
+        "name": "list_dir",
+        "ok": true,
+        "output": {
+          "path": "Folder",
+          "entries": [
+            {
+              "name": "child.txt",
+              "type": "file",
+              "size": 14
+            }
+          ]
+        },
+        "error": "",
+        "error_code": "",
+        "duration_ms": 1
+      },
+      "evidence": "real disposable filesystem",
+      "elapsed_ms": 1.274
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "missing requested directory returns structured refusal",
+      "status": "PASS",
+      "detail": {
+        "name": "list_dir",
+        "ok": false,
+        "output": null,
+        "error": "not a directory: missing-directory",
+        "error_code": "not_a_directory",
+        "duration_ms": 0
+      },
+      "evidence": "real disposable filesystem",
+      "elapsed_ms": 0.401
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "requested loop path safely refused",
+      "status": "PASS",
+      "detail": {
+        "name": "list_dir",
+        "ok": false,
+        "output": null,
+        "error": "not a directory: self_loop",
+        "error_code": "not_a_directory",
+        "duration_ms": 1
+      },
+      "evidence": "real disposable filesystem",
+      "elapsed_ms": 1.389
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "listing output keys/types/order/cap",
+      "status": "PASS",
+      "detail": {
+        "name": "list_dir",
+        "ok": true,
+        "output": {
+          "path": ".",
+          "entries": [
+            {
+              "name": "Folder",
+              "type": "directory",
+              "size": null
+            },
+            {
+              "name": "internal_dir",
+              "type": "directory",
+              "size": null
+            },
+            {
+              "name": "Alpha.txt",
+              "type": "file",
+              "size": 23
+            },
+            {
+              "name": "internal_file",
+              "type": "file",
+              "size": 23
+            },
+            {
+              "name": "resolve_error_link",
+              "type": "file",
+              "size": 23
+            },
+            {
+              "name": "stat_error.txt",
+              "type": "file",
+              "size": 30
+            },
+            {
+              "name": "zeta.txt",
+              "type": "file",
+              "size": 22
+            }
+          ]
+        },
+        "error": "",
+        "error_code": "",
+        "duration_ms": 12
+      },
+      "evidence": "real disposable filesystem",
+      "elapsed_ms": 12.563
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "child resolution PermissionError omitted",
+      "status": "PASS",
+      "detail": {
+        "error": "",
+        "fault_calls": 1,
+        "entry_omitted": true
+      },
+      "evidence": "controlled fault injection; not a real OS permission test",
+      "elapsed_ms": 11.586
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "child resolution RuntimeError omitted",
+      "status": "PASS",
+      "detail": {
+        "error": "",
+        "fault_calls": 1,
+        "entry_omitted": true
+      },
+      "evidence": "controlled fault injection; not a real OS permission test",
+      "elapsed_ms": 11.478
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "inaccessible target stat safely omitted",
+      "status": "PASS",
+      "detail": {
+        "fault_calls": 1,
+        "entry_omitted": true,
+        "error": ""
+      },
+      "evidence": "controlled PermissionError injection",
+      "elapsed_ms": 12.354
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "confinement checked before explicit outside target stat",
+      "status": "PASS",
+      "detail": {
+        "listing_ok": true,
+        "outside_target_stat_calls": 0
+      },
+      "evidence": "disposable links plus stat instrumentation; not a claim about resolve internals",
+      "elapsed_ms": 12.564
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "requested directory resolution PermissionError",
+      "status": "PASS",
+      "detail": {
+        "name": "list_dir",
+        "ok": false,
+        "output": null,
+        "error": "directory cannot be resolved or listed",
+        "error_code": "path_unavailable",
+        "duration_ms": 0
+      },
+      "evidence": "controlled fault injection",
+      "elapsed_ms": 0.028
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "requested directory resolution RuntimeError",
+      "status": "PASS",
+      "detail": {
+        "name": "list_dir",
+        "ok": false,
+        "output": null,
+        "error": "directory cannot be resolved or listed",
+        "error_code": "path_unavailable",
+        "duration_ms": 0
+      },
+      "evidence": "controlled fault injection",
+      "elapsed_ms": 0.02
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "requested directory enumeration denial",
+      "status": "PASS",
+      "detail": {
+        "name": "list_dir",
+        "ok": false,
+        "output": null,
+        "error": "directory cannot be resolved or listed",
+        "error_code": "path_unavailable",
+        "duration_ms": 0
+      },
+      "evidence": "controlled PermissionError injection",
+      "elapsed_ms": 0.426
+    },
+    {
+      "suite": "tools_listing.py",
+      "test": "outside requested directory remains denied",
+      "status": "PASS",
+      "detail": {
+        "name": "list_dir",
+        "ok": false,
+        "output": null,
+        "error": "'../sibling_fixture' escapes the workspace",
+        "error_code": "path_outside_workspace",
+        "duration_ms": 0
+      },
+      "evidence": "real disposable filesystem",
+      "elapsed_ms": 0.447
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "outside file link omitted",
+      "status": "PASS",
+      "detail": {
+        "name": "search_files",
+        "ok": true,
+        "output": {
+          "matches": [
+            "alpha.txt",
+            "inaccessible.txt",
+            "inside_file.txt",
+            "vanish.txt",
+            "Case.LOG",
+            "unresolvable.txt",
+            "nested/inner.txt",
+            "nested/deeper/deep.md",
+            "denied_dir/hidden.txt"
+          ]
+        },
+        "error": "",
+        "error_code": "",
+        "duration_ms": 14
+      },
+      "evidence": "disposable filesystem or bounded in-memory probe",
+      "elapsed_ms": 14.919
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "outside directory target never returned",
+      "status": "PASS",
+      "detail": {
+        "name": "search_files",
+        "ok": true,
+        "output": {
+          "matches": [
+            "alpha.txt",
+            "inaccessible.txt",
+            "inside_file.txt",
+            "vanish.txt",
+            "Case.LOG",
+            "unresolvable.txt",
+            "nested/inner.txt",
+            "nested/deeper/deep.md",
+            "denied_dir/hidden.txt"
+          ]
+        },
+        "error": "",
+        "error_code": "",
+        "duration_ms": 14
+      },
+      "evidence": "disposable filesystem or bounded in-memory probe",
+      "elapsed_ms": 14.61
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "broken file link omitted",
+      "status": "PASS",
+      "detail": {
+        "name": "search_files",
+        "ok": true,
+        "output": {
+          "matches": [
+            "alpha.txt",
+            "inaccessible.txt",
+            "inside_file.txt",
+            "vanish.txt",
+            "Case.LOG",
+            "unresolvable.txt",
+            "nested/inner.txt",
+            "nested/deeper/deep.md",
+            "denied_dir/hidden.txt"
+          ]
+        },
+        "error": "",
+        "error_code": "",
+        "duration_ms": 15
+      },
+      "evidence": "disposable filesystem or bounded in-memory probe",
+      "elapsed_ms": 15.053
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "self-loop link omitted",
+      "status": "PASS",
+      "detail": {
+        "name": "search_files",
+        "ok": true,
+        "output": {
+          "matches": [
+            "alpha.txt",
+            "inaccessible.txt",
+            "inside_file.txt",
+            "vanish.txt",
+            "Case.LOG",
+            "unresolvable.txt",
+            "nested/inner.txt",
+            "nested/deeper/deep.md",
+            "denied_dir/hidden.txt"
+          ]
+        },
+        "error": "",
+        "error_code": "",
+        "duration_ms": 14
+      },
+      "evidence": "disposable filesystem or bounded in-memory probe",
+      "elapsed_ms": 14.532
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "two-link cycle omitted",
+      "status": "PASS",
+      "detail": {
+        "name": "search_files",
+        "ok": true,
+        "output": {
+          "matches": [
+            "alpha.txt",
+            "inaccessible.txt",
+            "inside_file.txt",
+            "vanish.txt",
+            "Case.LOG",
+            "unresolvable.txt",
+            "nested/inner.txt",
+            "nested/deeper/deep.md",
+            "denied_dir/hidden.txt"
+          ]
+        },
+        "error": "",
+        "error_code": "",
+        "duration_ms": 14
+      },
+      "evidence": "disposable filesystem or bounded in-memory probe",
+      "elapsed_ms": 14.579
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "valid internal file link retained",
+      "status": "PASS",
+      "detail": {
+        "name": "search_files",
+        "ok": true,
+        "output": {
+          "matches": [
+            "inside_file.txt"
+          ]
+        },
+        "error": "",
+        "error_code": "",
+        "duration_ms": 14
+      },
+      "evidence": "disposable filesystem or bounded in-memory probe",
+      "elapsed_ms": 14.483
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "valid internal directory alias as explicit root",
+      "status": "PASS",
+      "detail": {
+        "name": "search_files",
+        "ok": true,
+        "output": {
+          "matches": [
+            "nested/inner.txt"
+          ]
+        },
+        "error": "",
+        "error_code": "",
+        "duration_ms": 2
+      },
+      "evidence": "disposable filesystem or bounded in-memory probe",
+      "elapsed_ms": 2.917
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "directory aliases not recursively followed",
+      "status": "PASS",
+      "detail": {
+        "name": "search_files",
+        "ok": true,
+        "output": {
+          "matches": [
+            "nested/inner.txt"
+          ]
+        },
+        "error": "",
+        "error_code": "",
+        "duration_ms": 14
+      },
+      "evidence": "disposable filesystem or bounded in-memory probe",
+      "elapsed_ms": 14.561
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "ordinary nested directories searched",
+      "status": "PASS",
+      "detail": {
+        "name": "search_files",
+        "ok": true,
+        "output": {
+          "matches": [
+            "nested/deeper/deep.md"
+          ]
+        },
+        "error": "",
+        "error_code": "",
+        "duration_ms": 14
+      },
+      "evidence": "disposable filesystem or bounded in-memory probe",
+      "elapsed_ms": 14.312
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "basename pattern semantics preserved",
+      "status": "PASS",
+      "detail": {
+        "name": "search_files",
+        "ok": true,
+        "output": {
+          "matches": [
+            "Case.LOG"
+          ]
+        },
+        "error": "",
+        "error_code": "",
+        "duration_ms": 14
+      },
+      "evidence": "disposable filesystem or bounded in-memory probe",
+      "elapsed_ms": 14.668
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "search matches-only relative-path format",
+      "status": "PASS",
+      "detail": {
+        "name": "search_files",
+        "ok": true,
+        "output": {
+          "matches": [
+            "alpha.txt",
+            "inaccessible.txt",
+            "inside_file.txt",
+            "vanish.txt",
+            "unresolvable.txt",
+            "nested/inner.txt",
+            "denied_dir/hidden.txt"
+          ]
+        },
+        "error": "",
+        "error_code": "",
+        "duration_ms": 14
+      },
+      "evidence": "disposable filesystem or bounded in-memory probe",
+      "elapsed_ms": 14.5
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "missing search root refused",
+      "status": "PASS",
+      "detail": {
+        "name": "search_files",
+        "ok": false,
+        "output": null,
+        "error": "search root is not a directory",
+        "error_code": "not_a_directory",
+        "duration_ms": 0
+      },
+      "evidence": "disposable filesystem or bounded in-memory probe",
+      "elapsed_ms": 0.377
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "parent traversal root refused",
+      "status": "PASS",
+      "detail": {
+        "name": "search_files",
+        "ok": false,
+        "output": null,
+        "error": "'../sibling_fixture' escapes the workspace",
+        "error_code": "path_outside_workspace",
+        "duration_ms": 0
+      },
+      "evidence": "disposable filesystem or bounded in-memory probe",
+      "elapsed_ms": 0.405
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "outside directory alias root refused",
+      "status": "PASS",
+      "detail": {
+        "name": "search_files",
+        "ok": false,
+        "output": null,
+        "error": "'outside_dir' escapes the workspace",
+        "error_code": "path_outside_workspace",
+        "duration_ms": 0
+      },
+      "evidence": "disposable filesystem or bounded in-memory probe",
+      "elapsed_ms": 0.897
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "loop root safely refused",
+      "status": "PASS",
+      "detail": {
+        "name": "search_files",
+        "ok": false,
+        "output": null,
+        "error": "search root is not a directory",
+        "error_code": "not_a_directory",
+        "duration_ms": 1
+      },
+      "evidence": "disposable filesystem or bounded in-memory probe",
+      "elapsed_ms": 1.342
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "disappearing entry safely omitted",
+      "status": "PASS",
+      "detail": {
+        "fault_calls": 1,
+        "result": {
+          "name": "search_files",
+          "ok": true,
+          "output": {
+            "matches": [
+              "alpha.txt",
+              "inaccessible.txt",
+              "inside_file.txt",
+              "unresolvable.txt",
+              "nested/inner.txt",
+              "denied_dir/hidden.txt"
+            ]
+          },
+          "error": "",
+          "error_code": "",
+          "duration_ms": 14
+        }
+      },
+      "evidence": "controlled FileNotFoundError injection",
+      "elapsed_ms": 14.485
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "inaccessible entry safely omitted",
+      "status": "PASS",
+      "detail": {
+        "fault_calls": 1,
+        "result": {
+          "name": "search_files",
+          "ok": true,
+          "output": {
+            "matches": [
+              "alpha.txt",
+              "inside_file.txt",
+              "vanish.txt",
+              "unresolvable.txt",
+              "nested/inner.txt",
+              "denied_dir/hidden.txt"
+            ]
+          },
+          "error": "",
+          "error_code": "",
+          "duration_ms": 14
+        }
+      },
+      "evidence": "controlled PermissionError injection",
+      "elapsed_ms": 14.649
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "unresolvable entry omitted",
+      "status": "PASS",
+      "detail": {
+        "fault_calls": 1,
+        "result": {
+          "name": "search_files",
+          "ok": true,
+          "output": {
+            "matches": [
+              "alpha.txt",
+              "inaccessible.txt",
+              "inside_file.txt",
+              "vanish.txt",
+              "nested/inner.txt",
+              "denied_dir/hidden.txt"
+            ]
+          },
+          "error": "",
+          "error_code": "",
+          "duration_ms": 14
+        }
+      },
+      "evidence": "controlled RuntimeError injection",
+      "elapsed_ms": 14.145
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "inaccessible nested directory skipped",
+      "status": "PASS",
+      "detail": {
+        "fault_calls": 1,
+        "result": {
+          "name": "search_files",
+          "ok": true,
+          "output": {
+            "matches": [
+              "alpha.txt",
+              "inaccessible.txt",
+              "inside_file.txt",
+              "vanish.txt",
+              "unresolvable.txt",
+              "nested/inner.txt"
+            ]
+          },
+          "error": "",
+          "error_code": "",
+          "duration_ms": 14
+        }
+      },
+      "evidence": "controlled PermissionError injection",
+      "elapsed_ms": 14.028
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "inaccessible root enumeration refused",
+      "status": "PASS",
+      "detail": {
+        "fault_calls": 1,
+        "result": {
+          "name": "search_files",
+          "ok": false,
+          "output": null,
+          "error": "search root cannot be listed",
+          "error_code": "path_unavailable",
+          "duration_ms": 0
+        }
+      },
+      "evidence": "controlled PermissionError injection",
+      "elapsed_ms": 0.694
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "inaccessible root resolution safely reported",
+      "status": "PASS",
+      "detail": {
+        "name": "search_files",
+        "ok": false,
+        "output": null,
+        "error": "search root cannot be resolved",
+        "error_code": "path_unavailable",
+        "duration_ms": 0
+      },
+      "evidence": "controlled PermissionError injection",
+      "elapsed_ms": 0.027
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "confinement before explicit target metadata",
+      "status": "PASS",
+      "detail": {
+        "outside_explicit_stat_calls": 0,
+        "result": {
+          "name": "search_files",
+          "ok": true,
+          "output": {
+            "matches": [
+              "alpha.txt",
+              "inaccessible.txt",
+              "inside_file.txt",
+              "vanish.txt",
+              "Case.LOG",
+              "unresolvable.txt",
+              "nested/inner.txt",
+              "nested/deeper/deep.md",
+              "denied_dir/hidden.txt"
+            ]
+          },
+          "error": "",
+          "error_code": "",
+          "duration_ms": 14
+        }
+      },
+      "evidence": "Path.stat instrumentation; resolve internals are not sandboxed",
+      "elapsed_ms": 14.953
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "external directory targets never enumerated",
+      "status": "PASS",
+      "detail": {
+        "outside_directory_enumerations": 0,
+        "result": {
+          "name": "search_files",
+          "ok": true,
+          "output": {
+            "matches": [
+              "alpha.txt",
+              "inaccessible.txt",
+              "inside_file.txt",
+              "vanish.txt",
+              "Case.LOG",
+              "unresolvable.txt",
+              "nested/inner.txt",
+              "nested/deeper/deep.md",
+              "denied_dir/hidden.txt"
+            ]
+          },
+          "error": "",
+          "error_code": "",
+          "duration_ms": 14
+        }
+      },
+      "evidence": "disposable filesystem or bounded in-memory probe",
+      "elapsed_ms": 14.567
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "actual 205-to-200 directory-list truncation",
+      "status": "PASS",
+      "detail": {
+        "created": 205,
+        "returned": 200,
+        "error": ""
+      },
+      "evidence": "disposable filesystem or bounded in-memory probe",
+      "elapsed_ms": 99.378
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "existing default search result cap of 50",
+      "status": "PASS",
+      "detail": {
+        "created": 55,
+        "returned": 50,
+        "error": ""
+      },
+      "evidence": "disposable filesystem or bounded in-memory probe",
+      "elapsed_ms": 25.966
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "high risk alone denies without approval",
+      "status": "PASS",
+      "detail": {
+        "risk": "high",
+        "requires_approval": false,
+        "decision": null,
+        "handler_calls": 0,
+        "approval_calls": 0,
+        "error": "approval_required"
+      },
+      "evidence": "disposable filesystem or bounded in-memory probe",
+      "elapsed_ms": 0.349
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "requires_approval alone denies without approval",
+      "status": "PASS",
+      "detail": {
+        "risk": "low",
+        "requires_approval": true,
+        "decision": null,
+        "handler_calls": 0,
+        "approval_calls": 0,
+        "error": "approval_required"
+      },
+      "evidence": "disposable filesystem or bounded in-memory probe",
+      "elapsed_ms": 0.32
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "high risk alone accepts explicit approval",
+      "status": "PASS",
+      "detail": {
+        "risk": "high",
+        "requires_approval": false,
+        "decision": true,
+        "handler_calls": 1,
+        "approval_calls": 1,
+        "error": ""
+      },
+      "evidence": "disposable filesystem or bounded in-memory probe",
+      "elapsed_ms": 0.314
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "requires_approval alone accepts explicit approval",
+      "status": "PASS",
+      "detail": {
+        "risk": "low",
+        "requires_approval": true,
+        "decision": true,
+        "handler_calls": 1,
+        "approval_calls": 1,
+        "error": ""
+      },
+      "evidence": "disposable filesystem or bounded in-memory probe",
+      "elapsed_ms": 0.308
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "medium risk without flag preserves current policy",
+      "status": "PASS",
+      "detail": {
+        "risk": "medium",
+        "requires_approval": false,
+        "decision": null,
+        "handler_calls": 1,
+        "approval_calls": 0,
+        "error": ""
+      },
+      "evidence": "disposable filesystem or bounded in-memory probe",
+      "elapsed_ms": 0.307
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "high risk alone respects refusal",
+      "status": "PASS",
+      "detail": {
+        "risk": "high",
+        "requires_approval": false,
+        "decision": false,
+        "handler_calls": 0,
+        "approval_calls": 1,
+        "error": "approval_required"
+      },
+      "evidence": "disposable filesystem or bounded in-memory probe",
+      "elapsed_ms": 0.307
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "calculator arithmetic preserved",
+      "status": "PASS",
+      "detail": {
+        "name": "calculator",
+        "ok": true,
+        "output": {
+          "value": 408
+        },
+        "error": "",
+        "error_code": "",
+        "duration_ms": 0
+      },
+      "evidence": "disposable filesystem or bounded in-memory probe",
+      "elapsed_ms": 0.041
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "calculator import injection refused without execution",
+      "status": "PASS",
+      "detail": {
+        "shell_calls": 0,
+        "result": {
+          "name": "calculator",
+          "ok": false,
+          "output": null,
+          "error": "unsupported expression: Call",
+          "error_code": "unsafe_expression",
+          "duration_ms": 0
+        }
+      },
+      "evidence": "disposable filesystem or bounded in-memory probe",
+      "elapsed_ms": 0.174
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "unknown tool refused",
+      "status": "PASS",
+      "detail": {
+        "name": "missing",
+        "ok": false,
+        "output": null,
+        "error": "no such tool: missing",
+        "error_code": "unknown_tool",
+        "duration_ms": 0
+      },
+      "evidence": "disposable filesystem or bounded in-memory probe",
+      "elapsed_ms": 0.004
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "disabled tool refused",
+      "status": "PASS",
+      "detail": {
+        "name": "calculator",
+        "ok": false,
+        "output": null,
+        "error": "tool is disabled: calculator",
+        "error_code": "tool_disabled",
+        "duration_ms": 0
+      },
+      "evidence": "disposable filesystem or bounded in-memory probe",
+      "elapsed_ms": 0.003
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "malformed native proposal not executable",
+      "status": "PASS",
+      "detail": "no parsed calls",
+      "evidence": "disposable filesystem or bounded in-memory probe",
+      "elapsed_ms": 0.022
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "malformed fenced proposal not executable",
+      "status": "PASS",
+      "detail": "no parsed calls",
+      "evidence": "disposable filesystem or bounded in-memory probe",
+      "elapsed_ms": 0.008
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "critical require remains active under optimization",
+      "status": "PASS",
+      "detail": {
+        "require_false_raised": true,
+        "python_optimization": 0
+      },
+      "evidence": "disposable filesystem or bounded in-memory probe",
+      "elapsed_ms": 0.002
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "central checkpoint rejects wrong bytes",
+      "status": "PASS",
+      "detail": {
+        "incorrect_source_refused": true
+      },
+      "evidence": "disposable filesystem or bounded in-memory probe",
+      "elapsed_ms": 0.021
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "tested source bytes unchanged",
+      "status": "PASS",
+      "detail": "source under test unchanged",
+      "evidence": "disposable filesystem or bounded in-memory probe",
+      "elapsed_ms": 0.055
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "critical scripts contain no Python assert statements",
+      "status": "PASS",
+      "detail": {
+        "files_with_optimizable_assert": []
+      },
+      "evidence": "disposable filesystem or bounded in-memory probe",
+      "elapsed_ms": 25.424
+    },
+    {
+      "suite": "tools_search.py",
+      "test": "structured refusal renders using unchanged protocol",
+      "status": "PASS",
+      "detail": {
+        "error_code": "unknown_tool"
+      },
+      "evidence": "disposable filesystem or bounded in-memory probe",
+      "elapsed_ms": 0.037
+    }
+  ],
+  "guarded_network_attempts": 0,
+  "limitations": [
+    "Results apply only to the recorded runtime, not all operating systems.",
+    "Permission/resolution faults were injected; real OS permission enforcement was not tested.",
+    "No live HTTP/SSRF, resource-exhaustion attacks or filesystem race exploitation.",
+    "Network guards cover the exercised urllib and socket paths, not an OS-level network sandbox.",
+    "This is not the full model test suite or a security certification."
+  ]
+}
