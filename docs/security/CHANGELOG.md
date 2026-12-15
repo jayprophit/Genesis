@@ -1,5 +1,19 @@
 # Native tool security development changelog
 
+## Phase 3H: source review, risk register and draft-PR preparation
+
+- Verify live main/development ancestry and complete 25-file pre-review diff: no
+  deletions or unrelated existing-file changes; preserve source/checkpoint/tests.
+- Re-fetch all 18 successful Phase 3G jobs and evidence notices; independently
+  reproduce 186 normal and optimized checks on iPad without network or training.
+- Record bounded pre-existing calculator/parser/hardlink/approval/error findings
+  on main and head, and the CI classifier producer-total coverage gap; no fixes
+  or new accepted regression tests are implemented without separate approval.
+- Add explicit ten-area security register, human-review merge gates, sanitized
+  review evidence, reproduction provenance and input/output hash manifest.
+- Propose (do not implement) the minimal import-only Phase 4 separation on its
+  own branch. Prepare a DRAFT PR only; no merge, ready-for-review or deployment.
+
 ## Phase 3G: completed hosted evidence, no merge or deployment
 
 - Preserve final run 49134963326 on tested commit 24ad3af450cbbe4f46ec48aa6622fe35a69104bd:
