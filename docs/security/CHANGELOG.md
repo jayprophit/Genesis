@@ -1,5 +1,18 @@
 # Native tool security development changelog
 
+## Phase 3G: completed hosted evidence, no merge or deployment
+
+- Preserve final run 49134963326 on tested commit 24ad3af450cbbe4f46ec48aa6622fe35a69104bd:
+  all 18 jobs PASS; 15 OS/Python security jobs each pass 186 normal and 186 -O
+  checks; three CPU package jobs each pass 24 real existing tests without training.
+- Record actual OS/architecture/Python/dependency versions and source identity;
+  macOS 3.10/3.11 completed after queuing, and Windows symlink cases were not blocked.
+- Preserve superseded attempt 2 as 7 PASS / 5 FAIL / 6 cancelled NOT RUN;
+  retain attempt 1 unchanged and distinguish failed history from final success.
+- Add sanitized durable result reports and a SHA-256/Git-blob manifest.
+- Keep production tools, package tests, checkpoint pins, historical artifacts and
+  main unchanged; independent review and explicit merge authorization remain.
+
 ## Phase 3G: platform-native path comparisons
 
 - Diagnose the second run's Windows search comparison failures after all 144

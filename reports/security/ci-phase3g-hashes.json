@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "phase": "3G",
+  "phase3f_base_commit": "c8f78fd4421adc79a349224b40ac8390bea3a76c",
+  "tested_commit": "24ad3af450cbbe4f46ec48aa6622fe35a69104bd",
+  "report_commit_parent": "24ad3af450cbbe4f46ec48aa6622fe35a69104bd",
+  "scope": "All Phase 3G added/modified files in this backup except this self-referential manifest; repository-relative paths only.",
+  "production_tools": {
+    "path": "genesis_model/tools.py",
+    "git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+    "sha256": "200e5850e88d2f75f3fba49c8b0b39da30a2209306f1ef4cb422bd5274750e18"
+  },
+  "files": [
+    {
+      "path": ".github/workflows/genesis-cross-platform.yml",
+      "bytes": 5159,
+      "git_blob_sha": "13b44833c7328ceb32efb274c544819d302b05c4",
+      "sha256": "d1521c917a5de744e2c4209d3414a74fe145a3eecdf3be6ed3461dd5617cf3a3",
+      "phase3f_blob": null,
+      "tested_commit_blob": "13b44833c7328ceb32efb274c544819d302b05c4"
+    },
+    {
+      "path": "docs/security/CHANGELOG.md",
+      "bytes": 4671,
+      "git_blob_sha": "f402913329731aefb2bb08fbfc22600bb91f77a6",
+      "sha256": "e9ea0f20d06458729b3469eb7ebc43cfde2c8b7ffee1f835ae13411e1279fd92",
+      "phase3f_blob": "8d22c45520766893e04cf5060bed0d423c6c6bb0",
+      "tested_commit_blob": "660f287b724a5f885155b783f6596438282a29c3"
+    },
+    {
+      "path": "docs/security/CI_PHASE3G.md",
+      "bytes": 13925,
+      "git_blob_sha": "f4d6ca2889310c3485638660b163e21e2a114bcb",
+      "sha256": "2e667c193b76897d269f7729c1b36cc7fa643c34f58693134b3c3da7c69985ab",
+      "phase3f_blob": null,
+      "tested_commit_blob": "7f6863ccc842284a0a545f7be4c44c41f3321f67"
+    },
+    {
+      "path": "reports/security/ci-phase3g-attempt1.json",
+      "bytes": 50239,
+      "git_blob_sha": "41bd520ce78c15056ce1229205ffe468782344d3",
+      "sha256": "602d1aed98fe1f687528e57f9329d4091e855f00421c1645e2748c790e4ea5b4",
+      "phase3f_blob": null,
+      "tested_commit_blob": "41bd520ce78c15056ce1229205ffe468782344d3"
+    },
+    {
+      "path": "reports/security/ci-phase3g-attempt2.json",
+      "bytes": 38841,
+      "git_blob_sha": "bad124277963f2fb8683b4eaed9b378e8dd4ea70",
+      "sha256": "608d1ade7432eb80af209d7e09e1621d910d14b08e928354f83413f88ecf7fc1",
+      "phase3f_blob": null,
+      "tested_commit_blob": null
+    },
+    {
+      "path": "reports/security/ci-phase3g-final.json",
+      "bytes": 64273,
+      "git_blob_sha": "0d67c3dec3f298083f74e35172c9a54b61e6f4cb",
+      "sha256": "760d3f0d7eebe70c9301b70a62e0ce6ce9c526b0688672b8ab29a12630674f89",
+      "phase3f_blob": null,
+      "tested_commit_blob": null
+    },
+    {
+      "path": "scripts/ci_tools_evidence.py",
+      "bytes": 10362,
+      "git_blob_sha": "625a242b813a91f104388ff65d47529dd801f201",
+      "sha256": "952b0e37e5973a8d68649f90e017590d704b113274b7ec03894ae57f633c017d",
+      "phase3f_blob": null,
+      "tested_commit_blob": "625a242b813a91f104388ff65d47529dd801f201"
+    },
+    {
+      "path": "tests/security/security_support.py",
+      "bytes": 2112,
+      "git_blob_sha": "b5b24ce23c0bb7c94fe5a82d1cacfa54e70a90d5",
+      "sha256": "ad45ca1b3074c845bcd2667e93b316aa28cc121ac0f638ccdc70fca3cba984eb",
+      "phase3f_blob": "f528b1ce1195b50684b69ec988ff0598e65a297a",
+      "tested_commit_blob": "b5b24ce23c0bb7c94fe5a82d1cacfa54e70a90d5"
+    },
+    {
+      "path": "tests/security/tools_focused.py",
+      "bytes": 17042,
+      "git_blob_sha": "d1f072de8f657ad1844410f7a6ad51b12ccc9b93",
+      "sha256": "5c5e068f98e4eab27967f7ac7611cab72111d41134ce8bb71cbdc7a3613891fc",
+      "phase3f_blob": "83779b55e6f87e0957472141dde3b163e7d9e7c1",
+      "tested_commit_blob": "d1f072de8f657ad1844410f7a6ad51b12ccc9b93"
+    },
+    {
+      "path": "tests/security/tools_listing.py",
+      "bytes": 10781,
+      "git_blob_sha": "44730803d98cd48f87af50ebbec073b063e4f733",
+      "sha256": "a9cf5e0a155b02b5d28ad4dd267485258462dd85e6cb35fd3cbe6639d6f5c082",
+      "phase3f_blob": "9ea40b44c6f4e50c2ece6ff11f96eae512e4c029",
+      "tested_commit_blob": "44730803d98cd48f87af50ebbec073b063e4f733"
+    },
+    {
+      "path": "tests/security/tools_regression.py",
+      "bytes": 10939,
+      "git_blob_sha": "3a575a8041870f230393435e41a6b3c821bb43fd",
+      "sha256": "0ccb957ff964f216fc622b361ad83c289cef2680bf825b51f916a14051f96c99",
+      "phase3f_blob": "41348a4251d2be9772ab4aef0ee97e1860c51503",
+      "tested_commit_blob": "3a575a8041870f230393435e41a6b3c821bb43fd"
+    },
+    {
+      "path": "tests/security/tools_search.py",
+      "bytes": 15422,
+      "git_blob_sha": "bda6cc0b8220e2c6d4f37a06eebed77c25ce7686",
+      "sha256": "85db8f71fc8de111a992863398cc52066841bfab55c7428e485d6f1def6d4a26",
+      "phase3f_blob": "816f43358906730ab4c22863ae6980f42824d48e",
+      "tested_commit_blob": "bda6cc0b8220e2c6d4f37a06eebed77c25ce7686"
+    }
+  ]
+}

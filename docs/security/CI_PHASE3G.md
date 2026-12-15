@@ -4,9 +4,78 @@ Baseline: `c8f78fd4421adc79a349224b40ac8390bea3a76c` on
 `security/tools-phase3c`. Production main is not modified.
 Tools blob remains `1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b`;
 SHA-256 `200e5850e88d2f75f3fba49c8b0b39da30a2209306f1ef4cb422bd5274750e18`.
-All 186 security cases, reviewed checkpoint pins and historical reports are unchanged.
+All 186 security cases are retained. Production source, reviewed checkpoint pins
+and historical reports are unchanged; only test fixtures/instrumentation changed.
 
-## Workflow and proposed execution matrix
+## Final hosted result: PASS, all 18 jobs completed
+
+Tested commit: `24ad3af450cbbe4f46ec48aa6622fe35a69104bd`.
+Run: https://github.com/jayprophit/Genesis/actions/runs/49134963326 .
+All 15 security jobs passed **186/186 normally and 186/186 under -O**;
+all three separate CPU package jobs passed **24/24** with real dependencies.
+There are zero FAIL, BLOCKED or NOT RUN outcomes in this final run.
+This is 5,580 security case executions (186 distinct checks repeated), plus
+72 selected package-test executions. No neural training or optimizer updates ran;
+all three package reports record zero prohibited-training attempts.
+
+The final two macOS jobs genuinely executed after their hosted-capacity queue;
+they are no longer pending. Windows symlink cases were exercised without BLOCKED
+results on the hosted Windows Server runners, not bypassed or skipped.
+
+| Job / actual architecture | Actual CPython | Normal security | -O security | CPU package |
+| --- | --- | --- | --- | --- |
+| [Package CPU / macos-15 / arm64](https://github.com/jayprophit/Genesis/actions/runs/49134963326/job/151147790394) | 3.12.10 | — | — | 24/24 PASS |
+| [Package CPU / ubuntu-24.04 / x86_64](https://github.com/jayprophit/Genesis/actions/runs/49134963326/job/151147790036) | 3.12.16 | — | — | 24/24 PASS |
+| [Package CPU / windows-2025 / AMD64](https://github.com/jayprophit/Genesis/actions/runs/49134963326/job/151147790265) | 3.12.10 | — | — | 24/24 PASS |
+| [Security / macos-15 / arm64](https://github.com/jayprophit/Genesis/actions/runs/49134963326/job/151147790298) | 3.10.11 | 186/186 PASS | 186/186 PASS | — |
+| [Security / macos-15 / arm64](https://github.com/jayprophit/Genesis/actions/runs/49134963326/job/151147790279) | 3.11.9 | 186/186 PASS | 186/186 PASS | — |
+| [Security / macos-15 / arm64](https://github.com/jayprophit/Genesis/actions/runs/49134963326/job/151147790236) | 3.12.10 | 186/186 PASS | 186/186 PASS | — |
+| [Security / macos-15 / arm64](https://github.com/jayprophit/Genesis/actions/runs/49134963326/job/151147790213) | 3.13.17 | 186/186 PASS | 186/186 PASS | — |
+| [Security / macos-15 / arm64](https://github.com/jayprophit/Genesis/actions/runs/49134963326/job/151147790260) | 3.14.10 | 186/186 PASS | 186/186 PASS | — |
+| [Security / ubuntu-24.04 / x86_64](https://github.com/jayprophit/Genesis/actions/runs/49134963326/job/151147790321) | 3.10.22 | 186/186 PASS | 186/186 PASS | — |
+| [Security / ubuntu-24.04 / x86_64](https://github.com/jayprophit/Genesis/actions/runs/49134963326/job/151147790275) | 3.11.18 | 186/186 PASS | 186/186 PASS | — |
+| [Security / ubuntu-24.04 / x86_64](https://github.com/jayprophit/Genesis/actions/runs/49134963326/job/151147790346) | 3.12.16 | 186/186 PASS | 186/186 PASS | — |
+| [Security / ubuntu-24.04 / x86_64](https://github.com/jayprophit/Genesis/actions/runs/49134963326/job/151147790291) | 3.13.18 | 186/186 PASS | 186/186 PASS | — |
+| [Security / ubuntu-24.04 / x86_64](https://github.com/jayprophit/Genesis/actions/runs/49134963326/job/151147790233) | 3.14.10 | 186/186 PASS | 186/186 PASS | — |
+| [Security / windows-2025 / AMD64](https://github.com/jayprophit/Genesis/actions/runs/49134963326/job/151147790324) | 3.10.11 | 186/186 PASS | 186/186 PASS | — |
+| [Security / windows-2025 / AMD64](https://github.com/jayprophit/Genesis/actions/runs/49134963326/job/151147790220) | 3.11.9 | 186/186 PASS | 186/186 PASS | — |
+| [Security / windows-2025 / AMD64](https://github.com/jayprophit/Genesis/actions/runs/49134963326/job/151147790591) | 3.12.10 | 186/186 PASS | 186/186 PASS | — |
+| [Security / windows-2025 / AMD64](https://github.com/jayprophit/Genesis/actions/runs/49134963326/job/151147790247) | 3.13.17 | 186/186 PASS | 186/186 PASS | — |
+| [Security / windows-2025 / AMD64](https://github.com/jayprophit/Genesis/actions/runs/49134963326/job/151147790299) | 3.14.10 | 186/186 PASS | 186/186 PASS | — |
+
+Linux/Windows package reports show torch 2.9.1+cpu; macOS shows torch 2.9.1.
+All show NumPy 2.2.6, pytest 8.4.2, CPU as the default device and no CUDA runtime.
+Exact kernel/OS releases, versions, hashes, mode classifications and job URLs are
+preserved in `reports/security/ci-phase3g-final.json`. Full per-case disposable
+runner artifacts remain on the run with the workflow's 30-day retention; the
+repository report preserves the durable sanitized summaries and source identity.
+
+Earlier failures are not erased: attempt 1 remains 5 PASS / 13 FAIL. Attempt 2
+was explicitly cancelled as superseded: **7 PASS / 5 FAIL / 6 cancelled NOT RUN**;
+its six macOS jobs never left the queue and have no invented case counts.
+See `reports/security/ci-phase3g-attempt2.json`. The final run used the reviewed
+fixture/resolver and native-path corrections documented below, not production
+behavior changes or reduced test coverage.
+
+`reports/security/ci-phase3g-hashes.json` lists SHA-256 and Git blob hashes for
+all Phase 3G added/modified files except the manifest itself (to avoid a recursive
+hash). Existing source, package tests, checkpoint pins and historical reports/
+patches are preserved by blob identity. No baseline file was deleted.
+The final documentation/report-only backup is a child of the tested commit;
+it intentionally does not rerun the path-filtered workflow and must not be
+misrepresented as a separately tested code revision. Main remains
+`f8484cb9afcedded805eca3d7d12c03352b1a21c`; no merge or deployment occurred.
+
+### Remaining pre-merge requirements
+
+The Phase 3G CI gate is clear for the exact tested commit, not a general security
+certification. Independent review of workflow pins, the CI helper and test-only
+instrumentation is still required, followed by explicit owner authorization for
+any merge. The security and platform backlog below remains unresolved; production
+readiness must not be inferred from a green matrix. Phase 4 and any import-only
+remediation remain deferred, with no unrelated integrations in this phase.
+
+## Workflow and executed matrix
 
 Workflow: `.github/workflows/genesis-cross-platform.yml`.
 
