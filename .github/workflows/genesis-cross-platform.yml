@@ -8,6 +8,7 @@ on:
       - 'genesis_model/**'
       - 'tests/**'
       - 'scripts/ci_tools_evidence.py'
+      - 'scripts/ci_security_contract.py'
       - 'pyproject.toml'
       - '.gitattributes'
   pull_request:
@@ -16,6 +17,7 @@ on:
       - 'genesis_model/**'
       - 'tests/**'
       - 'scripts/ci_tools_evidence.py'
+      - 'scripts/ci_security_contract.py'
       - 'pyproject.toml'
       - '.gitattributes'
   workflow_dispatch:
@@ -69,6 +71,11 @@ jobs:
       - name: Prepare evidence directory
         if: always()
         run: mkdir -p ci-artifacts
+      - name: CI evidence contract regressions
+        if: steps.python.outcome == 'success'
+        run: |
+          python -B tests/security/test_ci_security_contract.py
+          python -O -B tests/security/test_ci_security_contract.py
       - name: Security checks - normal Python
         id: normal
         if: steps.python.outcome == 'success'

@@ -1,0 +1,99 @@
+{
+  "phase": "3J",
+  "base_commit": "d9b4980159138254f0b6e8cdaf56eebd73dcb50e",
+  "collected_at_utc": "2026-12-17T11:58:01.058855+00:00",
+  "source": {
+    "git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+    "sha256": "200e5850e88d2f75f3fba49c8b0b39da30a2209306f1ef4cb422bd5274750e18"
+  },
+  "standalone_security": [
+    {
+      "execution": {
+        "python_version": "3.14.7",
+        "implementation": "CPython",
+        "system": "iPadOS",
+        "machine": "iPad13,10",
+        "sys_platform": "ios",
+        "optimization": 0
+      },
+      "summary": {
+        "PASS": 186,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT RUN": 0
+      },
+      "source_integrity": {
+        "status": "PASS",
+        "expected_git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+        "git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+        "sha256": "200e5850e88d2f75f3fba49c8b0b39da30a2209306f1ef4cb422bd5274750e18"
+      },
+      "guarded_network_attempts": 0
+    },
+    {
+      "execution": {
+        "python_version": "3.14.7",
+        "implementation": "CPython",
+        "system": "iPadOS",
+        "machine": "iPad13,10",
+        "sys_platform": "ios",
+        "optimization": 1
+      },
+      "summary": {
+        "PASS": 186,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT RUN": 0
+      },
+      "source_integrity": {
+        "status": "PASS",
+        "expected_git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+        "git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+        "sha256": "200e5850e88d2f75f3fba49c8b0b39da30a2209306f1ef4cb422bd5274750e18"
+      },
+      "guarded_network_attempts": 0
+    }
+  ],
+  "contract_tests": {
+    "methods_each_mode": 11,
+    "named_negative_mutations_each_mode": 56,
+    "normal": "PASS",
+    "optimized": "PASS",
+    "synthetic_metadata_is_not_device_execution": true
+  },
+  "counterfeit_comparison": [
+    {
+      "python": "3.14.7",
+      "optimization": 0,
+      "fixture": "Disposable synthetic totals with zero case records; not actual CI evidence",
+      "legacy_classification": "PASS",
+      "corrected_classification": "FAIL",
+      "legacy_helper_git_blob": "625a242b813a91f104388ff65d47529dd801f201",
+      "source": {
+        "git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+        "sha256": "200e5850e88d2f75f3fba49c8b0b39da30a2209306f1ef4cb422bd5274750e18"
+      },
+      "protection_against_compromised_producer_or_runner": false
+    },
+    {
+      "python": "3.14.7",
+      "optimization": 1,
+      "fixture": "Disposable synthetic totals with zero case records; not actual CI evidence",
+      "legacy_classification": "PASS",
+      "corrected_classification": "FAIL",
+      "legacy_helper_git_blob": "625a242b813a91f104388ff65d47529dd801f201",
+      "source": {
+        "git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+        "sha256": "200e5850e88d2f75f3fba49c8b0b39da30a2209306f1ef4cb422bd5274750e18"
+      },
+      "protection_against_compromised_producer_or_runner": false
+    }
+  ],
+  "local_cpu_package_tests": "NOT RUN: real PyTorch/NumPy/pytest unavailable on iPad",
+  "hosted_candidate_results": "NOT RUN until the separate draft PR produces actual evidence",
+  "checkpoint_updated": false,
+  "production_source_changed": false,
+  "original_security_tests_changed": false,
+  "security_pr_branch_changed": false,
+  "model_agent_or_phase4_changed": false
+}
