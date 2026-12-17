@@ -1,5 +1,18 @@
 # Native tool security development changelog
 
+## Phase 3J: isolated F06 CI assurance correction
+
+- Work only on security/phase3j-ci-assurance, from verified PR #2 head d9b498015913.
+- Validate complete case inventories, unique IDs, derived totals, runtime/source
+  attestation and network guards; preserve correct early-stop NOT RUN accounting.
+- Run all existing 186 checks and 11 contract methods (56 named negative mutations)
+  normally and under -O on iPad, with no source/checkpoint or original-test change.
+- Confirm controlled counterfeit: original classifier accepts PASS, corrected
+  classifier rejects FAIL in both modes. This is not proof against compromised CI.
+- Add separate draft-PR verification; retry only the two authorized capacity-
+  cancelled macOS checks without changing PR #2's source branch or workflow.
+- Preserve F01-F05, hardlink/workspace isolation, Phase 4 and mobile work separately.
+
 ## Phase 3H: source review, risk register and draft-PR preparation
 
 - Verify live main/development ancestry and complete 25-file pre-review diff: no

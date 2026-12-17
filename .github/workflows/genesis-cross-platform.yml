@@ -69,6 +69,11 @@ jobs:
       - name: Prepare evidence directory
         if: always()
         run: mkdir -p ci-artifacts
+      - name: CI evidence contract regressions
+        if: steps.python.outcome == 'success'
+        run: |
+          python -B tests/security/test_ci_security_contract.py
+          python -O -B tests/security/test_ci_security_contract.py
       - name: Security checks - normal Python
         id: normal
         if: steps.python.outcome == 'success'

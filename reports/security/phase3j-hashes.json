@@ -1,0 +1,59 @@
+{
+  "phase": "3J",
+  "base_commit": "d9b4980159138254f0b6e8cdaf56eebd73dcb50e",
+  "scope": "F06 code/tests/workflow and documentation/evidence only; this manifest excludes itself.",
+  "production_tools": {
+    "git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+    "sha256": "200e5850e88d2f75f3fba49c8b0b39da30a2209306f1ef4cb422bd5274750e18"
+  },
+  "files": [
+    {
+      "path": "scripts/ci_tools_evidence.py",
+      "git_blob_sha": "1c0a0738a175560f716cf5e97a750c2fcf7e962e",
+      "sha256": "488937f8db60c0f8bc8cae997dd0d7d5183df5767fc9fd2a74aad48cc308d36b",
+      "base_git_blob_sha": "625a242b813a91f104388ff65d47529dd801f201"
+    },
+    {
+      "path": "scripts/ci_security_contract.py",
+      "git_blob_sha": "17bfa7b2a1eb29421e8bad34369d47600e2a5fba",
+      "sha256": "b9e70a412f6d76f36043b5331936c09f277cf300c0de3195522feffe744161fa",
+      "base_git_blob_sha": null
+    },
+    {
+      "path": "tests/security/expected_tools_inventory.json",
+      "git_blob_sha": "816629f678a80551277a6751e8434c7994cb954a",
+      "sha256": "56a3129e6961a2591e21ab38fd809dd21ffbe94bc1621b81f0410a4db6701a29",
+      "base_git_blob_sha": null
+    },
+    {
+      "path": "tests/security/test_ci_security_contract.py",
+      "git_blob_sha": "a9ecb8b5b4b40a8eac962279c0818868259246dc",
+      "sha256": "e785a23ca5f5874e521d249e215d3cf934870e2805646812d6ebf162ce4856bf",
+      "base_git_blob_sha": null
+    },
+    {
+      "path": ".github/workflows/genesis-cross-platform.yml",
+      "git_blob_sha": "916ea63ae29709b20c559fd1dbcc161943bcf790",
+      "sha256": "7cbd22fb77d79f9cac9e3b99f71198b02abc955e073ef648ebba169ee91a1fed",
+      "base_git_blob_sha": "13b44833c7328ceb32efb274c544819d302b05c4"
+    },
+    {
+      "path": "docs/security/CI_PHASE3J.md",
+      "git_blob_sha": "9dd286b21b395938207af42ad459f42cce58ffd8",
+      "sha256": "f63f02eed46c4716546de2807a9ea9d45131a001051e20d2f23185075e495a9b",
+      "base_git_blob_sha": null
+    },
+    {
+      "path": "docs/security/CHANGELOG.md",
+      "git_blob_sha": "4e902bdb3045793fec6ba9c7574b740d04d2aa73",
+      "sha256": "21c278c0cad611a2b530b8cd44465c05d02535c7b6231d52e98206197c5b5ef6",
+      "base_git_blob_sha": "55d27e8fec0cb1337121a434d9a683f2be5b4b3c"
+    },
+    {
+      "path": "reports/security/phase3j-local.json",
+      "git_blob_sha": "bffe77484c96320c62378104473c40d60a685d23",
+      "sha256": "9b5744cc8c3763d12886862d1c971ecb67e3b7327c96e4169936c951b28988cf",
+      "base_git_blob_sha": null
+    }
+  ]
+}

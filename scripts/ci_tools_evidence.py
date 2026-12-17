@@ -25,6 +25,8 @@ PACKAGE_FILES = ['tests/test_model.py', 'tests/test_tokenizer.py', 'tests/test_t
                  'tests/test_agent.py', 'tests/test_data.py']
 EXPECTED_PACKAGE_CASES = 24
 
+from scripts.ci_security_contract import (InvalidEvidence, strict_json, expectations, validate)
+
 
 def identity():
     raw = SOURCE.read_bytes()
@@ -65,31 +67,35 @@ def save(report):
 
 def security_report(args):
     modes = []
+    actual = identity()
+    expected = None
+    contract_error = None
+    if args.setup_outcome == 'success':
+        try:
+            expected = expectations(ROOT, args.python, actual)
+        except (OSError, ValueError, TypeError, RecursionError, OverflowError) as exc:
+            contract_error = str(exc) if isinstance(exc, InvalidEvidence) else type(exc).__name__
     for name, outcome in [('normal',args.normal_outcome),('optimized',args.optimized_outcome)]:
-        path=ARTIFACTS/('security-'+name+'.json')
-        if path.is_file():
-            data=json.loads(path.read_text(encoding='utf-8'))
-            counts=data['summary']
-            required_optimization=0 if name=='normal' else 1
-            metadata_ok=(data['execution']['optimization']==required_optimization
-                         and data['execution']['python_version'].startswith(args.python+'.')
-                         and data['source_integrity']['status']=='PASS'
-                         and data['source_integrity']['git_blob_sha']==identity()['git_blob_sha'])
-            status='PASS' if counts=={'PASS':186,'FAIL':0,'BLOCKED':0,'NOT RUN':0} and metadata_ok and outcome=='success' else ('BLOCKED' if counts.get('BLOCKED',0) else 'FAIL')
-            modes.append({'mode':name,'classification':status,'step_outcome':outcome,'summary':counts,
-                          'runtime':data['execution'],'metadata_verified':metadata_ok,
-                          'source_integrity':data['source_integrity']})
-        else:
-            blocked=args.setup_outcome!='success'
-            modes.append({'mode':name,'classification':'BLOCKED' if blocked else 'FAIL',
-                          'step_outcome':outcome,'summary':{'PASS':0,'FAIL':0,'BLOCKED':0,'NOT RUN':186} if blocked else None,
-                          'reason':'Interpreter setup unavailable; tests not run' if blocked else 'Missing report; test counts unknown, inspect step logs'})
+        if args.setup_outcome != 'success':
+            modes.append({'mode':name,'classification':'BLOCKED','step_outcome':outcome,
+                          'summary':{'PASS':0,'FAIL':0,'BLOCKED':0,'NOT RUN':186},
+                          'metadata_verified':False,'reason':'Interpreter setup unavailable; tests not run'})
+            continue
+        try:
+            if contract_error:
+                raise InvalidEvidence(contract_error)
+            data = strict_json(ARTIFACTS/('security-'+name+'.json'))
+            modes.append(validate(data, expected, name, outcome))
+        except (OSError, ValueError, TypeError, RecursionError, OverflowError) as exc:
+            reason = str(exc) if isinstance(exc, InvalidEvidence) else 'Unreadable/malformed evidence: '+type(exc).__name__
+            modes.append({'mode':name,'classification':'FAIL','step_outcome':outcome,
+                          'summary':None,'metadata_verified':False,'reason':reason})
     classification='PASS' if all(m['classification']=='PASS' for m in modes) else ('FAIL' if any(m['classification']=='FAIL' for m in modes) else 'BLOCKED')
     return {'kind':'security','classification':classification,'execution':execution(args.python),
-            'source':identity(),'summary':{'modes':modes},
-            'limitations':['A BLOCKED or missing report never counts as platform success.',
-                           'Filesystem permission faults in the suite are injected, not full OS permission certification.',
-                           'Windows symlink privileges and reparse-point behavior must be interpreted from actual results.']}
+            'source':actual,'summary':{'modes':modes},
+            'limitations':['Structural consistency check of a trusted producer, not proof of execution.',
+                           'Not protection against a malicious producer, compromised runner or modified trusted inventory.',
+                           'Permission faults are injected; network guards are not an OS sandbox.']}
 
 
 def package_report(args):
