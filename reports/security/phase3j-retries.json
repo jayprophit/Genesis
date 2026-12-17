@@ -1,0 +1,67 @@
+{
+  "baseline": "d9b4980159138254f0b6e8cdaf56eebd73dcb50e",
+  "workflow_run": 49555829844,
+  "authorized_jobs": [
+    152581996984,
+    152581998293
+  ],
+  "observed_attempt_before_retry": 1,
+  "policy": "one accepted retry per authorized job; no capacity-loop retries",
+  "requests": [
+    {
+      "job": 152581996984,
+      "http_status": 201,
+      "accepted": true
+    },
+    {
+      "job": 152581998293,
+      "http_status": 403,
+      "accepted": false,
+      "reason": "Only jobs from the current attempt can be re-run",
+      "retry_execution_started": false
+    },
+    {
+      "job": 154281143523,
+      "original_authorized_job": 152581998293,
+      "http_status": 201,
+      "accepted": true,
+      "reason": "current-attempt identity required by GitHub; same authorized macOS 3.10 matrix job"
+    }
+  ],
+  "current_job_mapping": {
+    "original_3_14": 152581996984,
+    "attempt_2_3_14": 154281142310,
+    "attempt_2_3_14_result": "success",
+    "original_3_10": 152581998293,
+    "attempt_2_3_10": 154281143523,
+    "attempt_2_3_10_result": "cancelled; zero steps"
+  },
+  "accepted_retry_count_by_authorized_job": {
+    "152581996984": 1,
+    "152581998293": 1
+  },
+  "final_observation": {
+    "run_attempt": 3,
+    "workflow_conclusion": "failure",
+    "jobs_successful": 17,
+    "jobs_cancelled": 1,
+    "executed_failing_jobs": 0,
+    "macos_3_14_retry": {
+      "job": 154281142310,
+      "result": "PASS",
+      "normal_passed": 186,
+      "optimized_passed": 186
+    },
+    "macos_3_10_retry": {
+      "job": 154287904446,
+      "result": "CANCELLED",
+      "steps": 0,
+      "checks": "NOT RUN",
+      "annotations": [
+        "The job was not acquired by Runner of type hosted even after multiple attempts",
+        "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+      ]
+    },
+    "further_retry": "NOT AUTHORIZED; bounded budget exhausted"
+  }
+}

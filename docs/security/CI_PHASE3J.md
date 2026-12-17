@@ -123,3 +123,14 @@ this phase. F01–F05 remain proposed elsewhere; hardlink/workspace content isol
 is explicitly unresolved. SSRF, resource budgets, audit/correlation, authenticated
 approval binding, Bridge authorization, HTTP authentication/CORS and isolation
 remain distinct deployment blockers. No merge, release, deployment or Phase 4.
+
+
+## Actual hosted verification and bounded PR #2 retries
+
+F06 code `e9295195477d49cc4c21e565a072fca890c2a698` completed run [50047633753](https://github.com/jayprophit/Genesis/actions/runs/50047633753), attempt 1: **18/18 jobs PASS**. All 18 published evidence annotations were inspected: 15 Linux/Windows/macOS × Python 3.10–3.14 jobs each classified 186 normal + 186 optimized checks PASS with verified metadata and unchanged source hashes; all 15 new contract-regression steps succeeded. Each of the three real CPU Python 3.12 jobs reported 24 PASS, zero FAIL/BLOCKED/NOT RUN; no training. GitHub executed synthetic test merge `47af73943a489fa445fddfd2a6eb096ddf7b7a80`, whose tree equals code head tree `dea9451c9bdccef3fa5f0bd6e4adfb2e261dfb02`. This is not a merge into the security source branch or main. Sanitized per-job proof is in `reports/security/phase3j-hosted.json`.
+
+Final review additionally includes the new validator module itself in both workflow path filters, so a later validator-only change cannot silently miss CI. This is a routing-only refinement; no source/checkpoint/test/validator logic is changed. Its resulting hosted run must be distinguished from the explicitly identified run above.
+
+PR #2/run 49555829844 received exactly **one accepted retry per authorized matrix job**. macOS 3.14 succeeded (new job 154281142310, 186 normal + 186 optimized PASS). GitHub rejected a request using the old macOS 3.10 ID (403: only current-attempt jobs can be re-run; no retry started). The corresponding current-attempt ID was then accepted once (201). That retry, job 154287904446, was again capacity-cancelled with zero steps. Latest attempt 3 has 17 successful rows, one cancelled row and no executed failing jobs; GitHub's workflow conclusion is **failure**, not full PASS. The 3.10 checks are **NOT RUN**. No more retry is authorized; no platform/test/assertion change was used to turn a capacity cancellation green. Full sanitized request/outcome ledger: `reports/security/phase3j-retries.json`.
+
+The dedicated F06 draft is [PR #3](https://github.com/jayprophit/Genesis/pull/3), targeting `security/tools-phase3c`. Its green matrix does not replace missing PR #2 evidence or integrate this correction. PR #2 source and main remain unchanged. F01–F05, workspace hardlink/isolation and Phase 4 remain separate; independent review and explicit integration authorization are still required.

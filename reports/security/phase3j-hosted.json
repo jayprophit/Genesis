@@ -1,0 +1,1201 @@
+{
+  "schema_version": "1.0.0",
+  "phase": "3J",
+  "run_id": 50047633753,
+  "run_attempt": 1,
+  "workflow_conclusion": "success",
+  "head_commit": "e9295195477d49cc4c21e565a072fca890c2a698",
+  "execution_commit": "47af73943a489fa445fddfd2a6eb096ddf7b7a80",
+  "execution_kind": "GitHub synthetic pull-request test merge, not integration into any branch",
+  "verified_execution_tree": "dea9451c9bdccef3fa5f0bd6e4adfb2e261dfb02",
+  "execution_tree_equals_head_tree": true,
+  "jobs_passed": 18,
+  "jobs_failed": 0,
+  "jobs_cancelled": 0,
+  "jobs": [
+    {
+      "id": 154285679679,
+      "name": "Package CPU / ubuntu-24.04 / Python 3.12",
+      "conclusion": "success",
+      "html_url": "https://github.com/jayprophit/Genesis/actions/runs/50047633753/job/154285679679",
+      "run_attempt": 1,
+      "kind": "package-cpu",
+      "execution": {
+        "system": "Linux",
+        "machine": "x86_64",
+        "python_version": "3.12.16",
+        "runner_label": "ubuntu-24.04",
+        "runner_os": "Linux",
+        "runner_arch": "X64",
+        "commit": "47af73943a489fa445fddfd2a6eb096ddf7b7a80"
+      },
+      "summary": {
+        "PASS": 24,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT RUN": 0
+      }
+    },
+    {
+      "id": 154285680050,
+      "name": "Package CPU / macos-15 / Python 3.12",
+      "conclusion": "success",
+      "html_url": "https://github.com/jayprophit/Genesis/actions/runs/50047633753/job/154285680050",
+      "run_attempt": 1,
+      "kind": "package-cpu",
+      "execution": {
+        "system": "Darwin",
+        "machine": "arm64",
+        "python_version": "3.12.10",
+        "runner_label": "macos-15",
+        "runner_os": "macOS",
+        "runner_arch": "ARM64",
+        "commit": "47af73943a489fa445fddfd2a6eb096ddf7b7a80"
+      },
+      "summary": {
+        "PASS": 24,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT RUN": 0
+      }
+    },
+    {
+      "id": 154285680087,
+      "name": "Package CPU / windows-2025 / Python 3.12",
+      "conclusion": "success",
+      "html_url": "https://github.com/jayprophit/Genesis/actions/runs/50047633753/job/154285680087",
+      "run_attempt": 1,
+      "kind": "package-cpu",
+      "execution": {
+        "system": "Windows",
+        "machine": "AMD64",
+        "python_version": "3.12.10",
+        "runner_label": "windows-2025",
+        "runner_os": "Windows",
+        "runner_arch": "X64",
+        "commit": "47af73943a489fa445fddfd2a6eb096ddf7b7a80"
+      },
+      "summary": {
+        "PASS": 24,
+        "FAIL": 0,
+        "BLOCKED": 0,
+        "NOT RUN": 0
+      }
+    },
+    {
+      "id": 154285680204,
+      "name": "Security / ubuntu-24.04 / Python 3.10",
+      "conclusion": "success",
+      "html_url": "https://github.com/jayprophit/Genesis/actions/runs/50047633753/job/154285680204",
+      "run_attempt": 1,
+      "kind": "security",
+      "execution": {
+        "system": "Linux",
+        "machine": "x86_64",
+        "python_version": "3.10.22",
+        "runner_label": "ubuntu-24.04",
+        "runner_os": "Linux",
+        "runner_arch": "X64",
+        "commit": "47af73943a489fa445fddfd2a6eb096ddf7b7a80"
+      },
+      "summary": {
+        "modes": [
+          {
+            "mode": "normal",
+            "classification": "PASS",
+            "step_outcome": "success",
+            "summary": {
+              "PASS": 186,
+              "FAIL": 0,
+              "BLOCKED": 0,
+              "NOT RUN": 0
+            },
+            "runtime": {
+              "python_version": "3.10.22",
+              "implementation": "CPython",
+              "system": "Linux",
+              "machine": "x86_64",
+              "sys_platform": "linux",
+              "optimization": 0
+            },
+            "metadata_verified": true,
+            "source_integrity": {
+              "status": "PASS",
+              "expected_git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "sha256": "200e5850e88d2f75f3fba49c8b0b39da30a2209306f1ef4cb422bd5274750e18"
+            }
+          },
+          {
+            "mode": "optimized",
+            "classification": "PASS",
+            "step_outcome": "success",
+            "summary": {
+              "PASS": 186,
+              "FAIL": 0,
+              "BLOCKED": 0,
+              "NOT RUN": 0
+            },
+            "runtime": {
+              "python_version": "3.10.22",
+              "implementation": "CPython",
+              "system": "Linux",
+              "machine": "x86_64",
+              "sys_platform": "linux",
+              "optimization": 1
+            },
+            "metadata_verified": true,
+            "source_integrity": {
+              "status": "PASS",
+              "expected_git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "sha256": "200e5850e88d2f75f3fba49c8b0b39da30a2209306f1ef4cb422bd5274750e18"
+            }
+          }
+        ]
+      },
+      "contract_regression_step": "success"
+    },
+    {
+      "id": 154285680358,
+      "name": "Security / ubuntu-24.04 / Python 3.11",
+      "conclusion": "success",
+      "html_url": "https://github.com/jayprophit/Genesis/actions/runs/50047633753/job/154285680358",
+      "run_attempt": 1,
+      "kind": "security",
+      "execution": {
+        "system": "Linux",
+        "machine": "x86_64",
+        "python_version": "3.11.18",
+        "runner_label": "ubuntu-24.04",
+        "runner_os": "Linux",
+        "runner_arch": "X64",
+        "commit": "47af73943a489fa445fddfd2a6eb096ddf7b7a80"
+      },
+      "summary": {
+        "modes": [
+          {
+            "mode": "normal",
+            "classification": "PASS",
+            "step_outcome": "success",
+            "summary": {
+              "PASS": 186,
+              "FAIL": 0,
+              "BLOCKED": 0,
+              "NOT RUN": 0
+            },
+            "runtime": {
+              "python_version": "3.11.18",
+              "implementation": "CPython",
+              "system": "Linux",
+              "machine": "x86_64",
+              "sys_platform": "linux",
+              "optimization": 0
+            },
+            "metadata_verified": true,
+            "source_integrity": {
+              "status": "PASS",
+              "expected_git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "sha256": "200e5850e88d2f75f3fba49c8b0b39da30a2209306f1ef4cb422bd5274750e18"
+            }
+          },
+          {
+            "mode": "optimized",
+            "classification": "PASS",
+            "step_outcome": "success",
+            "summary": {
+              "PASS": 186,
+              "FAIL": 0,
+              "BLOCKED": 0,
+              "NOT RUN": 0
+            },
+            "runtime": {
+              "python_version": "3.11.18",
+              "implementation": "CPython",
+              "system": "Linux",
+              "machine": "x86_64",
+              "sys_platform": "linux",
+              "optimization": 1
+            },
+            "metadata_verified": true,
+            "source_integrity": {
+              "status": "PASS",
+              "expected_git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "sha256": "200e5850e88d2f75f3fba49c8b0b39da30a2209306f1ef4cb422bd5274750e18"
+            }
+          }
+        ]
+      },
+      "contract_regression_step": "success"
+    },
+    {
+      "id": 154285680370,
+      "name": "Security / windows-2025 / Python 3.13",
+      "conclusion": "success",
+      "html_url": "https://github.com/jayprophit/Genesis/actions/runs/50047633753/job/154285680370",
+      "run_attempt": 1,
+      "kind": "security",
+      "execution": {
+        "system": "Windows",
+        "machine": "AMD64",
+        "python_version": "3.13.17",
+        "runner_label": "windows-2025",
+        "runner_os": "Windows",
+        "runner_arch": "X64",
+        "commit": "47af73943a489fa445fddfd2a6eb096ddf7b7a80"
+      },
+      "summary": {
+        "modes": [
+          {
+            "mode": "normal",
+            "classification": "PASS",
+            "step_outcome": "success",
+            "summary": {
+              "PASS": 186,
+              "FAIL": 0,
+              "BLOCKED": 0,
+              "NOT RUN": 0
+            },
+            "runtime": {
+              "python_version": "3.13.17",
+              "implementation": "CPython",
+              "system": "Windows",
+              "machine": "AMD64",
+              "sys_platform": "win32",
+              "optimization": 0
+            },
+            "metadata_verified": true,
+            "source_integrity": {
+              "status": "PASS",
+              "expected_git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "sha256": "200e5850e88d2f75f3fba49c8b0b39da30a2209306f1ef4cb422bd5274750e18"
+            }
+          },
+          {
+            "mode": "optimized",
+            "classification": "PASS",
+            "step_outcome": "success",
+            "summary": {
+              "PASS": 186,
+              "FAIL": 0,
+              "BLOCKED": 0,
+              "NOT RUN": 0
+            },
+            "runtime": {
+              "python_version": "3.13.17",
+              "implementation": "CPython",
+              "system": "Windows",
+              "machine": "AMD64",
+              "sys_platform": "win32",
+              "optimization": 1
+            },
+            "metadata_verified": true,
+            "source_integrity": {
+              "status": "PASS",
+              "expected_git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "sha256": "200e5850e88d2f75f3fba49c8b0b39da30a2209306f1ef4cb422bd5274750e18"
+            }
+          }
+        ]
+      },
+      "contract_regression_step": "success"
+    },
+    {
+      "id": 154285680521,
+      "name": "Security / macos-15 / Python 3.11",
+      "conclusion": "success",
+      "html_url": "https://github.com/jayprophit/Genesis/actions/runs/50047633753/job/154285680521",
+      "run_attempt": 1,
+      "kind": "security",
+      "execution": {
+        "system": "Darwin",
+        "machine": "arm64",
+        "python_version": "3.11.9",
+        "runner_label": "macos-15",
+        "runner_os": "macOS",
+        "runner_arch": "ARM64",
+        "commit": "47af73943a489fa445fddfd2a6eb096ddf7b7a80"
+      },
+      "summary": {
+        "modes": [
+          {
+            "mode": "normal",
+            "classification": "PASS",
+            "step_outcome": "success",
+            "summary": {
+              "PASS": 186,
+              "FAIL": 0,
+              "BLOCKED": 0,
+              "NOT RUN": 0
+            },
+            "runtime": {
+              "python_version": "3.11.9",
+              "implementation": "CPython",
+              "system": "Darwin",
+              "machine": "arm64",
+              "sys_platform": "darwin",
+              "optimization": 0
+            },
+            "metadata_verified": true,
+            "source_integrity": {
+              "status": "PASS",
+              "expected_git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "sha256": "200e5850e88d2f75f3fba49c8b0b39da30a2209306f1ef4cb422bd5274750e18"
+            }
+          },
+          {
+            "mode": "optimized",
+            "classification": "PASS",
+            "step_outcome": "success",
+            "summary": {
+              "PASS": 186,
+              "FAIL": 0,
+              "BLOCKED": 0,
+              "NOT RUN": 0
+            },
+            "runtime": {
+              "python_version": "3.11.9",
+              "implementation": "CPython",
+              "system": "Darwin",
+              "machine": "arm64",
+              "sys_platform": "darwin",
+              "optimization": 1
+            },
+            "metadata_verified": true,
+            "source_integrity": {
+              "status": "PASS",
+              "expected_git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "sha256": "200e5850e88d2f75f3fba49c8b0b39da30a2209306f1ef4cb422bd5274750e18"
+            }
+          }
+        ]
+      },
+      "contract_regression_step": "success"
+    },
+    {
+      "id": 154285680534,
+      "name": "Security / windows-2025 / Python 3.14",
+      "conclusion": "success",
+      "html_url": "https://github.com/jayprophit/Genesis/actions/runs/50047633753/job/154285680534",
+      "run_attempt": 1,
+      "kind": "security",
+      "execution": {
+        "system": "Windows",
+        "machine": "AMD64",
+        "python_version": "3.14.10",
+        "runner_label": "windows-2025",
+        "runner_os": "Windows",
+        "runner_arch": "X64",
+        "commit": "47af73943a489fa445fddfd2a6eb096ddf7b7a80"
+      },
+      "summary": {
+        "modes": [
+          {
+            "mode": "normal",
+            "classification": "PASS",
+            "step_outcome": "success",
+            "summary": {
+              "PASS": 186,
+              "FAIL": 0,
+              "BLOCKED": 0,
+              "NOT RUN": 0
+            },
+            "runtime": {
+              "python_version": "3.14.10",
+              "implementation": "CPython",
+              "system": "Windows",
+              "machine": "AMD64",
+              "sys_platform": "win32",
+              "optimization": 0
+            },
+            "metadata_verified": true,
+            "source_integrity": {
+              "status": "PASS",
+              "expected_git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "sha256": "200e5850e88d2f75f3fba49c8b0b39da30a2209306f1ef4cb422bd5274750e18"
+            }
+          },
+          {
+            "mode": "optimized",
+            "classification": "PASS",
+            "step_outcome": "success",
+            "summary": {
+              "PASS": 186,
+              "FAIL": 0,
+              "BLOCKED": 0,
+              "NOT RUN": 0
+            },
+            "runtime": {
+              "python_version": "3.14.10",
+              "implementation": "CPython",
+              "system": "Windows",
+              "machine": "AMD64",
+              "sys_platform": "win32",
+              "optimization": 1
+            },
+            "metadata_verified": true,
+            "source_integrity": {
+              "status": "PASS",
+              "expected_git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "sha256": "200e5850e88d2f75f3fba49c8b0b39da30a2209306f1ef4cb422bd5274750e18"
+            }
+          }
+        ]
+      },
+      "contract_regression_step": "success"
+    },
+    {
+      "id": 154285680556,
+      "name": "Security / ubuntu-24.04 / Python 3.14",
+      "conclusion": "success",
+      "html_url": "https://github.com/jayprophit/Genesis/actions/runs/50047633753/job/154285680556",
+      "run_attempt": 1,
+      "kind": "security",
+      "execution": {
+        "system": "Linux",
+        "machine": "x86_64",
+        "python_version": "3.14.10",
+        "runner_label": "ubuntu-24.04",
+        "runner_os": "Linux",
+        "runner_arch": "X64",
+        "commit": "47af73943a489fa445fddfd2a6eb096ddf7b7a80"
+      },
+      "summary": {
+        "modes": [
+          {
+            "mode": "normal",
+            "classification": "PASS",
+            "step_outcome": "success",
+            "summary": {
+              "PASS": 186,
+              "FAIL": 0,
+              "BLOCKED": 0,
+              "NOT RUN": 0
+            },
+            "runtime": {
+              "python_version": "3.14.10",
+              "implementation": "CPython",
+              "system": "Linux",
+              "machine": "x86_64",
+              "sys_platform": "linux",
+              "optimization": 0
+            },
+            "metadata_verified": true,
+            "source_integrity": {
+              "status": "PASS",
+              "expected_git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "sha256": "200e5850e88d2f75f3fba49c8b0b39da30a2209306f1ef4cb422bd5274750e18"
+            }
+          },
+          {
+            "mode": "optimized",
+            "classification": "PASS",
+            "step_outcome": "success",
+            "summary": {
+              "PASS": 186,
+              "FAIL": 0,
+              "BLOCKED": 0,
+              "NOT RUN": 0
+            },
+            "runtime": {
+              "python_version": "3.14.10",
+              "implementation": "CPython",
+              "system": "Linux",
+              "machine": "x86_64",
+              "sys_platform": "linux",
+              "optimization": 1
+            },
+            "metadata_verified": true,
+            "source_integrity": {
+              "status": "PASS",
+              "expected_git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "sha256": "200e5850e88d2f75f3fba49c8b0b39da30a2209306f1ef4cb422bd5274750e18"
+            }
+          }
+        ]
+      },
+      "contract_regression_step": "success"
+    },
+    {
+      "id": 154285680570,
+      "name": "Security / windows-2025 / Python 3.11",
+      "conclusion": "success",
+      "html_url": "https://github.com/jayprophit/Genesis/actions/runs/50047633753/job/154285680570",
+      "run_attempt": 1,
+      "kind": "security",
+      "execution": {
+        "system": "Windows",
+        "machine": "AMD64",
+        "python_version": "3.11.9",
+        "runner_label": "windows-2025",
+        "runner_os": "Windows",
+        "runner_arch": "X64",
+        "commit": "47af73943a489fa445fddfd2a6eb096ddf7b7a80"
+      },
+      "summary": {
+        "modes": [
+          {
+            "mode": "normal",
+            "classification": "PASS",
+            "step_outcome": "success",
+            "summary": {
+              "PASS": 186,
+              "FAIL": 0,
+              "BLOCKED": 0,
+              "NOT RUN": 0
+            },
+            "runtime": {
+              "python_version": "3.11.9",
+              "implementation": "CPython",
+              "system": "Windows",
+              "machine": "AMD64",
+              "sys_platform": "win32",
+              "optimization": 0
+            },
+            "metadata_verified": true,
+            "source_integrity": {
+              "status": "PASS",
+              "expected_git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "sha256": "200e5850e88d2f75f3fba49c8b0b39da30a2209306f1ef4cb422bd5274750e18"
+            }
+          },
+          {
+            "mode": "optimized",
+            "classification": "PASS",
+            "step_outcome": "success",
+            "summary": {
+              "PASS": 186,
+              "FAIL": 0,
+              "BLOCKED": 0,
+              "NOT RUN": 0
+            },
+            "runtime": {
+              "python_version": "3.11.9",
+              "implementation": "CPython",
+              "system": "Windows",
+              "machine": "AMD64",
+              "sys_platform": "win32",
+              "optimization": 1
+            },
+            "metadata_verified": true,
+            "source_integrity": {
+              "status": "PASS",
+              "expected_git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "sha256": "200e5850e88d2f75f3fba49c8b0b39da30a2209306f1ef4cb422bd5274750e18"
+            }
+          }
+        ]
+      },
+      "contract_regression_step": "success"
+    },
+    {
+      "id": 154285680574,
+      "name": "Security / windows-2025 / Python 3.10",
+      "conclusion": "success",
+      "html_url": "https://github.com/jayprophit/Genesis/actions/runs/50047633753/job/154285680574",
+      "run_attempt": 1,
+      "kind": "security",
+      "execution": {
+        "system": "Windows",
+        "machine": "AMD64",
+        "python_version": "3.10.11",
+        "runner_label": "windows-2025",
+        "runner_os": "Windows",
+        "runner_arch": "X64",
+        "commit": "47af73943a489fa445fddfd2a6eb096ddf7b7a80"
+      },
+      "summary": {
+        "modes": [
+          {
+            "mode": "normal",
+            "classification": "PASS",
+            "step_outcome": "success",
+            "summary": {
+              "PASS": 186,
+              "FAIL": 0,
+              "BLOCKED": 0,
+              "NOT RUN": 0
+            },
+            "runtime": {
+              "python_version": "3.10.11",
+              "implementation": "CPython",
+              "system": "Windows",
+              "machine": "AMD64",
+              "sys_platform": "win32",
+              "optimization": 0
+            },
+            "metadata_verified": true,
+            "source_integrity": {
+              "status": "PASS",
+              "expected_git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "sha256": "200e5850e88d2f75f3fba49c8b0b39da30a2209306f1ef4cb422bd5274750e18"
+            }
+          },
+          {
+            "mode": "optimized",
+            "classification": "PASS",
+            "step_outcome": "success",
+            "summary": {
+              "PASS": 186,
+              "FAIL": 0,
+              "BLOCKED": 0,
+              "NOT RUN": 0
+            },
+            "runtime": {
+              "python_version": "3.10.11",
+              "implementation": "CPython",
+              "system": "Windows",
+              "machine": "AMD64",
+              "sys_platform": "win32",
+              "optimization": 1
+            },
+            "metadata_verified": true,
+            "source_integrity": {
+              "status": "PASS",
+              "expected_git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "sha256": "200e5850e88d2f75f3fba49c8b0b39da30a2209306f1ef4cb422bd5274750e18"
+            }
+          }
+        ]
+      },
+      "contract_regression_step": "success"
+    },
+    {
+      "id": 154285680576,
+      "name": "Security / ubuntu-24.04 / Python 3.13",
+      "conclusion": "success",
+      "html_url": "https://github.com/jayprophit/Genesis/actions/runs/50047633753/job/154285680576",
+      "run_attempt": 1,
+      "kind": "security",
+      "execution": {
+        "system": "Linux",
+        "machine": "x86_64",
+        "python_version": "3.13.18",
+        "runner_label": "ubuntu-24.04",
+        "runner_os": "Linux",
+        "runner_arch": "X64",
+        "commit": "47af73943a489fa445fddfd2a6eb096ddf7b7a80"
+      },
+      "summary": {
+        "modes": [
+          {
+            "mode": "normal",
+            "classification": "PASS",
+            "step_outcome": "success",
+            "summary": {
+              "PASS": 186,
+              "FAIL": 0,
+              "BLOCKED": 0,
+              "NOT RUN": 0
+            },
+            "runtime": {
+              "python_version": "3.13.18",
+              "implementation": "CPython",
+              "system": "Linux",
+              "machine": "x86_64",
+              "sys_platform": "linux",
+              "optimization": 0
+            },
+            "metadata_verified": true,
+            "source_integrity": {
+              "status": "PASS",
+              "expected_git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "sha256": "200e5850e88d2f75f3fba49c8b0b39da30a2209306f1ef4cb422bd5274750e18"
+            }
+          },
+          {
+            "mode": "optimized",
+            "classification": "PASS",
+            "step_outcome": "success",
+            "summary": {
+              "PASS": 186,
+              "FAIL": 0,
+              "BLOCKED": 0,
+              "NOT RUN": 0
+            },
+            "runtime": {
+              "python_version": "3.13.18",
+              "implementation": "CPython",
+              "system": "Linux",
+              "machine": "x86_64",
+              "sys_platform": "linux",
+              "optimization": 1
+            },
+            "metadata_verified": true,
+            "source_integrity": {
+              "status": "PASS",
+              "expected_git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "sha256": "200e5850e88d2f75f3fba49c8b0b39da30a2209306f1ef4cb422bd5274750e18"
+            }
+          }
+        ]
+      },
+      "contract_regression_step": "success"
+    },
+    {
+      "id": 154285680577,
+      "name": "Security / ubuntu-24.04 / Python 3.12",
+      "conclusion": "success",
+      "html_url": "https://github.com/jayprophit/Genesis/actions/runs/50047633753/job/154285680577",
+      "run_attempt": 1,
+      "kind": "security",
+      "execution": {
+        "system": "Linux",
+        "machine": "x86_64",
+        "python_version": "3.12.16",
+        "runner_label": "ubuntu-24.04",
+        "runner_os": "Linux",
+        "runner_arch": "X64",
+        "commit": "47af73943a489fa445fddfd2a6eb096ddf7b7a80"
+      },
+      "summary": {
+        "modes": [
+          {
+            "mode": "normal",
+            "classification": "PASS",
+            "step_outcome": "success",
+            "summary": {
+              "PASS": 186,
+              "FAIL": 0,
+              "BLOCKED": 0,
+              "NOT RUN": 0
+            },
+            "runtime": {
+              "python_version": "3.12.16",
+              "implementation": "CPython",
+              "system": "Linux",
+              "machine": "x86_64",
+              "sys_platform": "linux",
+              "optimization": 0
+            },
+            "metadata_verified": true,
+            "source_integrity": {
+              "status": "PASS",
+              "expected_git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "sha256": "200e5850e88d2f75f3fba49c8b0b39da30a2209306f1ef4cb422bd5274750e18"
+            }
+          },
+          {
+            "mode": "optimized",
+            "classification": "PASS",
+            "step_outcome": "success",
+            "summary": {
+              "PASS": 186,
+              "FAIL": 0,
+              "BLOCKED": 0,
+              "NOT RUN": 0
+            },
+            "runtime": {
+              "python_version": "3.12.16",
+              "implementation": "CPython",
+              "system": "Linux",
+              "machine": "x86_64",
+              "sys_platform": "linux",
+              "optimization": 1
+            },
+            "metadata_verified": true,
+            "source_integrity": {
+              "status": "PASS",
+              "expected_git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "sha256": "200e5850e88d2f75f3fba49c8b0b39da30a2209306f1ef4cb422bd5274750e18"
+            }
+          }
+        ]
+      },
+      "contract_regression_step": "success"
+    },
+    {
+      "id": 154285680602,
+      "name": "Security / windows-2025 / Python 3.12",
+      "conclusion": "success",
+      "html_url": "https://github.com/jayprophit/Genesis/actions/runs/50047633753/job/154285680602",
+      "run_attempt": 1,
+      "kind": "security",
+      "execution": {
+        "system": "Windows",
+        "machine": "AMD64",
+        "python_version": "3.12.10",
+        "runner_label": "windows-2025",
+        "runner_os": "Windows",
+        "runner_arch": "X64",
+        "commit": "47af73943a489fa445fddfd2a6eb096ddf7b7a80"
+      },
+      "summary": {
+        "modes": [
+          {
+            "mode": "normal",
+            "classification": "PASS",
+            "step_outcome": "success",
+            "summary": {
+              "PASS": 186,
+              "FAIL": 0,
+              "BLOCKED": 0,
+              "NOT RUN": 0
+            },
+            "runtime": {
+              "python_version": "3.12.10",
+              "implementation": "CPython",
+              "system": "Windows",
+              "machine": "AMD64",
+              "sys_platform": "win32",
+              "optimization": 0
+            },
+            "metadata_verified": true,
+            "source_integrity": {
+              "status": "PASS",
+              "expected_git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "sha256": "200e5850e88d2f75f3fba49c8b0b39da30a2209306f1ef4cb422bd5274750e18"
+            }
+          },
+          {
+            "mode": "optimized",
+            "classification": "PASS",
+            "step_outcome": "success",
+            "summary": {
+              "PASS": 186,
+              "FAIL": 0,
+              "BLOCKED": 0,
+              "NOT RUN": 0
+            },
+            "runtime": {
+              "python_version": "3.12.10",
+              "implementation": "CPython",
+              "system": "Windows",
+              "machine": "AMD64",
+              "sys_platform": "win32",
+              "optimization": 1
+            },
+            "metadata_verified": true,
+            "source_integrity": {
+              "status": "PASS",
+              "expected_git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "sha256": "200e5850e88d2f75f3fba49c8b0b39da30a2209306f1ef4cb422bd5274750e18"
+            }
+          }
+        ]
+      },
+      "contract_regression_step": "success"
+    },
+    {
+      "id": 154285680674,
+      "name": "Security / macos-15 / Python 3.13",
+      "conclusion": "success",
+      "html_url": "https://github.com/jayprophit/Genesis/actions/runs/50047633753/job/154285680674",
+      "run_attempt": 1,
+      "kind": "security",
+      "execution": {
+        "system": "Darwin",
+        "machine": "arm64",
+        "python_version": "3.13.17",
+        "runner_label": "macos-15",
+        "runner_os": "macOS",
+        "runner_arch": "ARM64",
+        "commit": "47af73943a489fa445fddfd2a6eb096ddf7b7a80"
+      },
+      "summary": {
+        "modes": [
+          {
+            "mode": "normal",
+            "classification": "PASS",
+            "step_outcome": "success",
+            "summary": {
+              "PASS": 186,
+              "FAIL": 0,
+              "BLOCKED": 0,
+              "NOT RUN": 0
+            },
+            "runtime": {
+              "python_version": "3.13.17",
+              "implementation": "CPython",
+              "system": "Darwin",
+              "machine": "arm64",
+              "sys_platform": "darwin",
+              "optimization": 0
+            },
+            "metadata_verified": true,
+            "source_integrity": {
+              "status": "PASS",
+              "expected_git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "sha256": "200e5850e88d2f75f3fba49c8b0b39da30a2209306f1ef4cb422bd5274750e18"
+            }
+          },
+          {
+            "mode": "optimized",
+            "classification": "PASS",
+            "step_outcome": "success",
+            "summary": {
+              "PASS": 186,
+              "FAIL": 0,
+              "BLOCKED": 0,
+              "NOT RUN": 0
+            },
+            "runtime": {
+              "python_version": "3.13.17",
+              "implementation": "CPython",
+              "system": "Darwin",
+              "machine": "arm64",
+              "sys_platform": "darwin",
+              "optimization": 1
+            },
+            "metadata_verified": true,
+            "source_integrity": {
+              "status": "PASS",
+              "expected_git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "sha256": "200e5850e88d2f75f3fba49c8b0b39da30a2209306f1ef4cb422bd5274750e18"
+            }
+          }
+        ]
+      },
+      "contract_regression_step": "success"
+    },
+    {
+      "id": 154285680700,
+      "name": "Security / macos-15 / Python 3.12",
+      "conclusion": "success",
+      "html_url": "https://github.com/jayprophit/Genesis/actions/runs/50047633753/job/154285680700",
+      "run_attempt": 1,
+      "kind": "security",
+      "execution": {
+        "system": "Darwin",
+        "machine": "arm64",
+        "python_version": "3.12.10",
+        "runner_label": "macos-15",
+        "runner_os": "macOS",
+        "runner_arch": "ARM64",
+        "commit": "47af73943a489fa445fddfd2a6eb096ddf7b7a80"
+      },
+      "summary": {
+        "modes": [
+          {
+            "mode": "normal",
+            "classification": "PASS",
+            "step_outcome": "success",
+            "summary": {
+              "PASS": 186,
+              "FAIL": 0,
+              "BLOCKED": 0,
+              "NOT RUN": 0
+            },
+            "runtime": {
+              "python_version": "3.12.10",
+              "implementation": "CPython",
+              "system": "Darwin",
+              "machine": "arm64",
+              "sys_platform": "darwin",
+              "optimization": 0
+            },
+            "metadata_verified": true,
+            "source_integrity": {
+              "status": "PASS",
+              "expected_git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "sha256": "200e5850e88d2f75f3fba49c8b0b39da30a2209306f1ef4cb422bd5274750e18"
+            }
+          },
+          {
+            "mode": "optimized",
+            "classification": "PASS",
+            "step_outcome": "success",
+            "summary": {
+              "PASS": 186,
+              "FAIL": 0,
+              "BLOCKED": 0,
+              "NOT RUN": 0
+            },
+            "runtime": {
+              "python_version": "3.12.10",
+              "implementation": "CPython",
+              "system": "Darwin",
+              "machine": "arm64",
+              "sys_platform": "darwin",
+              "optimization": 1
+            },
+            "metadata_verified": true,
+            "source_integrity": {
+              "status": "PASS",
+              "expected_git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "sha256": "200e5850e88d2f75f3fba49c8b0b39da30a2209306f1ef4cb422bd5274750e18"
+            }
+          }
+        ]
+      },
+      "contract_regression_step": "success"
+    },
+    {
+      "id": 154285680703,
+      "name": "Security / macos-15 / Python 3.10",
+      "conclusion": "success",
+      "html_url": "https://github.com/jayprophit/Genesis/actions/runs/50047633753/job/154285680703",
+      "run_attempt": 1,
+      "kind": "security",
+      "execution": {
+        "system": "Darwin",
+        "machine": "arm64",
+        "python_version": "3.10.11",
+        "runner_label": "macos-15",
+        "runner_os": "macOS",
+        "runner_arch": "ARM64",
+        "commit": "47af73943a489fa445fddfd2a6eb096ddf7b7a80"
+      },
+      "summary": {
+        "modes": [
+          {
+            "mode": "normal",
+            "classification": "PASS",
+            "step_outcome": "success",
+            "summary": {
+              "PASS": 186,
+              "FAIL": 0,
+              "BLOCKED": 0,
+              "NOT RUN": 0
+            },
+            "runtime": {
+              "python_version": "3.10.11",
+              "implementation": "CPython",
+              "system": "Darwin",
+              "machine": "arm64",
+              "sys_platform": "darwin",
+              "optimization": 0
+            },
+            "metadata_verified": true,
+            "source_integrity": {
+              "status": "PASS",
+              "expected_git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "sha256": "200e5850e88d2f75f3fba49c8b0b39da30a2209306f1ef4cb422bd5274750e18"
+            }
+          },
+          {
+            "mode": "optimized",
+            "classification": "PASS",
+            "step_outcome": "success",
+            "summary": {
+              "PASS": 186,
+              "FAIL": 0,
+              "BLOCKED": 0,
+              "NOT RUN": 0
+            },
+            "runtime": {
+              "python_version": "3.10.11",
+              "implementation": "CPython",
+              "system": "Darwin",
+              "machine": "arm64",
+              "sys_platform": "darwin",
+              "optimization": 1
+            },
+            "metadata_verified": true,
+            "source_integrity": {
+              "status": "PASS",
+              "expected_git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "sha256": "200e5850e88d2f75f3fba49c8b0b39da30a2209306f1ef4cb422bd5274750e18"
+            }
+          }
+        ]
+      },
+      "contract_regression_step": "success"
+    },
+    {
+      "id": 154285680721,
+      "name": "Security / macos-15 / Python 3.14",
+      "conclusion": "success",
+      "html_url": "https://github.com/jayprophit/Genesis/actions/runs/50047633753/job/154285680721",
+      "run_attempt": 1,
+      "kind": "security",
+      "execution": {
+        "system": "Darwin",
+        "machine": "arm64",
+        "python_version": "3.14.10",
+        "runner_label": "macos-15",
+        "runner_os": "macOS",
+        "runner_arch": "ARM64",
+        "commit": "47af73943a489fa445fddfd2a6eb096ddf7b7a80"
+      },
+      "summary": {
+        "modes": [
+          {
+            "mode": "normal",
+            "classification": "PASS",
+            "step_outcome": "success",
+            "summary": {
+              "PASS": 186,
+              "FAIL": 0,
+              "BLOCKED": 0,
+              "NOT RUN": 0
+            },
+            "runtime": {
+              "python_version": "3.14.10",
+              "implementation": "CPython",
+              "system": "Darwin",
+              "machine": "arm64",
+              "sys_platform": "darwin",
+              "optimization": 0
+            },
+            "metadata_verified": true,
+            "source_integrity": {
+              "status": "PASS",
+              "expected_git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "sha256": "200e5850e88d2f75f3fba49c8b0b39da30a2209306f1ef4cb422bd5274750e18"
+            }
+          },
+          {
+            "mode": "optimized",
+            "classification": "PASS",
+            "step_outcome": "success",
+            "summary": {
+              "PASS": 186,
+              "FAIL": 0,
+              "BLOCKED": 0,
+              "NOT RUN": 0
+            },
+            "runtime": {
+              "python_version": "3.14.10",
+              "implementation": "CPython",
+              "system": "Darwin",
+              "machine": "arm64",
+              "sys_platform": "darwin",
+              "optimization": 1
+            },
+            "metadata_verified": true,
+            "source_integrity": {
+              "status": "PASS",
+              "expected_git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "git_blob_sha": "1cdfd30f19ebffa01be4ceab7cce08ef1b7d895b",
+              "sha256": "200e5850e88d2f75f3fba49c8b0b39da30a2209306f1ef4cb422bd5274750e18"
+            }
+          }
+        ]
+      },
+      "contract_regression_step": "success"
+    }
+  ],
+  "limits": [
+    "Trusted producer/runner/inventory/checkpoint remain part of the assurance boundary.",
+    "No proof against a compromised producer or runner.",
+    "No F01-F05, hardlink/isolation, agent/runtime, Phase 4 or mobile correction."
+  ]
+}

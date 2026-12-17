@@ -100,3 +100,10 @@
 - Leave SSRF, filesystem races, resource budgets, audit logging and cross-agent
   authorization for separately reviewed work.
 - Development branch only: no merge, deployment, checkpoint changes or history rewrite.
+
+
+### Phase 3J hosted follow-up
+
+- Separate draft PR #3: original F06 code run 50047633753 passed all 18 jobs; source/checkpoint/original checks unchanged. Per-job sanitized evidence is retained.
+- Add the validator module to both relevant CI path filters (routing only).
+- Preserve PR #2's bounded retries honestly: 3.14 PASS; 3.10 capacity CANCELLED/NOT RUN, zero steps; no further retry. No integration or merge.

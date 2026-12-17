@@ -8,6 +8,7 @@ on:
       - 'genesis_model/**'
       - 'tests/**'
       - 'scripts/ci_tools_evidence.py'
+      - 'scripts/ci_security_contract.py'
       - 'pyproject.toml'
       - '.gitattributes'
   pull_request:
@@ -16,6 +17,7 @@ on:
       - 'genesis_model/**'
       - 'tests/**'
       - 'scripts/ci_tools_evidence.py'
+      - 'scripts/ci_security_contract.py'
       - 'pyproject.toml'
       - '.gitattributes'
   workflow_dispatch:
