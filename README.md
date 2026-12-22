@@ -1,5 +1,8 @@
 # Genesis Model
 
+> **AI assistance disclosure:** This project was built with the assistance of AI coding assistants under the direction and review of Jonathan Powell. AI tools are not authors or copyright holders. See [AI_ASSISTANCE.md](AI_ASSISTANCE.md) and [LICENSE](LICENSE) for details.
+
+
 **Genesis-1** — an independently trained multimodal model with native tool calling and its own agent runtime.
 
 > Genesis is not a fine-tune, wrapper, rename or distillation of another released model. It starts from random weights, uses a tokenizer trained by this project, and is trained and evaluated on data with recorded provenance.
@@ -154,6 +157,8 @@ The C++ Genesis authority/tool executor remains the production authority. This r
 
 ## Licence
 
-To be decided by the project owner. Until a licence is published, the default is
-all rights reserved. Third-party datasets and libraries retain their own
-licences; see the dataset registry before release.
+First-party code and documentation in this repository are licensed under the
+GNU Affero General Public License, version 3 or any later version
+(`AGPL-3.0-or-later`). See [LICENSE](LICENSE). Third-party components and
+dependencies remain under their own licences. The Aetherius estate multi-licence
+model is described in [Aetherius-OS LICENSING.md](https://github.com/jayprophit/Aetherius-OS/blob/master/LICENSING.md).
