@@ -1,5 +1,8 @@
 # Genesis Model
 
+> **Superseded by [`Genesis-Model`](https://github.com/jayprophit/Genesis-Model):** this repository is the older duplicate/subset. Do not add new work here. The estate plan de-duplicates it into Genesis-Model and then retires this old repository; see the [starred repo absorption map](https://github.com/jayprophit/Aetherius-OS/blob/master/docs/STARRED-REPO-ABSORPTION-MAP.md).
+
+
 > **AI assistance disclosure:** This project was built with the assistance of AI coding assistants under the direction and review of Jonathan Powell. AI tools are not authors or copyright holders. See [AI_ASSISTANCE.md](AI_ASSISTANCE.md) and [LICENSE](LICENSE) for details.
 
 
