@@ -1,0 +1,28 @@
+{
+  "schema": "cross-repo-policy-reference/v1",
+  "policy_id": "POL-XREPO-0001",
+  "authoritative_repository": "jayprophit/Pi-Agent",
+  "authoritative_policy_path": "registry/CROSS_REPO_PROGRAMME.json",
+  "authoritative_policy_revision": "85623d9de131bc595d88ee9a1f2bf1cfd811ea95",
+  "repository": "jayprophit/Genesis",
+  "responsibility": "intelligence, cognition, autonomous agents and memory",
+  "applicable_requirements": [
+    "INF-001",
+    "INF-002",
+    "INF-039",
+    "INF-199",
+    "INF-534"
+  ],
+  "applicable_research_subsystems": [
+    "G-PWME",
+    "ASHIE",
+    "AUEH"
+  ],
+  "dependencies": [
+    "jayprophit/Genesis-Model",
+    "jayprophit/Pi-Agent"
+  ],
+  "integration_status": "not_qualified",
+  "implementation_status": "not_implemented",
+  "propagation_status": "policy_reference_published_pending_integration_assessment"
+}
