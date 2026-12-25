@@ -31,6 +31,11 @@
   "rule": "No historical requirement, mechanism, function, feature, component, application, setting, research finding, theory, experiment or architectural decision may silently disappear during documentation updates, migration, consolidation or refactoring. Every historical item requires a traceable disposition.",
   "schema": "aetherius.policy/v1",
   "source": "Stage 31 owner directive 2026-12-25",
-  "status": "proposed_registered_pending_owner_confirmation",
-  "title": "Permanent Scope Preservation"
+  "status": "owner_authorised",
+  "title": "Permanent Scope Preservation",
+  "owner_authorisation": {
+    "date": "2026-12-25",
+    "scope": "Removal of remaining blockers; permanent scope preservation policy confirmed",
+    "qualification_required": true
+  }
 }
