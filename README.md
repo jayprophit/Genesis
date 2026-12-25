@@ -1,167 +1,77 @@
-# Genesis Model
+# Genesis — Persistent Artificial Intelligence and Digital Organism
 
-> **Superseded by [`Genesis-Model`](https://github.com/jayprophit/Genesis-Model):** this repository is the older duplicate/subset. Do not add new work here. The estate plan de-duplicates it into Genesis-Model and then retires this old repository; see the [starred repo absorption map](https://github.com/jayprophit/Aetherius-OS/blob/master/docs/STARRED-REPO-ABSORPTION-MAP.md).
+> **Canonical direction (corrected 2026-12-25):** **Genesis is the canonical AI project.** `Genesis-Model` is a *subsystem* of Genesis and was absorbed into this repository. The previous "Superseded by Genesis-Model" notice is historical and incorrect; it is preserved verbatim in `docs/historical/README_SUPERSEDED_2026-12-23.md`.
+>
+> AI assistance disclosure: this project is built with the assistance of AI coding assistants under owner direction. All claims below distinguish intended scope from implemented and independently verified functionality.
 
+## Mission
 
-> **AI assistance disclosure:** This project was built with the assistance of AI coding assistants under the direction and review of Jonathan Powell. AI tools are not authors or copyright holders. See [AI_ASSISTANCE.md](AI_ASSISTANCE.md) and [LICENSE](LICENSE) for details.
+Genesis is a persistent artificial intelligence and digital organism: identity, cognition, memory, learning, native models, embodiment and autonomous existence across models, devices and embodiments. It is not reduced to a chatbot, model-training repository or wrapper; the model subsystem is replaceable while the organism identity, memory and governance persist.
 
+## Ecosystem relationships
 
-**Genesis-1** — an independently trained multimodal model with native tool calling and its own agent runtime.
+- **Genesis** — native intelligence core (this repository).
+- **Aetherius OS** — universal computing ecosystem and destination for OS/applications.
+- **Aetherius ONE** — engineering, development and orchestration harness.
+- **Agent Bridge** — authenticated tool, protocol and hardware interoperability.
+- **MAT / Codex** — scientific and materials intelligence.
 
-> Genesis is not a fine-tune, wrapper, rename or distillation of another released model. It starts from random weights, uses a tokenizer trained by this project, and is trained and evaluated on data with recorded provenance.
+## Complete target architecture (scope — not verified completion)
 
-This repository is the missing **model layer** of the Genesis estate. It is deliberately separate from:
+### Digital organism and biology
+DNA, RNA, genetics, epigenetics, cells, organs, metabolism, immune system, healing, evolution; computational-tissue mapping over heterogeneous compute; Minimal Living Loop (persistent identity, memory, resource regulation, component-failure survival).
 
-- `Genesis` (C++ organism: identity, memory, development, authority, tool execution);
-- `Agent-Bridge` (external tools, devices, browsers, providers — optional);
-- `Aetherius-OS` (host/supervisor);
-- `IDE-Workspace` (UI).
+### Identity and boundaries
+One persistent Genesis per user across models, devices and embodiments; identity separated from implementation/body; Self/Other Boundary model; Epistemic Constitution; rights and duties reciprocity; Precautionary Digital Being Charter and status ladder; vulnerable-person/emotional-dependence safeguards.
 
-The full estate analysis, global model-landscape review and component-by-component specification are in [`docs/ECOSYSTEM_ANALYSIS_2026-10-23.md`](docs/ECOSYSTEM_ANALYSIS_2026-10-23.md). The regional deep-dive is in [`docs/GLOBAL_MODEL_LANDSCAPE.md`](docs/GLOBAL_MODEL_LANDSCAPE.md). The local-first training/use plan is in [`docs/LOCAL_FIRST.md`](docs/LOCAL_FIRST.md); the later hardware/cost plan is in [`docs/COMPUTE_PLAN.md`](docs/COMPUTE_PLAN.md).
+### Cognition, memory, learning
+Reasoning, metacognition, planning, creativity, causality, decision-making; all 16 memory categories; continual learning, reinforcement learning, federated learning, controlled self-improvement; Organism Kernel and non-bypassable Physical Safety Kernel (target); graceful degradation; causal experimentation framework; formal agency model; unified interoceptive/allostatic state.
 
----
+### Models and knowledge
+Native models, transformers, MoE, JEPA research, BitNet/low-bit, multimodal and neuro-symbolic research; RAG, GraphRAG, KAG, CAG, knowledge graphs and hypergraphs. Implemented foundation in `genesis_model/` includes tokenizer, model, training, evaluation, agent/tool loop, checkpointing, server/cli; local checkpoints/results are recorded in `docs/EVIDENCE.md` and `docs/heldout_local_1m_clean.json`.
 
-## What is implemented
+### Orchestration and embodiment
+Native Hive Mind, Singular Mind and Smart Mesh; voice, avatar, robotics, sensors, virtual worlds; Genesis World; Parent/Child/Grandchild hierarchy; persistent missions, background workers, daily existence and recovery.
 
-| Component | Status | Evidence |
-|---|---|---|
-| Byte-level word-frequency BPE tokenizer, 16 control tokens, multilingual round-trip | **Implemented** | `tests/test_tokenizer.py` |
-| Decoder: RMSNorm, RoPE, GQA, SwiGLU, tied embeddings | **Implemented** | `tests/test_model.py` |
-| KV cache with full-forward equivalence | **Implemented** | `tests/test_model.py` |
-| From-scratch vision tower fused into the text sequence | **Implemented** | gradient + shape tests |
-| Native tool protocol (`<|tool_call|>`), schema validation, approvals | **Implemented** | `tests/test_tools.py` |
-| Native agent loop (plan → tool → observe → answer) | **Implemented** | `tests/test_agent.py` |
-| Data pipeline: packed text, memmap token shards, image captions, chat SFT | **Implemented** | `tests/test_data.py` |
-| Training loop: text + image caption + tool SFT, AMP, resume, manifests | **Implemented** | `tests/test_training.py` |
-| Local presets (`local_1m` … `local_30m`) sized for 4 GB VRAM | **Implemented** | `tests/test_local.py` |
-| True resume: model, tokenizer, optimizer, step/token counters, history | **Implemented** | `tests/test_local.py` |
-| One-command local pipeline (corpus → tokenizer → shard → train) | **Implemented** | `scripts/local_train.py` |
-| Interactive local chat with no API or network | **Implemented** | `python -m genesis_model.cli chat` |
-| Checkpoint format with safe `weights_only` loading | **Implemented** | `tests/test_training.py` |
-| Local HTTP runtime (`/health`, `/v1/chat/completions`, `/v1/agent`, `/v1/tools`) | **Implemented (minimal)** | `genesis_model/server.py` |
-| Evaluation: bits-per-byte, tool-format accuracy, throughput | **Implemented (baseline)** | `genesis_model/eval.py` |
-| Trained production checkpoint | **Not yet** | needs a local corpus and a completed run |
-| Real-world vision / speech / native C++ kernels | **Not yet** | roadmap phases 2–4 |
+### Tooling, protocols and research
+Native tool-call protocol; Agent Bridge optional integration; hybrid/brain-inspired/quantum/alternative-frequency research explicitly classified as theory-inspired or experimental, not claimed as established. Existing handoff documents under `docs/` retain historical research, conversations, negative results and superseded designs.
 
-No claim in this repository should be read as a benchmark result unless it names a checkpoint, dataset, command and date.
+## Current implementation status (evidence-based)
 
----
+- Present in this repository: `genesis_model/` package (tokenizer, model, training, evaluation, agent, tools, checkpoint, server, CLI), scripts, tests, configs, registry and evidence documents.
+- Runtime/training evidence is recorded in `docs/EVIDENCE.md`, `docs/heldout_local_1m_clean.json`, `docs/GENESIS_STATUS.yaml`; verify by exact revision and commands before claiming qualification.
+- Not yet independently verified: full cognitive/organism architecture, Minimal Living Loop, Organism/Physical Safety Kernel, interoception, Hive Mind/Smart Mesh runtime and embodied systems.
+- QEMU/emulation and tests are not physical validation; local tests are implementer-run unless an independent reviewer records acceptance.
 
-## Quick start
+## Repository layout
 
-```powershell
-cd C:\Users\jpowe\Desktop\Projects\Genesis-Model
-$env:PYTHONPATH = (Get-Location)
-python -m pytest tests -q
+- `genesis_model/` — native model/agent runtime subtree (absorbed Genesis-Model components).
+- `docs/` — architecture, evidence, historical handoffs, absorbed conversations, governance policies.
+- `docs/architecture/MASTER_ARCHITECTURE.md`, `ARCHITECTURE_TREE.md` — architecture overview/tree.
+- `docs/scope/COMPLETE_PRODUCT_SCOPE.md` — complete target scope and disposition model.
+- `docs/historical/` — README revision index, preserved old README, handoff preservation record.
+- `registry/` — machine-readable scope/policy registry (incl. POL-SCOPE-0001).
+- `configs/`, `data/`, `scripts/`, `tests/`, `reports/`, `resources/` — model subsystem assets.
 
-# Check that the local GPU is visible
-python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
+## Governance, licensing and provenance
 
-# One-command local run: put .txt/.md/.jsonl files in a folder first.
-# Start small; resume is supported if the time limit is reached.
-python scripts\local_train.py --corpus data\local\books --preset local_1m `
-  --tokens 20000000 --device cuda --out runs\local_1m
+- Licence: AGPL-3.0-or-later (see `LICENSE`).
+- Historical direction and superseded notices are preserved in Git history and `docs/historical/`.
+- Scope policy **POL-SCOPE-0001**: no historical requirement/mechanism/feature disappears without a traceable disposition (`registry/POL-SCOPE-0001.json`).
+- Owner authorisations and programme state are recorded in Aetherius_One `programme/reconciliation/OWNER_AUTHORIZATIONS.json`; Kai acts as owner verification representative.
 
-# Chat with the checkpoint locally; no API key, no network.
-python -m genesis_model.cli chat --checkpoint runs\local_1m\genesis.pt --device cuda
+## Documentation navigation
 
-# Inspect / evaluate / serve
-python -m genesis_model.cli inspect --checkpoint runs\local_1m\genesis.pt
-python -m genesis_model.cli eval --checkpoint runs\local_1m\genesis.pt
-python -m genesis_model.cli serve --checkpoint runs\local_1m\genesis.pt --port 8420
-```
+- `docs/COMPONENT_CHECKLIST.md`, `docs/GENESIS_STATUS.yaml`, `docs/EVIDENCE.md`
+- `docs/architecture/MASTER_ARCHITECTURE.md`, `docs/architecture/ARCHITECTURE_TREE.md`
+- `docs/scope/COMPLETE_PRODUCT_SCOPE.md`
+- `docs/GENESIS_PROJECT_ASSESSMENT_HANDOFF.md` and other handoffs in `docs/ABSORBED_CHATS_REGISTRY.md`
+- `docs/historical/README_HISTORY_INDEX.md`, `docs/historical/GENESIS_MASTER_HANDOFF.md`
 
-The `tiny` preset exists to verify gradients, caching, checkpointing and the agent control flow. It is **not** a useful assistant. The `local_*` presets are the first real targets; `seed_30m` and `seed_120m` are optional later runs on larger hardware. See [`docs/LOCAL_FIRST.md`](docs/LOCAL_FIRST.md) for measured-time guidance and memory rules.
+## Historical model README (preserved summary)
 
----
+The full pre-correction Genesis model README is preserved in `docs/historical/README_SUPERSEDED_2026-12-23.md` and Git history. Model-layer docs include clean local presets (`local_1m` … `local_30m`), random initialisation, byte-level BPE tokenizer, dense decoder with RMSNorm/RoPE/GQA/SwiGLU/tied embeddings, joint vision tower, native tool calls, bounded agent loop, HTTP runtime, local-first training/evaluation/held-out overlap checks recorded under `docs/` and `reports/`.
 
-## Architecture
+## Status
 
-```text
-UTF-8 ── byte-level BPE ──┐
-                          ├── shared decoder workspace ── LM head
-image ── patch conv ── ViT ┘          │
-                                      ├── tool-call tokens ── parser ── policy ── tools
-                                      └── KV cache ── streaming runtime
-```
-
-- **Tokenizer:** 256 byte tokens + 16 control tokens + learned merges. No borrowed vocabulary.
-- **Backbone:** pre-norm decoder, RMSNorm, rotary positions, grouped-query attention, SwiGLU, tied embeddings.
-- **Vision:** convolutional patch embedding + ViT blocks + linear projector into the same sequence. Trained jointly, never a frozen pretrained encoder.
-- **Tools:** `<|tool_call|>{"name":...,"arguments":{...}}<|/tool_call|>`, validated against JSON Schema, gated by risk and approval.
-- **Agent:** bounded loop; tool results are observations, not instructions; refusals are recorded.
-- **Runtime:** local HTTP API, OpenAI-compatible chat shape plus a native `/v1/agent` endpoint.
-
-### Presets
-
-| Preset | Parameters (approx.) | Context | Purpose |
-|---|---|---|---|
-| `tiny` | 0.5M | 256 | CI and correctness |
-| `local_1m` | 1.2M | 256 | first real run; 20M tokens in 8–12 min measured |
-| `local_3m` | 3.1M | 384 | 60M tokens in 30–40 min measured |
-| `local_6m` | 6.3M | 512 | main 4 GB quality target; 120M in 2.5–4 h |
-| `local_15m` | 15.5M | 512 | 300M tokens in 13–16 h measured |
-| `local_30m` | 26.7M | 512 | 300M tokens in 25–32 h measured |
-| `seed_30m` | 30M | 2k | optional larger-context run |
-| `seed_120m` | 120M | 4k | rented GPU / larger machine |
-| `genesis_1b` | 1B | 8k | scale target (rented compute) |
-
----
-
-## Independence policy
-
-**Required**
-
-1. Random initialisation only. No `from_pretrained`, no third-party weight files.
-2. Tokenizer trained by this project.
-3. Training data with licence, URL, hash and consent basis.
-4. Our own checkpoints, logs and evaluation.
-5. Every capability claim tied to a named checkpoint and reproducible command.
-
-**Allowed**
-
-- PyTorch/JAX as numerical libraries;
-- published algorithms and papers;
-- public datasets under their terms;
-- studying open and closed models as references.
-
-**Not allowed**
-
-- renaming or fine-tuning Qwen/Llama/Claude/Gemini/DeepSeek/Kimi/Mistral and calling it Genesis;
-- distillation from a closed API to create the base model;
-- copying tokenizers, embedding tables or weights;
-- training on private camera/mic data without separate explicit consent;
-- claiming benchmark results that were not run.
-
----
-
-## Tool safety
-
-- Path tools are confined to an explicit workspace.
-- `write_file` and `http_get` require approval; network is off by default.
-- There is no shell tool in the default registry.
-- Arguments are type-checked before a handler runs.
-- Every call returns a structured result with an error code and duration.
-- The model's tool call is a **proposal**; the runtime decides whether it may run.
-
-The C++ Genesis authority/tool executor remains the production authority. This repository's registry is the local reference implementation and the integration seam.
-
----
-
-## Roadmap
-
-1. **Now:** local-first pipeline; train `local_1m`–`local_6m` on a real local corpus; local chat; first honest model card.
-2. **Next:** real image-text data and a small vision tower; tool-use SFT; measured held-out evaluation.
-3. **Then:** `local_15m`/`local_30m` long runs; C++/CUDA inference kernels.
-4. **Optional later:** `seed_30m`/`seed_120m` on rented or larger hardware; 1B+ scale; MoE/MLA experiments.
-5. **Long term:** speech from scratch, GRPO for tool use, distributed training.
-
----
-
-## Licence
-
-First-party code and documentation in this repository are licensed under the
-GNU Affero General Public License, version 3 or any later version
-(`AGPL-3.0-or-later`). See [LICENSE](LICENSE). Third-party components and
-dependencies remain under their own licences. The Aetherius estate multi-licence
-model is described in [Aetherius-OS LICENSING.md](https://github.com/jayprophit/Aetherius-OS/blob/master/LICENSING.md).
+Scope preserved; implementation and qualification incomplete. Independent acceptance: 0 confirmed decisions for Genesis requirements in the current registry snapshot. See Aetherius_One `programme/review-packages` and `PROGRAMME_STATE.json` for evidence status.

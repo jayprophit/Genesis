@@ -1,0 +1,113 @@
+{
+  "generated_at": "2026-12-25T13:05:12Z",
+  "policy_id": "POL-SCOPE-0001",
+  "recovery_blockers": [
+    {
+      "id": "SCOPE-REC-001",
+      "item": "Verbatim 102-section master handoff attachment",
+      "status": "blocked_missing_artifact"
+    }
+  ],
+  "schema": "aetherius.scope-register/v1",
+  "scope_items": [
+    {
+      "area": "Digital organism",
+      "canonical_ref": "docs/scope/COMPLETE_PRODUCT_SCOPE.md",
+      "disposition": "PRESERVED_TARGET_NOT_VERIFIED",
+      "owner": "Genesis",
+      "required_coverage": "DNA, RNA, genetics, epigenetics, cells, organs, metabolism, immune system, healing, evolution",
+      "scope_id": "GEN-SCOPE-001",
+      "source": "Stage 31 owner directive 2026-12-25"
+    },
+    {
+      "area": "Identity",
+      "canonical_ref": "docs/scope/COMPLETE_PRODUCT_SCOPE.md",
+      "disposition": "PRESERVED_TARGET_NOT_VERIFIED",
+      "owner": "Genesis",
+      "required_coverage": "One persistent Genesis per user across models, devices, embodiments",
+      "scope_id": "GEN-SCOPE-002",
+      "source": "Stage 31 owner directive 2026-12-25"
+    },
+    {
+      "area": "Cognition",
+      "canonical_ref": "docs/scope/COMPLETE_PRODUCT_SCOPE.md",
+      "disposition": "PRESERVED_TARGET_NOT_VERIFIED",
+      "owner": "Genesis",
+      "required_coverage": "Reasoning, metacognition, planning, creativity, causality, decision-making",
+      "scope_id": "GEN-SCOPE-003",
+      "source": "Stage 31 owner directive 2026-12-25"
+    },
+    {
+      "area": "Memory",
+      "canonical_ref": "docs/scope/COMPLETE_PRODUCT_SCOPE.md",
+      "disposition": "PRESERVED_TARGET_NOT_VERIFIED",
+      "owner": "Genesis",
+      "required_coverage": "All 16 identified memory categories",
+      "scope_id": "GEN-SCOPE-004",
+      "source": "Stage 31 owner directive 2026-12-25"
+    },
+    {
+      "area": "Learning",
+      "canonical_ref": "docs/scope/COMPLETE_PRODUCT_SCOPE.md",
+      "disposition": "PRESERVED_TARGET_NOT_VERIFIED",
+      "owner": "Genesis",
+      "required_coverage": "Continual learning, reinforcement learning, federated learning, controlled self-improvement",
+      "scope_id": "GEN-SCOPE-005",
+      "source": "Stage 31 owner directive 2026-12-25"
+    },
+    {
+      "area": "Models",
+      "canonical_ref": "docs/scope/COMPLETE_PRODUCT_SCOPE.md",
+      "disposition": "PARTIALLY_IMPLEMENTED",
+      "owner": "Genesis",
+      "required_coverage": "Native models, transformers, MoE, JEPA research, BitNet, low-bit, multimodal, neural-symbolic",
+      "scope_id": "GEN-SCOPE-006",
+      "source": "Stage 31 owner directive 2026-12-25"
+    },
+    {
+      "area": "Knowledge",
+      "canonical_ref": "docs/scope/COMPLETE_PRODUCT_SCOPE.md",
+      "disposition": "PRESERVED_TARGET_NOT_VERIFIED",
+      "owner": "Genesis",
+      "required_coverage": "RAG, GraphRAG, KAG, CAG, knowledge graphs, hypergraphs",
+      "scope_id": "GEN-SCOPE-007",
+      "source": "Stage 31 owner directive 2026-12-25"
+    },
+    {
+      "area": "Orchestration",
+      "canonical_ref": "docs/scope/COMPLETE_PRODUCT_SCOPE.md",
+      "disposition": "PRESERVED_TARGET_NOT_VERIFIED",
+      "owner": "Genesis",
+      "required_coverage": "Hive Mind, Singular Mind, Smart Mesh",
+      "scope_id": "GEN-SCOPE-008",
+      "source": "Stage 31 owner directive 2026-12-25"
+    },
+    {
+      "area": "Embodiment",
+      "canonical_ref": "docs/scope/COMPLETE_PRODUCT_SCOPE.md",
+      "disposition": "PRESERVED_TARGET_NOT_VERIFIED",
+      "owner": "Genesis",
+      "required_coverage": "Voice, avatar, robotics, sensors, virtual worlds",
+      "scope_id": "GEN-SCOPE-009",
+      "source": "Stage 31 owner directive 2026-12-25"
+    },
+    {
+      "area": "Hierarchy",
+      "canonical_ref": "docs/scope/COMPLETE_PRODUCT_SCOPE.md",
+      "disposition": "PRESERVED_TARGET_NOT_VERIFIED",
+      "owner": "Genesis",
+      "required_coverage": "Parent, Child, Grandchild",
+      "scope_id": "GEN-SCOPE-010",
+      "source": "Stage 31 owner directive 2026-12-25"
+    },
+    {
+      "area": "Autonomy",
+      "canonical_ref": "docs/scope/COMPLETE_PRODUCT_SCOPE.md",
+      "disposition": "PRESERVED_TARGET_NOT_VERIFIED",
+      "owner": "Genesis",
+      "required_coverage": "Persistent missions, background workers, daily existence, recovery",
+      "scope_id": "GEN-SCOPE-011",
+      "source": "Stage 31 owner directive 2026-12-25"
+    }
+  ]
+}
