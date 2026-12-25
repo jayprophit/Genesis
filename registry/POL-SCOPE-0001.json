@@ -1,0 +1,36 @@
+{
+  "current_known_scope_gaps": [
+    "verbatim 102-section handoff not yet ingested (SCOPE-REC-001)",
+    "full README historical comparison incomplete",
+    "full functional regression audit across historical source not yet performed"
+  ],
+  "dispositions": [
+    "PRESERVED",
+    "IMPLEMENTED",
+    "INTEGRATED",
+    "RELOCATED",
+    "REFACTORED",
+    "SUPERSEDED_WITH_PROVENANCE",
+    "PARTIALLY_IMPLEMENTED",
+    "DISCONNECTED",
+    "MISSING",
+    "RESEARCH_REQUIRED",
+    "EXPERIMENTAL",
+    "BLOCKED",
+    "DUPLICATE_WITH_CANONICAL_REFERENCE",
+    "REJECTED_WITH_JUSTIFICATION"
+  ],
+  "enforcement": [
+    "ID preservation checks",
+    "historical requirement coverage validation",
+    "README/doc reference integrity",
+    "no unexplained requirement deletion",
+    "scope regression test in CI (target)"
+  ],
+  "policy_id": "POL-SCOPE-0001",
+  "rule": "No historical requirement, mechanism, function, feature, component, application, setting, research finding, theory, experiment or architectural decision may silently disappear during documentation updates, migration, consolidation or refactoring. Every historical item requires a traceable disposition.",
+  "schema": "aetherius.policy/v1",
+  "source": "Stage 31 owner directive 2026-12-25",
+  "status": "proposed_registered_pending_owner_confirmation",
+  "title": "Permanent Scope Preservation"
+}
