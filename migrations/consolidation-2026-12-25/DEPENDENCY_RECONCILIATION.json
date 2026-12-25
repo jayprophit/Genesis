@@ -1,0 +1,11 @@
+{
+  "schema": "migration-dependency-reconciliation/v1",
+  "date": "2026-12-25",
+  "source_repository": "jayprophit/Genesis-Model",
+  "destination_repository": "jayprophit/Genesis",
+  "updated_files": [
+    "docs/engineering-data/CROSS_REPO_ENGINEERING_MAP.json",
+    "docs/engineering-data/ENGINEERING_SCOPE.md"
+  ],
+  "policy": "Active references point to Genesis; historical source identity and provenance retained in consolidation manifest and source repository."
+}

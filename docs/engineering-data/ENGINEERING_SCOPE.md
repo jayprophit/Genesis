@@ -181,7 +181,7 @@ Policy: POL-XREPO-0001 · authoritative jayprophit/Pi-Agent@04707f8bd622d70bab4a
 
 ## Dependencies
 
-- jayprophit/Genesis-Model
+- jayprophit/Genesis (consolidated from Genesis-Model; historical provenance preserved)
 - jayprophit/Pi-Agent
 
 Implementation, connection, integration qualification and independent acceptance are separate outstanding stages.

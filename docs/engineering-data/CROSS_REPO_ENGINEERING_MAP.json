@@ -1189,12 +1189,17 @@
     }
   ],
   "dependencies": [
-    "jayprophit/Genesis-Model",
+    "jayprophit/Genesis",
     "jayprophit/Pi-Agent"
   ],
   "implementation_status": "not_implemented_by_mapping_batch",
   "integration_status": "not_qualified",
   "production_readiness": "not_qualified",
   "requirement_count": 5,
-  "research_candidate_count": 160
+  "research_candidate_count": 160,
+  "historical_dependencies": [
+    "jayprophit/Genesis-Model",
+    "jayprophit/Pi-Agent"
+  ],
+  "consolidation_note": "Active dependency references updated from Genesis-Model to Genesis; historical provenance preserved separately."
 }
