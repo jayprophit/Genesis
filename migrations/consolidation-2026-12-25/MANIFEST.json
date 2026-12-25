@@ -1,0 +1,598 @@
+{
+ "schema": "repository-consolidation/v1",
+ "consolidated_at": "2026-12-25",
+ "destination_repository": "jayprophit/Genesis",
+ "destination_base_revision": "51ff08b61007226cbe3ed16b88c135e931009833",
+ "migrations": [
+  {
+   "source_repository": "jayprophit/Genesis-Model",
+   "source_revision": "b5a66df265826c27ba45424827699f6139ff47bd",
+   "archive_sha256": "18dbf2c05b746e122cca5149d3eb3852a77564a09bdc3d158a80ac99d04b62a1",
+   "snapshot_path": "migrations/consolidated/genesis-model",
+   "file_count": 139,
+   "files": {
+    "ONBOARDING_AND_NETWORK_ID.md": {
+     "sha256": "36eeaa56fcf5c194622163c316e9262471612f7c3fa3f17b8fcc39b3d257de70",
+     "bytes": 3006
+    },
+    "ARCHITECTURE.md": {
+     "sha256": "df490f4b8124b0e91e6bc26d1c0e7f1a13177165bf17928cb4c55fb8fb2ae0a0",
+     "bytes": 4838
+    },
+    "DECENTRALISED_DATA_POLICY.md": {
+     "sha256": "54c6dc0668c976ec3e0c253ea800452fd4b184fe992c6e166aaccbf0ccf98fa6",
+     "bytes": 3356
+    },
+    "GOVERNANCE_AND_COMPLIANCE.md": {
+     "sha256": "749bc408432b301570dada131b1bb5762dd2b9f540d7d5c3b0768e2b6e270400",
+     "bytes": 2822
+    },
+    "pyproject.toml": {
+     "sha256": "2b27e414a4fbcc845c1ce2af7b3b690d27a2b065fb26e52e4dc35ab7d763a4dd",
+     "bytes": 623
+    },
+    "LICENSE": {
+     "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0",
+     "bytes": 34523
+    },
+    "TODO_AI_HANDOFF.md": {
+     "sha256": "25b3661379c22fcb6f4a6174087b183d0b4bf76a3606c1c456d03477dc7f43cf",
+     "bytes": 2782
+    },
+    ".gitignore": {
+     "sha256": "f4b41c11cde3b43d3f80031e10b8eb05b13fa6239e0702440a06dd5f7c6d0b96",
+     "bytes": 183
+    },
+    "README.md": {
+     "sha256": "e61cde39908cfeb589637175d73aab74a31ebe9574ad724e52db8fde272c4261",
+     "bytes": 9655
+    },
+    "AI_ASSISTANCE.md": {
+     "sha256": "442dec44566417554bb640c1d0ebfa512bd6878bf078fef877d6297b0ac49875",
+     "bytes": 907
+    },
+    "CHANGELOG.md": {
+     "sha256": "e88930ec6d76c8eeda66e0f785fc05c5218b51bb5dc8f2415213d183d4c97533",
+     "bytes": 2307
+    },
+    "resources/datasets/tools/Genesis_v0_6_Real_Dataset_Helper.zip": {
+     "sha256": "183aefbf8aa235f7be87d2769ce537c1643563dbac67288f904705f3e3d523a0",
+     "bytes": 7222
+    },
+    "tests/test_model.py": {
+     "sha256": "0ded4c59a530b9c32769a479fedad88b2439fca548a53c8a41d3ba236c52c689",
+     "bytes": 2409
+    },
+    "tests/conftest.py": {
+     "sha256": "9033c9ceb49180a34c172589070aa6fb38848c4f596e69ee0e2b94ebd79319b9",
+     "bytes": 632
+    },
+    "tests/test_agent.py": {
+     "sha256": "19a468605bc918bc7dbc8ca590e67b7b7f35f393dc7c230fdd6f276933149b92",
+     "bytes": 1520
+    },
+    "tests/test_organism_sim.py": {
+     "sha256": "69dcc309946e666f0a647651b5b4c9b4256ec82975988884f3594ef41c1b0dd4",
+     "bytes": 2084
+    },
+    "tests/test_agent_approval.py": {
+     "sha256": "7488ae7a5b2f694d821ea4ca5c0f04e8c480547bfa69326ba992f9c5c74075d1",
+     "bytes": 2726
+    },
+    "tests/test_tokenizer.py": {
+     "sha256": "a5d1d6a5ad804bad526d6ecf52f8cfecb3441d87aa51bac8e497d10fbf91c343",
+     "bytes": 3639
+    },
+    "tests/test_coordination.py": {
+     "sha256": "b008fda0e53f448a36340cce8bfe9023957ecbbc90dfaa4502f51444a2e722ba",
+     "bytes": 2077
+    },
+    "tests/test_heldout_overlap.py": {
+     "sha256": "c02383c0a34628a6778a20f719f35d24c2bfee09d3373e72191ffd5597e419de",
+     "bytes": 2074
+    },
+    "tests/test_lowbit_codec.py": {
+     "sha256": "aa1e306301108165d044e8828f38002bff4b3aeb7b872920d53fb5cb2ad6a491",
+     "bytes": 2129
+    },
+    "tests/test_communication_bridge.py": {
+     "sha256": "17b4f81e21fc3bfeb48980695322722422ee15bf7989ddf9f00af0d93fd7d747",
+     "bytes": 7428
+    },
+    "tests/test_platform_services.py": {
+     "sha256": "fc8be4d9030f59a89fe0a009f960951d12e6140f132aa9023cf89e271256182f",
+     "bytes": 4424
+    },
+    "tests/test_hybrid_memory.py": {
+     "sha256": "150c97b4a35b33ffed507482d21d32642c92d62e3173b03eaa7c41cb47dd1070",
+     "bytes": 2807
+    },
+    "tests/test_training.py": {
+     "sha256": "7b79d4517fc472ffe026cc713bac5065458d839521f7bd1858f0a999d4f00731",
+     "bytes": 2328
+    },
+    "tests/test_identity.py": {
+     "sha256": "ffa2ce84c79615eff84606b03898f7ddd5b09e0bda9622da378d3f29b19bf72f",
+     "bytes": 2598
+    },
+    "tests/test_advanced_sim.py": {
+     "sha256": "9fc9ec980f26aebf8eda366004bdff3d7672675c176259c561029c68feedd50d",
+     "bytes": 4316
+    },
+    "tests/test_local.py": {
+     "sha256": "7e8f9db2a41798edf2907621890d364cfb61349b5ab750947bdaf688717c55a9",
+     "bytes": 3149
+    },
+    "tests/test_data.py": {
+     "sha256": "e2fc0c3774752555f3efc9d4f6ad6406215fd6f106965fa3f636be0aea5c0af8",
+     "bytes": 1461
+    },
+    "tests/test_metacognition.py": {
+     "sha256": "282c7a38e7508b0e6456b1deee7c18629bc2d616424896200b4c5b754f98f0fa",
+     "bytes": 2093
+    },
+    "tests/test_world_sim.py": {
+     "sha256": "81b90e21cd0da5156f74f5cadf0d56b7cf98cfa1090fea8dee4bd8120903ee36",
+     "bytes": 2121
+    },
+    "tests/test_hive_knowledge.py": {
+     "sha256": "7cdde8d31e8da0775614e2c933be4d11ed514f30801110f93aee972920bf5662",
+     "bytes": 4725
+    },
+    "tests/test_memory_layers.py": {
+     "sha256": "ed9d9f66a6222fba147b23acca9fe7c1f444179ede21c418f88b001b578e362a",
+     "bytes": 3177
+    },
+    "tests/test_tools.py": {
+     "sha256": "046f11ba7b707bf15eb874d8a21b403126f6970d8bdec7ff295f0eed547568aa",
+     "bytes": 2246
+    },
+    "tests/test_lowbit_layers.py": {
+     "sha256": "b2372e5ede86761ae2b60675330f9ba2d937951a0332f0f3da6f96d3008307bc",
+     "bytes": 1885
+    },
+    "docs/GENESIS_STATUS.yaml": {
+     "sha256": "a53917307b80d96d1973b71be325a207f1b7dd43c9c4e8feea29781a15d90017",
+     "bytes": 6665
+    },
+    "docs/COMMUNICATION_OS_ARCHITECTURE_INVENTORY.md": {
+     "sha256": "c4fadd2825dc4c02ae8855973c657892cbf1df4817aa8a778992d7ece70b7c17",
+     "bytes": 1567
+    },
+    "docs/ADVANCED_TOY_SIMULATORS.md": {
+     "sha256": "b58223fbf8c0b033711a4e30df45bcaf191af7a524396139cc98c9be0d323e1a",
+     "bytes": 1234
+    },
+    "docs/GENESIS_VIRTUAL_COMPUTATIONAL_FABRIC_CONVERSATION_2026-09-17.md": {
+     "sha256": "867efb87dd04b174668df2eb0e50bc59912511d47feb9651260a39cbb598a97c",
+     "bytes": 3012
+    },
+    "docs/GENESIS_FINANCIAL_INTELLIGENCE_CONVERSATION_2026-04-25.md": {
+     "sha256": "b74b570b8446d929ce00ba7ea57f81a8346c42ab6ccd2e88e9e8a5c622836300",
+     "bytes": 2073
+    },
+    "docs/MODEL_CARD_TEMPLATE.md": {
+     "sha256": "2efec8d46698485c87cd6e5a75230b28bce2f4d1365cebe06865b5a7bc37c9ce",
+     "bytes": 8010
+    },
+    "docs/ENCRYPTED_OS_ARCHITECTURE_INVENTORY.md": {
+     "sha256": "3237236a26e7d3628ad9c51ffa3a3f8d1c71a36a3b8ec7d67ba80cd0bf01fec0",
+     "bytes": 1823
+    },
+    "docs/GAP_ANALYSIS.md": {
+     "sha256": "1f0b60ba098a298673e94afaf743177a8b0bde7e8dad2dd521039a946c0585ab",
+     "bytes": 9685
+    },
+    "docs/GLOBAL_MODEL_LANDSCAPE.md": {
+     "sha256": "bf1c0df4a369144f9bd1b02d06d82a7037fb90bf499489b6f8f87e77f59fca9c",
+     "bytes": 15136
+    },
+    "docs/GENESIS_PROCUREMENT_SUPPLY_ROBOTICS_CONVERSATION_2025-01-24.md": {
+     "sha256": "99756ab43cbf8a39e2ba5d37454bad1848f781bc194993d549b6ca93a05e2398",
+     "bytes": 1999
+    },
+    "docs/FORK-INTAKE.md": {
+     "sha256": "25dcddf559658951e1a12ec9bf53e22dd4e090961718f1447ec2a69e2c10247a",
+     "bytes": 16709
+    },
+    "docs/GENESIS_MULTILAYERED_CYBERSECURITY_CONVERSATION_2026-12-24.md": {
+     "sha256": "d5cf0efdcdc95f3cf19e5b9fe883c1657177b8a14eafcf59b997825927b5c3d5",
+     "bytes": 1041
+    },
+    "docs/UPSTREAM-PROVENANCE.json": {
+     "sha256": "d9c930305ce1e90063531da91ae1a9db0d00eb0a0bd478b7779efed0807eb1eb",
+     "bytes": 55768
+    },
+    "docs/GENESIS_PROJECT_ASSESSMENT_AND_RIGHTS_CONVERSATION_2026-12-24.md": {
+     "sha256": "1bb2c243addd25a0a05176991b1e8ffea15a13785b4b11527583c3996e72628a",
+     "bytes": 1200
+    },
+    "docs/GENESIS_BUILD_DIRECTION_2026-10-23.md": {
+     "sha256": "0d446b33842b95d451cd5670bcfa6ff745e19b9dcac4b91680b1eca601faa1d4",
+     "bytes": 6059
+    },
+    "docs/ECOSYSTEM_ANALYSIS_2026-10-23.md": {
+     "sha256": "bef1d1b1a416e9ad5d1ee84309574161024a43b38c7a6584b5c037d1adfc4620",
+     "bytes": 39149
+    },
+    "docs/GENESIS_HIVE_INTEGRATION.md": {
+     "sha256": "02eee6f40167a9c3e731f2f0d1a9f6a969d2f05f78f80e12ec8adfe30e66ed2d",
+     "bytes": 1963
+    },
+    "docs/GENESIS_AI_CORE_VALUES_CONSTITUTION_CONVERSATION_2026-09-17.md": {
+     "sha256": "9c649007cc46ac2bea813963efa756bcd31004309e8fd0f55ae40622495412b6",
+     "bytes": 2225
+    },
+    "docs/GENESIS_SPATIAL_OS_CONVERSATION_2025-12-19.md": {
+     "sha256": "c7c8515aa3bde49aacfb9176821e5b86855a1e2b0d414cc6c2fe9a28b5f71a54",
+     "bytes": 1191
+    },
+    "docs/LOCAL_FIRST.md": {
+     "sha256": "d99008d672d09595c02d796c46629caf012048b968fbb813063b5fde841439b0",
+     "bytes": 8136
+    },
+    "docs/AETHERIUS_GENESIS_RESEARCH_CONVERSATION_2026-11-08.md": {
+     "sha256": "765572f0e4f9825a15f0cf99ddd832799f48a06dcb8e5994fba4c5a29fb2f899",
+     "bytes": 1119
+    },
+    "docs/AETHERIUS_ENGINEERING_DIRECTIVE_AND_DOCUMENT_TO_ARCHITECTURE_PROTOCOL_2026-12-23.md": {
+     "sha256": "6db39218bc7366c68d36fd37181e2a92d5ea60f51389c6daa8fe874cee1291aa",
+     "bytes": 3774
+    },
+    "docs/GENESIS_UNIVERSAL_LAYER_WEB_AI_CONVERSATION_2025-01-28.md": {
+     "sha256": "d85bbdb1ef2c281829ded60a50515641b82ecef7f5059c46ce48b90c210ea8aa",
+     "bytes": 1337
+    },
+    "docs/GENESIS_SPATIAL_OS_CONVERSATION_2026-09-17.md": {
+     "sha256": "15253ab8c404b59c3fba05b62f688f049c9a1fdf3ebc7bcdceb7b3e6a0662128",
+     "bytes": 1580
+    },
+    "docs/GENESIS_BRAIN_INSPIRED_AI_ARCHITECTURE_CONVERSATION_2026-12-23.md": {
+     "sha256": "2729c3b1ea36ab7cffba311ae45e6544fddba12032fb8f7f4cb11274d41ea5cc",
+     "bytes": 2909
+    },
+    "docs/AETHERIUS_AI_BUSINESS_SMART_CONTRACTS_CONVERSATION_2025-11-08.md": {
+     "sha256": "d896c3947afb01457d91ddc0f73a865bffe83aa7bfd16cea247c8dfd024359c1",
+     "bytes": 1184
+    },
+    "docs/GENESIS_BITNET_VIRTUAL_ARCHITECTURE_HANDOFF.md": {
+     "sha256": "262e798e738429eb1d3cabcb07f3f0dce3ff0280327a4293ad7dae68b795189e",
+     "bytes": 13028
+    },
+    "docs/GENESIS_3D_BLOCKCHAIN_CONVERSATION_2026-09-17.md": {
+     "sha256": "fad7eb31ae1188918347e33d76df03d87395cabf9e858183c954a1f375d02141",
+     "bytes": 3144
+    },
+    "docs/COMPUTE_PLAN.md": {
+     "sha256": "7892c2b6eca2019715ba31b75e03d4ff53634aeb7d01e5dc8ab9d650469fff49",
+     "bytes": 7692
+    },
+    "docs/heldout_local_1m_clean.json": {
+     "sha256": "ce89ec1f31f72eecd269d12237fad91c92d9990172df62d3b0f2557d4e05a0c7",
+     "bytes": 1833
+    },
+    "docs/EVIDENCE.md": {
+     "sha256": "9686491450d3f33109b9c457a6f37f9eb63046c0ba7b7aa3645fa929555878ed",
+     "bytes": 17291
+    },
+    "docs/GENESIS_OMNISYNTHESIS_CONVERSATION_2026-09-17.md": {
+     "sha256": "b9e74ac1f7874153bdbf539fad6a683974b2707a3e13156dc9843e45d509fc1e",
+     "bytes": 2651
+    },
+    "docs/GENESIS_60_STATE_COGNITIVE_ARCHITECTURE_CONVERSATION_2026-09-17.md": {
+     "sha256": "e6c67595068d45d74aa14781e123ba5cfbd1d4482365ec4faad396c6efbd49ec",
+     "bytes": 2215
+    },
+    "docs/GENESIS_AI_PROTOCOL_ECOSYSTEM_CONVERSATION_2026-12-23.md": {
+     "sha256": "59c0a04d0d0087e9cd1bb848899c585bf7fc6d13175d8fa426d727a2ecb9bc33",
+     "bytes": 2985
+    },
+    "docs/GENESIS_AI_LAWS_AND_HUMANITY_PROTECTION_CONVERSATION_2026-12-23.md": {
+     "sha256": "6ed30c4bb9edd858b2cb9362102a4b8fb66657c768601e803d0ff1df817fde20",
+     "bytes": 2547
+    },
+    "docs/ABSORBED_CHATS_REGISTRY.md": {
+     "sha256": "aa57c19a7c6c5c71fd8e64ec3a3d8ad84519d913fba39512fcb0509b83e3be44",
+     "bytes": 890
+    },
+    "docs/GENESIS_AETHERIUS_SCIENCE_REGISTRY_AND_MAT_CONVERSATION_2026-10-03.md": {
+     "sha256": "a7a958e3a629e533b34240e7b9d3298160d37ae274d1e62b9ea7af9546c7a059",
+     "bytes": 84177
+    },
+    "docs/GENESIS_DEVELOPMENT_INVENTORY.md": {
+     "sha256": "8a8bf1d5d3b7487d08b83a677273288a9ddfc0166bf55fddb76f7f065935d3f8",
+     "bytes": 9507
+    },
+    "docs/GENESIS_ORGANISM_MODEL_HUMAN.md": {
+     "sha256": "94554d64297a467bfd5b1812572cb29fec43110a08b78bc8ea68323db6f311e0",
+     "bytes": 5666
+    },
+    "docs/AETHERIUS_GENESIS_AI_CLOUD_WORKFORCE_CONVERSATION_2026-10-16.md": {
+     "sha256": "7c6601038e0a7353bfd5a6ef42200e1778685f535c774413015d06f1011aff8c",
+     "bytes": 1519
+    },
+    "docs/AI_OS_ARCHITECTURE_INVENTORY.md": {
+     "sha256": "99cab9908655f0c6d6e0c10c4d45fc3b0fb466c840ee14be25079d294ef8f326",
+     "bytes": 1387
+    },
+    "docs/AGENT-COMMUNICATION-BRIDGE.md": {
+     "sha256": "e585e7effaa461cb54a969021353f87dc4f1cd643ad0b2e392677efcee80e6f3",
+     "bytes": 8018
+    },
+    "docs/GENESIS_CRYPTOCONNECT_DECENTRALIZED_MESSAGING_PROJECT_OVERVIEW_CONVERSATION_2025-01-27.md": {
+     "sha256": "dc4fcd4f1f6983b3c5c0be5ec67134b06c087baeffc91dfd6cb13aa0de424866",
+     "bytes": 2306
+    },
+    "docs/DATASET_REGISTRY.md": {
+     "sha256": "7fe06867e4d4fbb6cf87546c443f8835a9b9315fff1a73c7605f6e9ff242e991",
+     "bytes": 1160
+    },
+    "docs/COMPONENT_CHECKLIST.md": {
+     "sha256": "454dea0ae005b09ac15ff8c3df3661a8b4ac51c2800f771cc669f97e39b037a4",
+     "bytes": 3575
+    },
+    "docs/GENESIS_UNIVERSAL_SEARCH_ENGINE_CONVERSATION_2025-01-24.md": {
+     "sha256": "a2f56643d55546792d48da90b7ef60c5a86c065f6545ba9395c3bb882de284b3",
+     "bytes": 2708
+    },
+    "docs/FORK-INTAKE.json": {
+     "sha256": "de4628649af7df84ebc3fd458e9ff44e0b2f0b7488ff6ddd060c8094b07b0784",
+     "bytes": 48260
+    },
+    "docs/FOUNDATION-MODULES.md": {
+     "sha256": "9e495b9c800d7f2bb27c5169de07c425ae35503f80d2ec5f785b16a727583ba1",
+     "bytes": 6982
+    },
+    "docs/AETHERIUS_CLOUD_FABRIC_CONVERSATION_2025-11-08.md": {
+     "sha256": "73bf638f182ed21d5cbc356274e0e51aeceff4203fd40c66ba337b5521dfe095",
+     "bytes": 1322
+    },
+    "docs/GENESIS_FULL_BUILD_PLAN.md": {
+     "sha256": "ddf62f129ca88d7060db3b22a12dd90b7fab219cea7a563d5854430cac94bc6b",
+     "bytes": 12682
+    },
+    "configs/tiny.json": {
+     "sha256": "736546092148ba7b992d4c8260f361a80cc44f208013f4148db174e1589a0f1c",
+     "bytes": 439
+    },
+    "configs/seed_120m.json": {
+     "sha256": "27af6f6c0031351fbccabd76ba600126247d949856880f2c508e75474022645b",
+     "bytes": 469
+    },
+    "configs/seed_30m.json": {
+     "sha256": "60a9d2ae44dd6b2dfca1787022eff12e41ee30a29e7ebee9439a5eaa45cc25fb",
+     "bytes": 458
+    },
+    "scripts/smoke_test.py": {
+     "sha256": "674bd2030c81a9cfee175875da67dea56d90268bc9e63f7b4e88d8d7e98aefe2",
+     "bytes": 2239
+    },
+    "scripts/validate_sft.py": {
+     "sha256": "3d7a5bb979c1a11cdde3ce9ac0a4f3e219df31f8466798c7574dd3a3a0ff5293",
+     "bytes": 4401
+    },
+    "scripts/train_preset.py": {
+     "sha256": "28952d72f88e70db9614767fb23a612b7cae35a0deb419517d7ff78dbd28f8f3",
+     "bytes": 1773
+    },
+    "scripts/tokenize_corpus.py": {
+     "sha256": "6a365603d6ea58e51055346c81446725b777f570fccc97d9b9cdcf4407e6291e",
+     "bytes": 3213
+    },
+    "scripts/fetch_gutenberg.py": {
+     "sha256": "42f7e984a1be923c945630dbd0865d7f7dbf663db11d8faccf002f5447247b2c",
+     "bytes": 9624
+    },
+    "scripts/sft_tool.py": {
+     "sha256": "fe32e11b91a53dffb17f342ed5fb30865c21da1a46f890a736bd613c4adbcf67",
+     "bytes": 3937
+    },
+    "scripts/generate_manifest_subset.py": {
+     "sha256": "ab97adc491804d53e35cdf15bbac6f5fd330961e41de5990aa7c14146f196bd0",
+     "bytes": 675
+    },
+    "scripts/index_master_prompt.py": {
+     "sha256": "395caa13100ffb1cdaf9845b81cd543acd911bcd9990378d2bf8b95eab5fdce9",
+     "bytes": 1006
+    },
+    "scripts/gen_sft_corpus.py": {
+     "sha256": "d54e2b54291d80f4138e7e353a6799fa57f856ef3e4c2edd0adbe3fb1f5d4367",
+     "bytes": 10798
+    },
+    "scripts/prepare_master_subset.py": {
+     "sha256": "89f5ac2a7a583a14566a74e49d243aa250810b42312ea586505b262666b6778a",
+     "bytes": 1525
+    },
+    "scripts/local_train.py": {
+     "sha256": "1652b6829f5c874045b062b9458c46c382eb6e2bbb90ee7dade7806c0e5ba9aa",
+     "bytes": 14519
+    },
+    "scripts/extend_context.py": {
+     "sha256": "26709f3cff3ed18debae1c7ea5b593b8a3b7bbe53270a6b0fb9a9d60b920fbcb",
+     "bytes": 4210
+    },
+    "scripts/eval_heldout.py": {
+     "sha256": "d62971e75404191c2acc9176bdcd65ea88b4e3d5d54b697f614a30968e103b08",
+     "bytes": 5850
+    },
+    ".github/workflows/ci.yml": {
+     "sha256": "d5c15634e3dd16154aa9fe71df543c511ec2ec815289bb5a58293d58d11c68fa",
+     "bytes": 1182
+    },
+    "registry/models.json": {
+     "sha256": "60ab1d6074973e671b1d00aaabbe7e4808d333840c13c6582862a26c32364c2f",
+     "bytes": 727
+    },
+    "data/corpus/genesis_seed.txt": {
+     "sha256": "9eb2d2b9fd52d394e6918d275f7450ea7b0ded60fad1f7e9159e1f20268d8279",
+     "bytes": 1568
+    },
+    "data/sft/tool_use.jsonl": {
+     "sha256": "fbd5497471564b28eee2d59994578ec7717ffe6f5aa7dfd5d1db4351794e4330",
+     "bytes": 143543
+    },
+    "data/sft/tool_use.jsonl.seed5.bak": {
+     "sha256": "529e5fa4b2ef6ad9c5c9e1f3924f4c8abbfbf3ba68b863eb3ddf9f90a7b0c8ce",
+     "bytes": 2572
+    },
+    "genesis_model/platform_services.py": {
+     "sha256": "32de7a9cdb1b39b1965e0de40cbea6c6e2b4903a0f265c29f8a30fd9e61c638a",
+     "bytes": 11487
+    },
+    "genesis_model/hive_knowledge.py": {
+     "sha256": "3aa2d86b6e251a5119394be04912b5c4d8ed33d929ec049db5df21a135e746f8",
+     "bytes": 12182
+    },
+    "genesis_model/server.py": {
+     "sha256": "047fb85205a92930599a28ca42ff6a776bcfdfe809bc359c11f126b661d57d57",
+     "bytes": 7825
+    },
+    "genesis_model/aetherius_bridge.py": {
+     "sha256": "62892e43d5351f93982173cd859cfc049f87a29927f23c75d6947080a7cab3fb",
+     "bytes": 4879
+    },
+    "genesis_model/communication_bridge.py": {
+     "sha256": "85ad9504b8dc638924711d0a62826979cb40c0c39e6c9abec3dcf542b8b3bdc7",
+     "bytes": 18818
+    },
+    "genesis_model/config.py": {
+     "sha256": "4d06165476d77be75f202bf02bd311bd9a3d7dc0cca7c2d177e3e080b37df510",
+     "bytes": 5104
+    },
+    "genesis_model/checkpoint.py": {
+     "sha256": "7b01fd1b59de614cf6a3a9add9d503349b654cd81518f1446bd158d264bc0a4a",
+     "bytes": 4032
+    },
+    "genesis_model/generate.py": {
+     "sha256": "b8ebfa12b670fbc5da6e710e3bde25c697e0358f6bb0119261fcc7d308156796",
+     "bytes": 1862
+    },
+    "genesis_model/tools.py": {
+     "sha256": "85302d8992bbaf8d805823bac1305ae6eba9a15281fa74630f3c8d8292af10c8",
+     "bytes": 15655
+    },
+    "genesis_model/advanced_sim.py": {
+     "sha256": "e0be133a1c440342971313d377928478ae1af729a7ea468d75c0137bf15951e5",
+     "bytes": 13305
+    },
+    "genesis_model/__init__.py": {
+     "sha256": "73acaa4868915ebd7c3e839a3eff137563da15aa39fd5c7c63394bbbf93c1811",
+     "bytes": 975
+    },
+    "genesis_model/world_sim.py": {
+     "sha256": "94f12c5a71a8053ce985733305bd1cc276eb094443d1de04abefa181afc5026d",
+     "bytes": 4933
+    },
+    "genesis_model/model.py": {
+     "sha256": "fd71da849581b2a12d1ee7a8748223c9dd71bfae70362ef56737a5fc4667429a",
+     "bytes": 14911
+    },
+    "genesis_model/tokenizer.py": {
+     "sha256": "478e327db519033e30716a0b956ab04502d9ae1cf97499cd67229f4604f5f1fb",
+     "bytes": 14683
+    },
+    "genesis_model/cli.py": {
+     "sha256": "485d20562575255edbe997860201d6cfb6a39b98f9285fa5dee2cca8c9c97654",
+     "bytes": 10583
+    },
+    "genesis_model/lowbit_codec.py": {
+     "sha256": "ed6191b1341e8aa8b71e15b1d84f40ee6a22982bcff604530b4730b5dbb87eba",
+     "bytes": 9667
+    },
+    "genesis_model/hybrid_memory.py": {
+     "sha256": "187ad817a8b719f0cb52b2d33815080068e42f5d2cdcf64bf443772310dbdc6a",
+     "bytes": 5532
+    },
+    "genesis_model/agent.py": {
+     "sha256": "4117168fb3a032e8457846d04d80588f887977b6230076feddbadc11d8b6c7a5",
+     "bytes": 6133
+    },
+    "genesis_model/train.py": {
+     "sha256": "239d619c10e2bf3463eaf2223af436f03aff3a5c4e0e633acaabc56ffa096ca6",
+     "bytes": 17992
+    },
+    "genesis_model/eval.py": {
+     "sha256": "224e6ffb25304901fe44c56e1dc0c084aecc1f1fec8ca5d5b454f6849b6fcb04",
+     "bytes": 6064
+    },
+    "genesis_model/identity.py": {
+     "sha256": "096ff7a1c1e9ed2d7f038f15dfc46d0e17a5d0b5d52a2380efac411ed928c871",
+     "bytes": 6545
+    },
+    "genesis_model/coordination.py": {
+     "sha256": "75fd639e862eebbd14759a4ae4998457ed45d87bd8f79763c36ca559787028e8",
+     "bytes": 5202
+    },
+    "genesis_model/memory_layers.py": {
+     "sha256": "72a893538658ae5b5b6b5877d3fb647f0af6cb6e6bba938b2d4bfdd779f4fbbf",
+     "bytes": 10259
+    },
+    "genesis_model/organism_sim.py": {
+     "sha256": "3be07bf9615c46ff4f0a80f9593e7e57d1a467e5d4fecec88383f075bbe83eaa",
+     "bytes": 4273
+    },
+    "genesis_model/__main__.py": {
+     "sha256": "307299fda7b77d22c64cb51430ec75e5f59d78e9c948786afb3b2544fe45e4b7",
+     "bytes": 79
+    },
+    "genesis_model/agent_approval.py": {
+     "sha256": "77958f6da487a2e906fbc971fdd0022e2874a33378df24f9b1f437fa0c1a7546",
+     "bytes": 6915
+    },
+    "genesis_model/lowbit_layers.py": {
+     "sha256": "7f32d87d48cd68f0c0657b1b1b39b7975633c272a1bda7425324af9ff4d31b75",
+     "bytes": 3936
+    },
+    "genesis_model/data.py": {
+     "sha256": "4809362377309b7bfe4e62e1eab5c59494b18ce87cc15a988e556d74d524c55c",
+     "bytes": 10155
+    },
+    "genesis_model/corpus.py": {
+     "sha256": "30af2284b24df9872316b1970d719eeadf8b0f334b577e68ffe2909d820d61aa",
+     "bytes": 3751
+    },
+    "genesis_model/metacognition.py": {
+     "sha256": "ef13ac84779c2ca1184841579d422ae4533f36080f2a56669d6753753fe4a27f",
+     "bytes": 4727
+    },
+    "reports/SFT_STAGE_SCOPE_2026-10-25.md": {
+     "sha256": "bc2ba7ce96ad0ec22e66b7348d60f4283cb26a09f716a67b57778f7184126306",
+     "bytes": 5973
+    },
+    "reports/eval_heldout_local_1m_gutenberg_2026-10-25.json": {
+     "sha256": "94a3458e3d6086e063279329b24763d5b20b68a3b048aeaf7fd59c528e2fe8ed",
+     "bytes": 2052
+    },
+    "reports/WEEK1_CRITICAL_PATH_RESULTS_2026-10-25.md": {
+     "sha256": "a2c3390d311925567caab53c3b630217f16dc85179353e16045fa54b160b769e",
+     "bytes": 4144
+    }
+   },
+   "integrated_existing_path": "genesis_model/",
+   "integrated_missing_files": [
+    "advanced_sim.py",
+    "agent_approval.py",
+    "communication_bridge.py",
+    "coordination.py",
+    "hive_knowledge.py",
+    "hybrid_memory.py",
+    "identity.py",
+    "lowbit_codec.py",
+    "lowbit_layers.py",
+    "memory_layers.py",
+    "metacognition.py",
+    "organism_sim.py",
+    "platform_services.py",
+    "world_sim.py"
+   ],
+   "existing_overlap": {
+    "existing_package_files": 16,
+    "identical_overlap": 16,
+    "missing_source_files_integrated": 14
+   },
+   "preservation": "Original repository preserved intact; full source tree snapshot and hashes retained; no deletion until independent review.",
+   "dependency_destination_update": "active Genesis-Model references now target jayprophit/Genesis while historical provenance is preserved"
+  }
+ ],
+ "restoration_test": "migrations/consolidation-2026-12-25/verify_restoration.py"
+}
