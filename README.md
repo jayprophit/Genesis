@@ -1,56 +1,55 @@
-# Genesis Model
+# Genesis
 
-> **Superseded by [`Genesis-Model`](https://github.com/jayprophit/Genesis-Model):** this repository is the older duplicate/subset. Do not add new work here. The estate plan de-duplicates it into Genesis-Model and then retires this old repository; see the [starred repo absorption map](https://github.com/jayprophit/Aetherius-OS/blob/master/docs/STARRED-REPO-ABSORPTION-MAP.md).
-
-
+> **Canonical repository notice:** `jayprophit/Genesis` is the authoritative Genesis destination. The former `Genesis-Model` repository is an absorbed predecessor; its source, tests, documentation and licence review were preserved under `migrations/consolidated/genesis-model/` from source revision `b5a66df265826c27ba45424827699f6139ff47bd`. Do not redirect new Genesis work to `Genesis-Model`; retirement of that predecessor remains conditional on independent acceptance and is not authorised by this notice.
+>
 > **AI assistance disclosure:** This project was built with the assistance of AI coding assistants under the direction and review of Jonathan Powell. AI tools are not authors or copyright holders. See [AI_ASSISTANCE.md](AI_ASSISTANCE.md) and [LICENSE](LICENSE) for details.
 
+**Genesis** is the owner-original artificial intelligence, cognition and digital-life repository. It contains the independently developed Genesis-1 multimodal model foundation and the Genesis cognitive architecture (including the native Hive Mind, organism/world simulations, hybrid memory, metacognition and identity modules). Genesis remains the default primary orchestrator whenever it is active unless the owner explicitly selects another authorised orchestrator.
 
-**Genesis-1** — an independently trained multimodal model with native tool calling and its own agent runtime.
+Genesis is not a fine-tune, wrapper, rename or distillation of another released model. The model foundation starts from random weights, uses a tokenizer trained by this project, and is trained and evaluated on data with recorded provenance.
 
-> Genesis is not a fine-tune, wrapper, rename or distillation of another released model. It starts from random weights, uses a tokenizer trained by this project, and is trained and evaluated on data with recorded provenance.
+## Aetherius ecosystem context
 
-This repository is the missing **model layer** of the Genesis estate. It is deliberately separate from:
+The five primary owner-original repositories are:
 
-- `Genesis` (C++ organism: identity, memory, development, authority, tool execution);
-- `Agent-Bridge` (external tools, devices, browsers, providers — optional);
-- `Aetherius-OS` (host/supervisor);
-- `IDE-Workspace` (UI).
+| Primary repository | Responsibility |
+| --- | --- |
+| `jayprophit/Genesis` | Native intelligence, cognition, digital life and Genesis Hive Mind |
+| `jayprophit/Aetherius_One` | Universal intelligence/engineering platform, Pi-Agent harness, IDE Workspace and provider-neutral Hive Mind |
+| `jayprophit/Aetherius-OS` | Parent, Child and Grandchild operating-system architecture and applications |
+| `jayprophit/Agent-Bridge` | Communication, interoperability, tool execution and device integration |
+| `jayprophit/Materials-Atlas-Table-Codex---MAT` | Scientific knowledge, materials and Codex publication platform |
 
-The full estate analysis, global model-landscape review and component-by-component specification are in [`docs/ECOSYSTEM_ANALYSIS_2026-10-23.md`](docs/ECOSYSTEM_ANALYSIS_2026-10-23.md). The regional deep-dive is in [`docs/GLOBAL_MODEL_LANDSCAPE.md`](docs/GLOBAL_MODEL_LANDSCAPE.md). The local-first training/use plan is in [`docs/LOCAL_FIRST.md`](docs/LOCAL_FIRST.md); the later hardware/cost plan is in [`docs/COMPUTE_PLAN.md`](docs/COMPUTE_PLAN.md).
-
----
+Genesis is independently operational without Aetherius ONE or external providers. Its native Hive Mind is distinct from Aetherius ONE's provider-neutral Hive Mind; both derive from the owner-original `jayprophit/hive-mind-rea-template` baseline at revision `151e7ef36bcfd7e68533ca43019669e829b4805e`.
 
 ## What is implemented
 
-| Component | Status | Evidence |
+Statuses below describe this repository at the consolidation branch. They are not independent acceptance certification; G19 remains **0/620** independently verified.
+
+| Component | Status | Evidence / location |
 |---|---|---|
-| Byte-level word-frequency BPE tokenizer, 16 control tokens, multilingual round-trip | **Implemented** | `tests/test_tokenizer.py` |
-| Decoder: RMSNorm, RoPE, GQA, SwiGLU, tied embeddings | **Implemented** | `tests/test_model.py` |
+| Byte-level word-frequency BPE tokenizer with control tokens | **Implemented** | `genesis_model/tokenizer.py`, `tests/test_tokenizer.py` |
+| Decoder: RMSNorm, RoPE, GQA, SwiGLU, tied embeddings | **Implemented** | `genesis_model/model.py`, `tests/test_model.py` |
 | KV cache with full-forward equivalence | **Implemented** | `tests/test_model.py` |
-| From-scratch vision tower fused into the text sequence | **Implemented** | gradient + shape tests |
-| Native tool protocol (`<|tool_call|>`), schema validation, approvals | **Implemented** | `tests/test_tools.py` |
-| Native agent loop (plan → tool → observe → answer) | **Implemented** | `tests/test_agent.py` |
-| Data pipeline: packed text, memmap token shards, image captions, chat SFT | **Implemented** | `tests/test_data.py` |
-| Training loop: text + image caption + tool SFT, AMP, resume, manifests | **Implemented** | `tests/test_training.py` |
-| Local presets (`local_1m` … `local_30m`) sized for 4 GB VRAM | **Implemented** | `tests/test_local.py` |
-| True resume: model, tokenizer, optimizer, step/token counters, history | **Implemented** | `tests/test_local.py` |
-| One-command local pipeline (corpus → tokenizer → shard → train) | **Implemented** | `scripts/local_train.py` |
-| Interactive local chat with no API or network | **Implemented** | `python -m genesis_model.cli chat` |
-| Checkpoint format with safe `weights_only` loading | **Implemented** | `tests/test_training.py` |
-| Local HTTP runtime (`/health`, `/v1/chat/completions`, `/v1/agent`, `/v1/tools`) | **Implemented (minimal)** | `genesis_model/server.py` |
-| Evaluation: bits-per-byte, tool-format accuracy, throughput | **Implemented (baseline)** | `genesis_model/eval.py` |
-| Trained production checkpoint | **Not yet** | needs a local corpus and a completed run |
-| Real-world vision / speech / native C++ kernels | **Not yet** | roadmap phases 2–4 |
+| From-scratch vision tower fused into the sequence | **Implemented (initial)** | `genesis_model/model.py`; real image-text qualification outstanding |
+| Native tool protocol with schema validation and approvals | **Implemented** | `genesis_model/tools.py`, `tests/test_tools.py` |
+| Native agent loop | **Implemented** | `genesis_model/agent.py`, `tests/test_agent.py` |
+| Data pipeline, training loop, resume and checkpoint manifests | **Implemented** | `genesis_model/data.py`, `train.py`, `checkpoint.py`, `tests/` |
+| Local presets and local inference/chat CLI | **Implemented (initial)** | `genesis_model/config.py`, `cli.py`, `generate.py` |
+| Minimal local HTTP inference runtime | **Implemented (minimal)** | `genesis_model/server.py` |
+| Evaluation baselines | **Implemented (baseline)** | `genesis_model/eval.py` |
+| Genesis native Hive Mind foundation | **Implemented foundation; integration qualification needed** | `genesis_model/native_hive.py`, `tests/test_native_hive.py`, `docs/HIVE_MIND_REA_LINEAGE.md` |
+| Genesis Organism / World / hybrid memory / metacognition / identity modules | **Migrated/implemented foundations; functional qualification needed** | `genesis_model/organism_sim.py`, `world_sim.py`, `hybrid_memory.py`, `metacognition.py`, `identity.py` |
+| Trained production checkpoint | **Not yet demonstrated** | Requires licensed local corpus and reproducible completed run |
+| Singular Mind / Smart Mesh full qualification | **Outstanding** | Architecture and partial mechanisms only |
+| Real-world vision / speech / native C++ kernels | **Not yet** | Roadmap phases 2–4 |
 
 No claim in this repository should be read as a benchmark result unless it names a checkpoint, dataset, command and date.
-
----
 
 ## Quick start
 
 ```powershell
-cd C:\Users\jpowe\Desktop\Projects\Genesis-Model
+cd <path-to-Genesis-repository>
 $env:PYTHONPATH = (Get-Location)
 python -m pytest tests -q
 
@@ -73,8 +72,6 @@ python -m genesis_model.cli serve --checkpoint runs\local_1m\genesis.pt --port 8
 
 The `tiny` preset exists to verify gradients, caching, checkpointing and the agent control flow. It is **not** a useful assistant. The `local_*` presets are the first real targets; `seed_30m` and `seed_120m` are optional later runs on larger hardware. See [`docs/LOCAL_FIRST.md`](docs/LOCAL_FIRST.md) for measured-time guidance and memory rules.
 
----
-
 ## Architecture
 
 ```text
@@ -85,11 +82,12 @@ image ── patch conv ── ViT ┘          │
                                       └── KV cache ── streaming runtime
 ```
 
-- **Tokenizer:** 256 byte tokens + 16 control tokens + learned merges. No borrowed vocabulary.
+- **Tokenizer:** byte tokens + control tokens + learned merges. No borrowed vocabulary.
 - **Backbone:** pre-norm decoder, RMSNorm, rotary positions, grouped-query attention, SwiGLU, tied embeddings.
 - **Vision:** convolutional patch embedding + ViT blocks + linear projector into the same sequence. Trained jointly, never a frozen pretrained encoder.
 - **Tools:** `<|tool_call|>{"name":...,"arguments":{...}}<|/tool_call|>`, validated against JSON Schema, gated by risk and approval.
 - **Agent:** bounded loop; tool results are observations, not instructions; refusals are recorded.
+- **Native Hive Mind:** local-first, hardware-aware provider selection, preflight checks, idempotent activity records, blackboard provenance/contradictions, worktree leases, task dependencies, team assembly with independent critic, checkpoint/resume, consensus with minority preservation and independent review. See `genesis_model/native_hive.py` and `docs/HIVE_MIND_REA_LINEAGE.md`.
 - **Runtime:** local HTTP API, OpenAI-compatible chat shape plus a native `/v1/agent` endpoint.
 
 ### Presets
@@ -105,8 +103,6 @@ image ── patch conv ── ViT ┘          │
 | `seed_30m` | 30M | 2k | optional larger-context run |
 | `seed_120m` | 120M | 4k | rented GPU / larger machine |
 | `genesis_1b` | 1B | 8k | scale target (rented compute) |
-
----
 
 ## Independence policy
 
@@ -133,8 +129,6 @@ image ── patch conv ── ViT ┘          │
 - training on private camera/mic data without separate explicit consent;
 - claiming benchmark results that were not run.
 
----
-
 ## Tool safety
 
 - Path tools are confined to an explicit workspace.
@@ -144,19 +138,20 @@ image ── patch conv ── ViT ┘          │
 - Every call returns a structured result with an error code and duration.
 - The model's tool call is a **proposal**; the runtime decides whether it may run.
 
-The C++ Genesis authority/tool executor remains the production authority. This repository's registry is the local reference implementation and the integration seam.
-
----
-
 ## Roadmap
 
-1. **Now:** local-first pipeline; train `local_1m`–`local_6m` on a real local corpus; local chat; first honest model card.
-2. **Next:** real image-text data and a small vision tower; tool-use SFT; measured held-out evaluation.
-3. **Then:** `local_15m`/`local_30m` long runs; C++/CUDA inference kernels.
-4. **Optional later:** `seed_30m`/`seed_120m` on rented or larger hardware; 1B+ scale; MoE/MLA experiments.
-5. **Long term:** speech from scratch, GRPO for tool use, distributed training.
+1. **Now:** reproducible local-first model training on licensed corpora; qualify native Hive Mind integration; complete the consolidated Genesis-Model functional integration and skipped-fixture qualification.
+2. **Next:** real image-text data and measured held-out evaluation; tool-use SFT; native Genesis connectivity to Agent Bridge and Aetherius ONE through governed interfaces.
+3. **Then:** larger local runs; Singular Mind and Smart Mesh qualification; hardware acceleration.
+4. **Optional later:** larger-context and scale runs; MoE/MLA experiments.
+5. **Long term:** speech from scratch, reinforcement learning for tool use, distributed training and experimental cognition research with explicit evidence classification.
 
----
+## Consolidation and provenance
+
+- Absorbed predecessor: `Genesis-Model` at `b5a66df265826c27ba45424827699f6139ff47bd`; portable snapshot at `migrations/consolidated/genesis-model/`; dependency reconciliation and licence assessment under `migrations/consolidation-2026-12-25/`.
+- Owner-original Hive Mind REA baseline: `jayprophit/hive-mind-rea-template` at `151e7ef36bcfd7e68533ca43019669e829b4805e`; sanitised snapshot under `migrations/consolidated/hive-mind-rea-template/`.
+- Historical native Git backup archives: `migrations/history-backups/`.
+- Destination CI: Genesis consolidation validation workflow.
 
 ## Licence
 
@@ -164,4 +159,4 @@ First-party code and documentation in this repository are licensed under the
 GNU Affero General Public License, version 3 or any later version
 (`AGPL-3.0-or-later`). See [LICENSE](LICENSE). Third-party components and
 dependencies remain under their own licences. The Aetherius estate multi-licence
-model is described in [Aetherius-OS LICENSING.md](https://github.com/jayprophit/Aetherius-OS/blob/master/LICENSING.md).
+model is described in [LICENSING.md](LICENSING.md).

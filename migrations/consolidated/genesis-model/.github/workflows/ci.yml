@@ -1,0 +1,44 @@
+name: Genesis-Model CI
+
+# CPU-only verification of the from-scratch model pipeline. Training needs a
+# GPU (owner's GTX 1050 Ti); this job proves the code paths: tokenizer, model,
+# KV cache equivalence, vision tower gradients, tools, agent loop, data,
+# training resume and local presets.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cpu-tests:
+    name: CPU unit tests (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+
+      - name: Install CPU PyTorch and test tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
+          python -m pip install numpy pytest
+
+      - name: Run the test suite
+        env:
+          OMP_NUM_THREADS: '1'
+          MKL_NUM_THREADS: '1'
+          PYTHONPATH: .
+        run: python -m pytest tests -q

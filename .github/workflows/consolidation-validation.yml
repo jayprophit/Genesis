@@ -1,0 +1,38 @@
+name: consolidation-validation
+
+on:
+  push:
+    branches: [consolidation/authorized-2026-12-25]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  restoration-verification:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Hardened restoration verifier regression tests
+        run: python migrations/consolidation-2026-12-25/test_verify_restoration.py
+      - name: Verify migrated snapshots against manifest
+        run: python migrations/consolidation-2026-12-25/verify_restoration.py .
+      - name: Compile migrated Python modules and snapshots
+        run: python -m compileall -q genesis_model migrations/consolidated/genesis-model/genesis_model
+
+  genesis-functional-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Install Genesis dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy pytest
+      - name: Run unified Genesis test suite
+        run: pytest tests
