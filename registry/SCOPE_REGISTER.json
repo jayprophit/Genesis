@@ -1,174 +1,210 @@
 {
-  "generated_at": "2026-12-25T13:05:12Z",
-  "policy_id": "POL-SCOPE-0001",
-  "recovery_blockers": [
-    {
-      "id": "SCOPE-REC-001",
-      "item": "Verbatim 102-section master handoff attachment",
-      "status": "source_bytes_recovered_canonical_published_candidate_mapped",
-      "previous_status": "blocked_missing_artifact",
-      "evidence": "https://github.com/jayprophit/Genesis/blob/9ff0b2316be513303b1a02f58269b8c18c03c9a4/docs/historical/HANDOFF_SECTION_INDEX.v1.json",
-      "remaining_task": "TASK-SCOPE-ATOMIC"
+ "generated_at": "2026-12-25T13:05:12Z",
+ "policy_id": "POL-SCOPE-0001",
+ "recovery_blockers": [
+  {
+   "id": "SCOPE-REC-001",
+   "item": "Verbatim 102-section master handoff attachment",
+   "status": "source_bytes_recovered_canonical_published_candidate_mapped",
+   "previous_status": "blocked_missing_artifact",
+   "evidence": "https://github.com/jayprophit/Genesis/blob/9ff0b2316be513303b1a02f58269b8c18c03c9a4/docs/historical/HANDOFF_SECTION_INDEX.v1.json",
+   "remaining_task": "TASK-SCOPE-ATOMIC",
+   "evidence_refs": {
+    "master_handoff": {
+     "path": "docs/historical/GENESIS_MASTER_HANDOFF_2026-12-25.txt",
+     "bytes": 107480,
+     "sections": 102,
+     "sha256": "a1ac243c60587d50099ec14b4b936e1f7f3bb397545f639bf36f31d1cbccc6e4"
+    },
+    "low_bit_handoff": {
+     "path": "docs/historical/GENESIS_LOW_BIT_VIRTUAL_CLOUD_HANDOFF_2026-12-25.txt",
+     "bytes": 42964,
+     "sections": 43,
+     "sha256": "b80c4d7baf688afd6c317ef2d194ea9ddb1976c3dea0fdcefb4d902f22497a3b"
+    },
+    "section_index": {
+     "path": "docs/historical/HANDOFF_SECTION_INDEX.v1.json",
+     "locators": 145,
+     "sha256": "f60848b8bd5ff268bf689a2f926d7b9105d65326b408c2d0d18fb5c378146dbc"
     }
-  ],
-  "schema": "aetherius.scope-register/v1",
-  "scope_items": [
+   },
+   "history": [
     {
-      "area": "Digital organism",
-      "canonical_ref": "docs/scope/COMPLETE_PRODUCT_SCOPE.md",
-      "disposition": "PRESERVED_TARGET_NOT_VERIFIED",
-      "owner": "Genesis",
-      "required_coverage": "DNA, RNA, genetics, epigenetics, cells, organs, metabolism, immune system, healing, evolution",
-      "scope_id": "GEN-SCOPE-001",
-      "source": "Stage 31 owner directive 2026-12-25"
-    },
-    {
-      "area": "Identity",
-      "canonical_ref": "docs/scope/COMPLETE_PRODUCT_SCOPE.md",
-      "disposition": "PRESERVED_TARGET_NOT_VERIFIED",
-      "owner": "Genesis",
-      "required_coverage": "One persistent Genesis per user across models, devices, embodiments",
-      "scope_id": "GEN-SCOPE-002",
-      "source": "Stage 31 owner directive 2026-12-25"
-    },
-    {
-      "area": "Cognition",
-      "canonical_ref": "docs/scope/COMPLETE_PRODUCT_SCOPE.md",
-      "disposition": "PRESERVED_TARGET_NOT_VERIFIED",
-      "owner": "Genesis",
-      "required_coverage": "Reasoning, metacognition, planning, creativity, causality, decision-making",
-      "scope_id": "GEN-SCOPE-003",
-      "source": "Stage 31 owner directive 2026-12-25"
-    },
-    {
-      "area": "Memory",
-      "canonical_ref": "docs/scope/COMPLETE_PRODUCT_SCOPE.md",
-      "disposition": "PRESERVED_TARGET_NOT_VERIFIED",
-      "owner": "Genesis",
-      "required_coverage": "All 16 identified memory categories",
-      "scope_id": "GEN-SCOPE-004",
-      "source": "Stage 31 owner directive 2026-12-25"
-    },
-    {
-      "area": "Learning",
-      "canonical_ref": "docs/scope/COMPLETE_PRODUCT_SCOPE.md",
-      "disposition": "PRESERVED_TARGET_NOT_VERIFIED",
-      "owner": "Genesis",
-      "required_coverage": "Continual learning, reinforcement learning, federated learning, controlled self-improvement",
-      "scope_id": "GEN-SCOPE-005",
-      "source": "Stage 31 owner directive 2026-12-25"
-    },
-    {
-      "area": "Models",
-      "canonical_ref": "docs/scope/COMPLETE_PRODUCT_SCOPE.md",
-      "disposition": "PARTIALLY_IMPLEMENTED",
-      "owner": "Genesis",
-      "required_coverage": "Native models, transformers, MoE, JEPA research, BitNet, low-bit, multimodal, neural-symbolic",
-      "scope_id": "GEN-SCOPE-006",
-      "source": "Stage 31 owner directive 2026-12-25"
-    },
-    {
-      "area": "Knowledge",
-      "canonical_ref": "docs/scope/COMPLETE_PRODUCT_SCOPE.md",
-      "disposition": "PRESERVED_TARGET_NOT_VERIFIED",
-      "owner": "Genesis",
-      "required_coverage": "RAG, GraphRAG, KAG, CAG, knowledge graphs, hypergraphs",
-      "scope_id": "GEN-SCOPE-007",
-      "source": "Stage 31 owner directive 2026-12-25"
-    },
-    {
-      "area": "Orchestration",
-      "canonical_ref": "docs/scope/COMPLETE_PRODUCT_SCOPE.md",
-      "disposition": "PRESERVED_TARGET_NOT_VERIFIED",
-      "owner": "Genesis",
-      "required_coverage": "Hive Mind, Singular Mind, Smart Mesh",
-      "scope_id": "GEN-SCOPE-008",
-      "source": "Stage 31 owner directive 2026-12-25"
-    },
-    {
-      "area": "Embodiment",
-      "canonical_ref": "docs/scope/COMPLETE_PRODUCT_SCOPE.md",
-      "disposition": "PRESERVED_TARGET_NOT_VERIFIED",
-      "owner": "Genesis",
-      "required_coverage": "Voice, avatar, robotics, sensors, virtual worlds",
-      "scope_id": "GEN-SCOPE-009",
-      "source": "Stage 31 owner directive 2026-12-25"
-    },
-    {
-      "area": "Hierarchy",
-      "canonical_ref": "docs/scope/COMPLETE_PRODUCT_SCOPE.md",
-      "disposition": "PRESERVED_TARGET_NOT_VERIFIED",
-      "owner": "Genesis",
-      "required_coverage": "Parent, Child, Grandchild",
-      "scope_id": "GEN-SCOPE-010",
-      "source": "Stage 31 owner directive 2026-12-25"
-    },
-    {
-      "area": "Autonomy",
-      "canonical_ref": "docs/scope/COMPLETE_PRODUCT_SCOPE.md",
-      "disposition": "PRESERVED_TARGET_NOT_VERIFIED",
-      "owner": "Genesis",
-      "required_coverage": "Persistent missions, background workers, daily existence, recovery",
-      "scope_id": "GEN-SCOPE-011",
-      "source": "Stage 31 owner directive 2026-12-25"
+     "status": "blocked_missing_artifact",
+     "recorded_at": "2026-12-25T13:05:12Z",
+     "note": "Historical status preserved; superseded by the reconciliation in this record."
     }
-  ],
-  "historical_scope_recovery": {
-    "status": "source_bytes_recovered_canonical_published_candidate_mapped",
-    "evidence": "https://github.com/jayprophit/Genesis/blob/9ff0b2316be513303b1a02f58269b8c18c03c9a4/docs/historical/HANDOFF_SECTION_INDEX.v1.json",
-    "sections_total": 145,
-    "proposed_owner_sections": [
-      {
-        "source_id": "master",
-        "sections": [
-          6,
-          7,
-          8,
-          9,
-          10,
-          11,
-          12,
-          13,
-          14,
-          15,
-          16,
-          17,
-          18,
-          93,
-          94
-        ]
-      },
-      {
-        "source_id": "low-bit",
-        "sections": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          12,
-          15,
-          16,
-          19,
-          20,
-          22,
-          23,
-          24,
-          25,
-          26,
-          27,
-          33,
-          34,
-          35,
-          36,
-          37,
-          41
-        ]
-      }
-    ],
-    "atomic_mapping": "pending",
-    "full_conversation_coverage": false,
-    "programme_task": "TASK-SCOPE-ATOMIC",
-    "independent_acceptance": false
+   ],
+   "remaining_scope": "Exhaustive Genesis private chat-folder conversation enumeration remains unverified; the two recovered handoff files do not prove folder coverage.",
+   "remaining_task_status": {
+    "task_id": "TASK-SCOPE-ATOMIC",
+    "state": "completed_task_local_not_independent_acceptance",
+    "evidence": "jayprophit/Aetherius_One@55ee3f1d351c47110e5426af48e44b12f28aed1bf83fc536cb1dfb481685ba9d programme/control-state/evidence/TASK-SCOPE-ATOMIC.json"
+   },
+   "next_task": "TASK-SCOPE-ATOMIC-TRIAGE",
+   "independent_acceptance": false,
+   "reconciled_at": "2026-12-26T11:00:37Z",
+   "reconciled_by": "pi-38848-stage40-2026-12-26"
   }
+ ],
+ "schema": "aetherius.scope-register/v1",
+ "scope_items": [
+  {
+   "area": "Digital organism",
+   "canonical_ref": "docs/scope/COMPLETE_PRODUCT_SCOPE.md",
+   "disposition": "PRESERVED_TARGET_NOT_VERIFIED",
+   "owner": "Genesis",
+   "required_coverage": "DNA, RNA, genetics, epigenetics, cells, organs, metabolism, immune system, healing, evolution",
+   "scope_id": "GEN-SCOPE-001",
+   "source": "Stage 31 owner directive 2026-12-25"
+  },
+  {
+   "area": "Identity",
+   "canonical_ref": "docs/scope/COMPLETE_PRODUCT_SCOPE.md",
+   "disposition": "PRESERVED_TARGET_NOT_VERIFIED",
+   "owner": "Genesis",
+   "required_coverage": "One persistent Genesis per user across models, devices, embodiments",
+   "scope_id": "GEN-SCOPE-002",
+   "source": "Stage 31 owner directive 2026-12-25"
+  },
+  {
+   "area": "Cognition",
+   "canonical_ref": "docs/scope/COMPLETE_PRODUCT_SCOPE.md",
+   "disposition": "PRESERVED_TARGET_NOT_VERIFIED",
+   "owner": "Genesis",
+   "required_coverage": "Reasoning, metacognition, planning, creativity, causality, decision-making",
+   "scope_id": "GEN-SCOPE-003",
+   "source": "Stage 31 owner directive 2026-12-25"
+  },
+  {
+   "area": "Memory",
+   "canonical_ref": "docs/scope/COMPLETE_PRODUCT_SCOPE.md",
+   "disposition": "PRESERVED_TARGET_NOT_VERIFIED",
+   "owner": "Genesis",
+   "required_coverage": "All 16 identified memory categories",
+   "scope_id": "GEN-SCOPE-004",
+   "source": "Stage 31 owner directive 2026-12-25"
+  },
+  {
+   "area": "Learning",
+   "canonical_ref": "docs/scope/COMPLETE_PRODUCT_SCOPE.md",
+   "disposition": "PRESERVED_TARGET_NOT_VERIFIED",
+   "owner": "Genesis",
+   "required_coverage": "Continual learning, reinforcement learning, federated learning, controlled self-improvement",
+   "scope_id": "GEN-SCOPE-005",
+   "source": "Stage 31 owner directive 2026-12-25"
+  },
+  {
+   "area": "Models",
+   "canonical_ref": "docs/scope/COMPLETE_PRODUCT_SCOPE.md",
+   "disposition": "PARTIALLY_IMPLEMENTED",
+   "owner": "Genesis",
+   "required_coverage": "Native models, transformers, MoE, JEPA research, BitNet, low-bit, multimodal, neural-symbolic",
+   "scope_id": "GEN-SCOPE-006",
+   "source": "Stage 31 owner directive 2026-12-25"
+  },
+  {
+   "area": "Knowledge",
+   "canonical_ref": "docs/scope/COMPLETE_PRODUCT_SCOPE.md",
+   "disposition": "PRESERVED_TARGET_NOT_VERIFIED",
+   "owner": "Genesis",
+   "required_coverage": "RAG, GraphRAG, KAG, CAG, knowledge graphs, hypergraphs",
+   "scope_id": "GEN-SCOPE-007",
+   "source": "Stage 31 owner directive 2026-12-25"
+  },
+  {
+   "area": "Orchestration",
+   "canonical_ref": "docs/scope/COMPLETE_PRODUCT_SCOPE.md",
+   "disposition": "PRESERVED_TARGET_NOT_VERIFIED",
+   "owner": "Genesis",
+   "required_coverage": "Hive Mind, Singular Mind, Smart Mesh",
+   "scope_id": "GEN-SCOPE-008",
+   "source": "Stage 31 owner directive 2026-12-25"
+  },
+  {
+   "area": "Embodiment",
+   "canonical_ref": "docs/scope/COMPLETE_PRODUCT_SCOPE.md",
+   "disposition": "PRESERVED_TARGET_NOT_VERIFIED",
+   "owner": "Genesis",
+   "required_coverage": "Voice, avatar, robotics, sensors, virtual worlds",
+   "scope_id": "GEN-SCOPE-009",
+   "source": "Stage 31 owner directive 2026-12-25"
+  },
+  {
+   "area": "Hierarchy",
+   "canonical_ref": "docs/scope/COMPLETE_PRODUCT_SCOPE.md",
+   "disposition": "PRESERVED_TARGET_NOT_VERIFIED",
+   "owner": "Genesis",
+   "required_coverage": "Parent, Child, Grandchild",
+   "scope_id": "GEN-SCOPE-010",
+   "source": "Stage 31 owner directive 2026-12-25"
+  },
+  {
+   "area": "Autonomy",
+   "canonical_ref": "docs/scope/COMPLETE_PRODUCT_SCOPE.md",
+   "disposition": "PRESERVED_TARGET_NOT_VERIFIED",
+   "owner": "Genesis",
+   "required_coverage": "Persistent missions, background workers, daily existence, recovery",
+   "scope_id": "GEN-SCOPE-011",
+   "source": "Stage 31 owner directive 2026-12-25"
+  }
+ ],
+ "historical_scope_recovery": {
+  "status": "source_bytes_recovered_canonical_published_candidate_mapped",
+  "evidence": "https://github.com/jayprophit/Genesis/blob/9ff0b2316be513303b1a02f58269b8c18c03c9a4/docs/historical/HANDOFF_SECTION_INDEX.v1.json",
+  "sections_total": 145,
+  "proposed_owner_sections": [
+   {
+    "source_id": "master",
+    "sections": [
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     93,
+     94
+    ]
+   },
+   {
+    "source_id": "low-bit",
+    "sections": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     12,
+     15,
+     16,
+     19,
+     20,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     33,
+     34,
+     35,
+     36,
+     37,
+     41
+    ]
+   }
+  ],
+  "atomic_mapping": "pending",
+  "full_conversation_coverage": false,
+  "programme_task": "TASK-SCOPE-ATOMIC",
+  "independent_acceptance": false
+ }
 }
