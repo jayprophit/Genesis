@@ -1,0 +1,2505 @@
+{
+  "schema": "genesis.historical-handoff-section-index/v1",
+  "source_count": 2,
+  "section_count": 145,
+  "requirement_baseline": {
+    "repository": "jayprophit/Aetherius_One",
+    "commit": "cf36d180814776a8e8d6d803b844c43f6711afa4c37c019f285657fa49665c58",
+    "path": "registry/REQUIREMENT_CROSSWALK.json",
+    "sha256": "50ca97b76dd8453fd33713017f6dbac2e4e60a832815174b7899e7c0247afda1"
+  },
+  "coverage": "Original two handoff files only; not exhaustive Genesis chat-project coverage",
+  "mapping_limit": "Proposed ownership and subject candidates are not atomically mapped requirements, feature parity, implementation or acceptance.",
+  "sources": [
+    {
+      "source_id": "master",
+      "path": "docs/historical/GENESIS_MASTER_HANDOFF_2026-12-25.txt",
+      "sha256": "a1ac243c60587d50099ec14b4b936e1f7f3bb397545f639bf36f31d1cbccc6e4",
+      "bytes": 107480,
+      "preamble_end_line": 14,
+      "preamble_sha256": "f0a32c70411ce22b93fda5c9d70e987eeda182cee9eb273ef6a8252f5171592c",
+      "sections": [
+        {
+          "section": 1,
+          "title": "Primary engineering directive",
+          "start_line": 15,
+          "end_line": 46,
+          "sha256": "bada3a3d5cdebbc99ebf9252deb5e3d8dfc63da6a0485771bd6d4c8188ed1224",
+          "proposed_owner": "Aetherius_One",
+          "candidate_requirement_ids": [
+            "INF-023",
+            "INF-176",
+            "INF-177"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 2,
+          "title": "Mandatory development principles",
+          "start_line": 47,
+          "end_line": 66,
+          "sha256": "bb44e25e82ccc36bc2bb9786b438e8e2f06a9de00f5a395f4efa0c75936f5abd",
+          "proposed_owner": "Aetherius_One",
+          "candidate_requirement_ids": [
+            "INF-023",
+            "INF-024",
+            "INF-026",
+            "INF-047"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 3,
+          "title": "Primary GitHub projects",
+          "start_line": 67,
+          "end_line": 80,
+          "sha256": "f4d382031c056032fa360454f4735d0d904abfc5314106f7de81551f35fec6ec",
+          "proposed_owner": "Aetherius_One",
+          "candidate_requirement_ids": [
+            "INF-003",
+            "INF-004",
+            "INF-177"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 4,
+          "title": "Repository consolidation",
+          "start_line": 81,
+          "end_line": 117,
+          "sha256": "1cab3c11b1587d790be22fcd6d587a40f3dc0a32fa0738cb993f653425f2844a",
+          "proposed_owner": "Aetherius_One",
+          "candidate_requirement_ids": [
+            "INF-172",
+            "INF-328",
+            "INF-332",
+            "INF-616"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 5,
+          "title": "Asset harvesting and migration",
+          "start_line": 118,
+          "end_line": 138,
+          "sha256": "0aae3cc36a61bd5f84f654438f45f952fa54475dda497d0a715143a05c7d2502",
+          "proposed_owner": "Aetherius_One",
+          "candidate_requirement_ids": [
+            "INF-323",
+            "INF-328",
+            "INF-332"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 6,
+          "title": "Genesis fundamental identity",
+          "start_line": 139,
+          "end_line": 167,
+          "sha256": "1b411f822a5226b1c66f8c83d80f11b7ee921aa243564b3362f5e87f8bf9ebac",
+          "proposed_owner": "Genesis",
+          "candidate_requirement_ids": [
+            "INF-180",
+            "INF-208",
+            "INF-230"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 7,
+          "title": "Digital organism architecture",
+          "start_line": 168,
+          "end_line": 194,
+          "sha256": "6c031024e45197d1f0b1183b12d42cf36c8e6c024d02438ace6936491e262598",
+          "proposed_owner": "Genesis",
+          "candidate_requirement_ids": [
+            "INF-199",
+            "INF-204",
+            "INF-209",
+            "INF-214",
+            "INF-578"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 8,
+          "title": "Parent, Child and Grandchild architecture",
+          "start_line": 195,
+          "end_line": 204,
+          "sha256": "edc96fcd22658bfb0b2bc896a754e3349488a06e4d47063cbfbbc901e262b15b",
+          "proposed_owner": "Genesis",
+          "candidate_requirement_ids": [
+            "INF-180",
+            "INF-120",
+            "INF-121"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 9,
+          "title": "Cognitive architecture",
+          "start_line": 205,
+          "end_line": 247,
+          "sha256": "199320175b7851d8b39c8b930af116f79281e1c627c0e804c86efff9b80b53f0",
+          "proposed_owner": "Genesis",
+          "candidate_requirement_ids": [
+            "INF-186",
+            "INF-187",
+            "INF-193",
+            "INF-199",
+            "INF-531",
+            "INF-538"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 10,
+          "title": "Memory architecture",
+          "start_line": 248,
+          "end_line": 274,
+          "sha256": "d7d171d80a6dc3202dcca582259c45c36a55630907bedf154515a59cf28aa685",
+          "proposed_owner": "Genesis",
+          "candidate_requirement_ids": [
+            "INF-202",
+            "INF-231",
+            "INF-232",
+            "INF-239",
+            "INF-240",
+            "INF-590"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 11,
+          "title": "Learning and self-improvement",
+          "start_line": 275,
+          "end_line": 315,
+          "sha256": "8bacf504fa8305c404660a6923429fbe3514a10465b586540a9cf32a119759bf",
+          "proposed_owner": "Genesis",
+          "candidate_requirement_ids": [
+            "INF-191",
+            "INF-541",
+            "INF-542",
+            "INF-543",
+            "INF-579"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 12,
+          "title": "Native Hive Mind",
+          "start_line": 316,
+          "end_line": 358,
+          "sha256": "63ab308143b85c7347d6e95289816f365d5982140b5562fa9bf6b1b3122602f0",
+          "proposed_owner": "Genesis",
+          "candidate_requirement_ids": [
+            "INF-002",
+            "INF-200",
+            "INF-206",
+            "INF-539",
+            "INF-588"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 13,
+          "title": "Genesis model architecture",
+          "start_line": 359,
+          "end_line": 414,
+          "sha256": "7337c8128897bd24fd74e861bc746b5f9ef66d8ef61285886ed71ea53463427e",
+          "proposed_owner": "Genesis",
+          "candidate_requirement_ids": [
+            "INF-286",
+            "INF-288",
+            "INF-420",
+            "INF-421"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 14,
+          "title": "AI knowledge and retrieval systems",
+          "start_line": 415,
+          "end_line": 442,
+          "sha256": "b845286c2c8ecf210572c152cfe9ebabd4f779abee098d03f9018d97c3598bfb",
+          "proposed_owner": "Genesis",
+          "candidate_requirement_ids": [
+            "INF-022",
+            "INF-039",
+            "INF-294",
+            "INF-300",
+            "INF-309"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 15,
+          "title": "Capability and skill architecture",
+          "start_line": 443,
+          "end_line": 452,
+          "sha256": "74c216d264e0612933cd8f9fb4034807ce228d31d969d7a81a1b1c7453c8ac86",
+          "proposed_owner": "Genesis",
+          "candidate_requirement_ids": [
+            "INF-069",
+            "INF-070",
+            "INF-085",
+            "INF-088",
+            "INF-100"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 16,
+          "title": "Multimodal Genesis",
+          "start_line": 453,
+          "end_line": 490,
+          "sha256": "9f925bbcf6b733bfcf93e04d0ca3287ec6986bff911a0acd7c0981aff1bd7274",
+          "proposed_owner": "Genesis",
+          "candidate_requirement_ids": [
+            "INF-014",
+            "INF-015",
+            "INF-104",
+            "INF-105",
+            "INF-537"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 17,
+          "title": "Genesis personal assistant and digital embodiment",
+          "start_line": 491,
+          "end_line": 526,
+          "sha256": "a6e62f83bf847aeed0892e0628332d197e375266aad824c501e977b72485a42d",
+          "proposed_owner": "Genesis",
+          "candidate_requirement_ids": [
+            "INF-051",
+            "INF-052",
+            "INF-058",
+            "INF-065",
+            "INF-537"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 18,
+          "title": "Autonomous daily existence",
+          "start_line": 527,
+          "end_line": 538,
+          "sha256": "2bcf95459e61de731c7ebb55d7cef66f04857ecd49387f5fa86a2ab57650b786",
+          "proposed_owner": "Genesis",
+          "candidate_requirement_ids": [
+            "INF-058",
+            "INF-209",
+            "INF-214",
+            "INF-577"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 19,
+          "title": "Universal operating system vision",
+          "start_line": 539,
+          "end_line": 562,
+          "sha256": "91b11774b43be682bb6a5add2a26dd01df5c5feb3d106b890ec36b86d985ae20",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-401",
+            "INF-405",
+            "INF-152",
+            "INF-153"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 20,
+          "title": "Supported device classes",
+          "start_line": 563,
+          "end_line": 570,
+          "sha256": "8fc555e1a9531f60e7386d455f29ce9ff73f9c89ee520eb6a2f27d0d9e81beb2",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-027",
+            "INF-060",
+            "INF-182",
+            "INF-123"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 21,
+          "title": "Kernel-to-application architecture",
+          "start_line": 571,
+          "end_line": 604,
+          "sha256": "8728fd1dcadd4c978ea992cdf8326dd65f4030be3e1969cc71a783ec079929c7",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-401",
+            "INF-404",
+            "INF-405",
+            "INF-406"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 22,
+          "title": "Kernel and low-level systems inventory",
+          "start_line": 605,
+          "end_line": 657,
+          "sha256": "a8e166dcfa879ff831b29c7984ad5291fe4208fbb59a20596fc220f773838d06",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-404",
+            "INF-405",
+            "INF-179",
+            "INF-190"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 23,
+          "title": "Binary, ternary and quantum computing",
+          "start_line": 658,
+          "end_line": 703,
+          "sha256": "14a2636763e7e5a958a46993535046350be69afa861c0bdd6dfe70bb38325492",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-275",
+            "INF-401",
+            "INF-411",
+            "INF-426",
+            "INF-441",
+            "INF-442",
+            "INF-443"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 24,
+          "title": "Virtualisation and execution",
+          "start_line": 704,
+          "end_line": 709,
+          "sha256": "71ad62dd3eb3fb55ecc139ad7b0ad59011ad049b056451e3b20e02c1dac79d80",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-182",
+            "INF-405",
+            "INF-407",
+            "INF-614"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 25,
+          "title": "Universal operating system services",
+          "start_line": 710,
+          "end_line": 762,
+          "sha256": "8824f936c7152d052ee14b62e897339e3470d9df8535182c4a58441ee8dfb660",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-180",
+            "INF-101",
+            "INF-118",
+            "INF-028",
+            "INF-173"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 26,
+          "title": "Desktop, mobile and tablet experience",
+          "start_line": 763,
+          "end_line": 811,
+          "sha256": "e74843c7f1dda66b5a9672a3a3fb7f3c18db2562b46a329410f5bef58722aaeb",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-153",
+            "INF-154",
+            "INF-155",
+            "INF-156",
+            "INF-164",
+            "INF-165",
+            "INF-166"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 27,
+          "title": "Settings and configuration architecture",
+          "start_line": 812,
+          "end_line": 839,
+          "sha256": "0407610b9f3a88ae7e5a27ea822e8337f084061f5d2ca0af88772bdd06301918",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-061",
+            "INF-130",
+            "INF-154",
+            "INF-164",
+            "INF-165"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 28,
+          "title": "Security and sovereign substrate",
+          "start_line": 840,
+          "end_line": 883,
+          "sha256": "2b829d0de040c18b9a8228436e63fc420c4d09e64155945865efbab226ff6840",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-026",
+            "INF-179",
+            "INF-183",
+            "INF-263",
+            "INF-341",
+            "INF-385"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 29,
+          "title": "Unified AI workspace and execution harness",
+          "start_line": 884,
+          "end_line": 893,
+          "sha256": "e43da39db906b0dca9373b0d55069c142928a8c9d030ac4f2db0e59673ffaf67",
+          "proposed_owner": "Aetherius_One",
+          "candidate_requirement_ids": [
+            "INF-131",
+            "INF-132",
+            "INF-133",
+            "INF-152",
+            "INF-160"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 30,
+          "title": "IDE and development workspace",
+          "start_line": 894,
+          "end_line": 946,
+          "sha256": "d60a9de3ca8905654c361abc1300c0d1e8fb09b0bf4fd1b5a00a50729f52ddca",
+          "proposed_owner": "Aetherius_One",
+          "candidate_requirement_ids": [
+            "INF-161",
+            "INF-162",
+            "INF-159",
+            "INF-297",
+            "INF-558"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 31,
+          "title": "Harness engineering",
+          "start_line": 947,
+          "end_line": 1013,
+          "sha256": "5b3b28ad87890db4cf8a3076adc8e72b38e135c1e343a6479008925548167f74",
+          "proposed_owner": "Aetherius_One",
+          "candidate_requirement_ids": [
+            "INF-131",
+            "INF-140",
+            "INF-142",
+            "INF-149",
+            "INF-169",
+            "INF-357"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 32,
+          "title": "Model and provider interoperability",
+          "start_line": 1014,
+          "end_line": 1021,
+          "sha256": "454e2dc186bf3e5d10f3f9af737e3fdf5e077096f453194d988faab4bf661157",
+          "proposed_owner": "Aetherius_One",
+          "candidate_requirement_ids": [
+            "INF-025",
+            "INF-137",
+            "INF-138",
+            "INF-139"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 33,
+          "title": "AI engineering product research",
+          "start_line": 1022,
+          "end_line": 1050,
+          "sha256": "cf8a0a498d346e44961fdc5ad1e76da11759e5974950405b147c53df3c4c7a21",
+          "proposed_owner": "Aetherius_One",
+          "candidate_requirement_ids": [
+            "INF-169",
+            "INF-330",
+            "INF-311"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 34,
+          "title": "Universal interoperability layer",
+          "start_line": 1051,
+          "end_line": 1083,
+          "sha256": "76830a882eac0b49f2d0e324652fe2e93a443753557dbcf77a5cc41f6dc9bbca",
+          "proposed_owner": "Agent-Bridge",
+          "candidate_requirement_ids": [
+            "INF-003",
+            "INF-081",
+            "INF-082",
+            "INF-083",
+            "INF-615"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 35,
+          "title": "Tool execution contract",
+          "start_line": 1084,
+          "end_line": 1089,
+          "sha256": "99164d5d5a63ec820b388b865c41390770e121a18a8ab440a1e9409a543c86cc",
+          "proposed_owner": "Agent-Bridge",
+          "candidate_requirement_ids": [
+            "INF-069",
+            "INF-101",
+            "INF-120",
+            "INF-357"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 36,
+          "title": "Bridge qualification",
+          "start_line": 1090,
+          "end_line": 1103,
+          "sha256": "3481b7951205a5210bf8e713bf005894fe5caaee110298c332205ee154381b45",
+          "proposed_owner": "Agent-Bridge",
+          "candidate_requirement_ids": [
+            "INF-170",
+            "INF-024",
+            "INF-329",
+            "INF-333"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 37,
+          "title": "Integration domains",
+          "start_line": 1104,
+          "end_line": 1111,
+          "sha256": "45fdcd8bfd14d337f8173b5a2c306d5c5510605d03ab3aeccff845e1e0ada7a9",
+          "proposed_owner": "Agent-Bridge",
+          "candidate_requirement_ids": [
+            "INF-027",
+            "INF-083",
+            "INF-266",
+            "INF-267",
+            "INF-269",
+            "INF-615"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 38,
+          "title": "Aetherius Store",
+          "start_line": 1112,
+          "end_line": 1117,
+          "sha256": "a18517b0b725846970bdc2158766f8d9001c271125ae1f0ea3043be7e7ad09d2",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-089",
+            "INF-091",
+            "INF-092",
+            "INF-093",
+            "INF-095"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 39,
+          "title": "System applications",
+          "start_line": 1118,
+          "end_line": 1134,
+          "sha256": "27e542002b667694806575f24616e52f39cfd79cec5c02f926fda74606338bff",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-152",
+            "INF-153",
+            "INF-292",
+            "INF-300"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 40,
+          "title": "Productivity and office suite",
+          "start_line": 1135,
+          "end_line": 1140,
+          "sha256": "a5b016c411acca34011e0512b2f316c3a88699173aed28e2ac0e202c44a49cb3",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-153",
+            "INF-556",
+            "INF-615"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 41,
+          "title": "E-commerce",
+          "start_line": 1141,
+          "end_line": 1178,
+          "sha256": "2d7f00df6c64b43072d99daea0c7dca48426d06b6360eef5ea9125ec63e26b81",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-107",
+            "INF-110",
+            "INF-129",
+            "INF-276"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 42,
+          "title": "E-learning",
+          "start_line": 1179,
+          "end_line": 1186,
+          "sha256": "a708ad0640f26b612bc33fd994cd17c0eb344fe9a9d9498103e338bb601bab9f",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-052",
+            "INF-065",
+            "INF-070"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 43,
+          "title": "Social media",
+          "start_line": 1187,
+          "end_line": 1192,
+          "sha256": "fcfb86a27461e747316e752b63d702f3d7bfc8fc3df42e9e6975cca653d76d66",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-009",
+            "INF-011",
+            "INF-068",
+            "INF-559"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 44,
+          "title": "Employment and recruitment",
+          "start_line": 1193,
+          "end_line": 1196,
+          "sha256": "a004014ceb4b4216a53329823f18a2188d46040cf550fe99de6e7bd723faeda8",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-044",
+            "INF-206",
+            "INF-278"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 45,
+          "title": "Publishing, blogging and news",
+          "start_line": 1197,
+          "end_line": 1200,
+          "sha256": "691919aab7351506fe6f7312425f4f292dcb2370b5c472466a65cd354a20d70e",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-015",
+            "INF-047",
+            "INF-068"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 46,
+          "title": "Events and communities",
+          "start_line": 1201,
+          "end_line": 1204,
+          "sha256": "b2262a886d9c5b1f987d008888eb982c84b780f332726dc6be6fa3ddf2703157",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-206",
+            "INF-224",
+            "INF-552"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 47,
+          "title": "Business and autonomous enterprise — Polsia",
+          "start_line": 1205,
+          "end_line": 1214,
+          "sha256": "7db254f615aca792db201409d35864020feab4d8c9dc31309bc71fd8f43a1806",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-020",
+            "INF-021",
+            "INF-107",
+            "INF-113",
+            "INF-124",
+            "INF-276",
+            "INF-280"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 48,
+          "title": "Gamification",
+          "start_line": 1215,
+          "end_line": 1222,
+          "sha256": "ef677aefd05210b7675ebe61a8237e68ec69862c5c43495e3782f5cbf85cd4a6",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-015",
+            "INF-606"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 49,
+          "title": "Graphics engine",
+          "start_line": 1223,
+          "end_line": 1228,
+          "sha256": "3c198a8d30b1c7e02136d838873e1cb8abf8d1ba3199e104f8fac6cbf233b122",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-015",
+            "INF-035",
+            "INF-271"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 50,
+          "title": "Video engine",
+          "start_line": 1229,
+          "end_line": 1234,
+          "sha256": "d8d9bde91759e58b75b75d037c89a66e5bee11611f6c0b53666dd5cfbcc1a0bb",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-015",
+            "INF-035",
+            "INF-104"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 51,
+          "title": "Sound engine",
+          "start_line": 1235,
+          "end_line": 1240,
+          "sha256": "7a20fa3c3510153aec4a9f3b782eb771cf9f766548ae282eb5c8ff6e46443e3f",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-015",
+            "INF-055",
+            "INF-105"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 52,
+          "title": "Game engine",
+          "start_line": 1241,
+          "end_line": 1246,
+          "sha256": "3dd408e679e5829a175f066af8204ce2da46244594d940f8e9586d571753a4d1",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-199",
+            "INF-271",
+            "INF-606"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 53,
+          "title": "Unified game concept",
+          "start_line": 1247,
+          "end_line": 1256,
+          "sha256": "5f869e63691f16025ce89d30d0eaaacc483f7979359f2f921b6d54a5d0c4cdb4",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-199",
+            "INF-606",
+            "INF-607"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 54,
+          "title": "CAD, CAM, CAE and engineering studio",
+          "start_line": 1257,
+          "end_line": 1262,
+          "sha256": "c1a5db24c79addcf427abf149fc3731b7e217398d61b5400362bd924f65beaff",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-267",
+            "INF-592",
+            "INF-593",
+            "INF-594",
+            "INF-595"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 55,
+          "title": "Scientific computing engine",
+          "start_line": 1263,
+          "end_line": 1266,
+          "sha256": "37258478aeced3a565561b6cdbec08691bde43350b07f946d457f25fbb72775b",
+          "proposed_owner": "MAT",
+          "candidate_requirement_ids": [
+            "INF-197",
+            "INF-210",
+            "INF-561",
+            "INF-595"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 56,
+          "title": "Robotics, IoT and autonomous systems",
+          "start_line": 1267,
+          "end_line": 1274,
+          "sha256": "991f8a950f06d024041696dfac61a703fb8303a909001f5540b67b650048355f",
+          "proposed_owner": "Agent-Bridge",
+          "candidate_requirement_ids": [
+            "INF-034",
+            "INF-062",
+            "INF-266",
+            "INF-268",
+            "INF-598",
+            "INF-599",
+            "INF-601"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 57,
+          "title": "Communication engine",
+          "start_line": 1275,
+          "end_line": 1280,
+          "sha256": "ddc0def3cf9c1c6794f15d44e79c7e36a824ec9c6c65458f8c86d544182ff165",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-011",
+            "INF-012",
+            "INF-027",
+            "INF-216",
+            "INF-553"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 58,
+          "title": "Blockchain and decentralised systems",
+          "start_line": 1281,
+          "end_line": 1286,
+          "sha256": "b21a819272bc05a441a605b34e9de2a2988284195ba50b0209a97f44263e979d",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-006",
+            "INF-009",
+            "INF-010",
+            "INF-013",
+            "INF-115",
+            "INF-263",
+            "INF-470"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 59,
+          "title": "Cybersecurity and reverse engineering",
+          "start_line": 1287,
+          "end_line": 1302,
+          "sha256": "704325ec9612791b0adac6e4fdb491ca48b0cadda1a8b41c53fbd276ac0b9267",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-018",
+            "INF-341",
+            "INF-374",
+            "INF-391",
+            "INF-392"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 60,
+          "title": "MAT fundamental purpose",
+          "start_line": 1303,
+          "end_line": 1312,
+          "sha256": "24bbd3e84765fde17f06a557c0159d510cf6abb706a6e373fcfc20989b0aadc0",
+          "proposed_owner": "MAT",
+          "candidate_requirement_ids": [
+            "INF-197",
+            "INF-309",
+            "INF-561"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 61,
+          "title": "MAT permanent record architecture",
+          "start_line": 1313,
+          "end_line": 1331,
+          "sha256": "9816efd0bbd7298ff4ed391897422ddd49021a10882855c7046c90e3833fad6c",
+          "proposed_owner": "MAT",
+          "candidate_requirement_ids": [
+            "INF-047",
+            "INF-239",
+            "INF-309",
+            "INF-568"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 62,
+          "title": "Universal matter knowledge graph",
+          "start_line": 1332,
+          "end_line": 1347,
+          "sha256": "530824ae71e98c6051764e6c08cfd15ca9d4fc234b865ed4c20c22617a8b5018",
+          "proposed_owner": "MAT",
+          "candidate_requirement_ids": [
+            "INF-039",
+            "INF-197",
+            "INF-294",
+            "INF-309"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 63,
+          "title": "MAT record contents",
+          "start_line": 1348,
+          "end_line": 1405,
+          "sha256": "10f1bc5b3678c7f1f2a5f3ddd35515ea719d32f678f10eea5122d940e256a880",
+          "proposed_owner": "MAT",
+          "candidate_requirement_ids": [
+            "INF-047",
+            "INF-309",
+            "INF-336",
+            "INF-567",
+            "INF-568"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 64,
+          "title": "MAT_RAW and MAT_VECTOR",
+          "start_line": 1406,
+          "end_line": 1417,
+          "sha256": "1e72e7d13cab01b6501048c3cb786cd7a7c44c3429916b2ae0a820ec9f5c0cd5",
+          "proposed_owner": "MAT",
+          "candidate_requirement_ids": [
+            "INF-039",
+            "INF-134",
+            "INF-336"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 65,
+          "title": "Matter compiler",
+          "start_line": 1418,
+          "end_line": 1437,
+          "sha256": "7cc1530d4795f00ca1a1603be9d821886e4726f39a70a77ee348c9e80d798837",
+          "proposed_owner": "MAT",
+          "candidate_requirement_ids": [
+            "INF-197",
+            "INF-561",
+            "INF-592",
+            "INF-595"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 66,
+          "title": "Scientific model and dataset integrations",
+          "start_line": 1438,
+          "end_line": 1466,
+          "sha256": "a414cf1f9474439f269878d602265fe64a121673dec97ba5658339df510c09f9",
+          "proposed_owner": "MAT",
+          "candidate_requirement_ids": [
+            "INF-303",
+            "INF-307",
+            "INF-308",
+            "INF-309",
+            "INF-335",
+            "INF-336"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 67,
+          "title": "Scientific disciplines",
+          "start_line": 1467,
+          "end_line": 1519,
+          "sha256": "6e51932be8e689efc34c6ea67e9b92e8e8b42e1eb158cc4400c5db16cfcfc8e6",
+          "proposed_owner": "MAT",
+          "candidate_requirement_ids": [
+            "INF-197",
+            "INF-210",
+            "INF-561",
+            "INF-569"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 68,
+          "title": "Causali E framework",
+          "start_line": 1520,
+          "end_line": 1531,
+          "sha256": "49e28bf7c27a4b05c5cb91c9e3e3178e7dfdcb283ccaee211719f54af74116c3",
+          "proposed_owner": "MAT",
+          "candidate_requirement_ids": [
+            "INF-187",
+            "INF-532",
+            "INF-562",
+            "INF-570"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 69,
+          "title": "Historical, alternative and unconventional research",
+          "start_line": 1532,
+          "end_line": 1566,
+          "sha256": "bc79b21083ec1af5688f740cb3885051b3c48f1d4cad3ef40b0ce684ae91ca38",
+          "proposed_owner": "MAT",
+          "candidate_requirement_ids": [
+            "INF-319",
+            "INF-565",
+            "INF-566",
+            "INF-567",
+            "INF-569"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 70,
+          "title": "Evidence and provenance firewall",
+          "start_line": 1567,
+          "end_line": 1588,
+          "sha256": "87f1102bb159f9af76f1c22e3870bd1b7c822c657235175fd272ae380d65cb03",
+          "proposed_owner": "MAT",
+          "candidate_requirement_ids": [
+            "INF-047",
+            "INF-336",
+            "INF-566",
+            "INF-567",
+            "INF-568"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 71,
+          "title": "Scientific discovery and autonomous laboratories",
+          "start_line": 1589,
+          "end_line": 1598,
+          "sha256": "bc9bc88d67b45f5603df29780ad8068e75a4f84fc71212c69f4f81debdc86f45",
+          "proposed_owner": "MAT",
+          "candidate_requirement_ids": [
+            "INF-210",
+            "INF-269",
+            "INF-561",
+            "INF-562",
+            "INF-563",
+            "INF-564"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 72,
+          "title": "Genetics and biotechnology",
+          "start_line": 1599,
+          "end_line": 1604,
+          "sha256": "08eef5ea9c9e1e8d04d7ed2e02d870ed77ad30c54cf81ee848823125d73aa179",
+          "proposed_owner": "MAT",
+          "candidate_requirement_ids": [
+            "INF-197",
+            "INF-582",
+            "INF-563"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 73,
+          "title": "Shell project and protective engineering",
+          "start_line": 1605,
+          "end_line": 1632,
+          "sha256": "bbbb0b77dfc320068496c220eb6a8674322ef2829e3658327165f76213302206",
+          "proposed_owner": "MAT",
+          "candidate_requirement_ids": [
+            "INF-592",
+            "INF-593",
+            "INF-595",
+            "INF-601"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 74,
+          "title": "Athena health and fitness platform",
+          "start_line": 1633,
+          "end_line": 1642,
+          "sha256": "a3239ce4ae924d9f252b5db3d9c22c8a8f3ea5ab5aa08401fddcecfa7daf7689",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-034",
+            "INF-050",
+            "INF-065",
+            "INF-270"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 75,
+          "title": "Universal research engine",
+          "start_line": 1643,
+          "end_line": 1682,
+          "sha256": "2b84a29a44a0fd73a26f86ba2302daac1e9e65c5cce5fa234c13957782dc5643",
+          "proposed_owner": "Aetherius_One",
+          "candidate_requirement_ids": [
+            "INF-301",
+            "INF-309",
+            "INF-561",
+            "INF-565"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 76,
+          "title": "Cross-disciplinary knowledge correlation",
+          "start_line": 1683,
+          "end_line": 1692,
+          "sha256": "e8d0e362a82d050c3ecfda8929111e7b487ce49114a6501d27dda05a4d11ff25",
+          "proposed_owner": "Aetherius_One",
+          "candidate_requirement_ids": [
+            "INF-207",
+            "INF-316",
+            "INF-569",
+            "INF-574"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 77,
+          "title": "Research ingestion pipeline",
+          "start_line": 1693,
+          "end_line": 1712,
+          "sha256": "eb8043e9fb0164be3f5498e3731f0b59959aedcb16c77b7ed0124cc9b6fd1f19",
+          "proposed_owner": "Aetherius_One",
+          "candidate_requirement_ids": [
+            "INF-022",
+            "INF-047",
+            "INF-309",
+            "INF-323"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 78,
+          "title": "Previously discussed research technologies",
+          "start_line": 1713,
+          "end_line": 1758,
+          "sha256": "a5738af919088990e8437cc39bae58d824ad69d4607859790938aefc7bf1909d",
+          "proposed_owner": "Aetherius_One",
+          "candidate_requirement_ids": [
+            "INF-311",
+            "INF-316",
+            "INF-402",
+            "INF-475"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 79,
+          "title": "Daniel Miessler and LifeOS research",
+          "start_line": 1759,
+          "end_line": 1766,
+          "sha256": "f0ef44efb745b28eaf69e6fd041586e3293be5335d56ef7aab3c32eb17eac508",
+          "proposed_owner": "Aetherius_One",
+          "candidate_requirement_ids": [
+            "INF-051",
+            "INF-058",
+            "INF-300"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 80,
+          "title": "Research comparison inventory",
+          "start_line": 1767,
+          "end_line": 1803,
+          "sha256": "8112bc2d3ca330f322c82572491c45793def5929cc614f52641d31e01138edfc",
+          "proposed_owner": "Aetherius_One",
+          "candidate_requirement_ids": [
+            "INF-169",
+            "INF-311",
+            "INF-330",
+            "INF-397"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 81,
+          "title": "Master registry architecture",
+          "start_line": 1804,
+          "end_line": 1847,
+          "sha256": "cac304e833c8b1c214a19523ad8ba34b17543d058c4062245f8b7c2b3abbc982",
+          "proposed_owner": "Aetherius_One",
+          "candidate_requirement_ids": [
+            "INF-022",
+            "INF-176",
+            "INF-177",
+            "INF-178"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 82,
+          "title": "Requirement record schema",
+          "start_line": 1848,
+          "end_line": 1893,
+          "sha256": "b771bf6a9450d0609929769acac46f42f9dbe198fde334684aebd95ae89837b2",
+          "proposed_owner": "Aetherius_One",
+          "candidate_requirement_ids": [
+            "INF-047",
+            "INF-176",
+            "INF-178"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 83,
+          "title": "Requirement lifecycle",
+          "start_line": 1894,
+          "end_line": 1943,
+          "sha256": "fc32829ba8feb2ce42682851e9c4abfa27fc18e7594d38f075b0b9ac4f353a82",
+          "proposed_owner": "Aetherius_One",
+          "candidate_requirement_ids": [
+            "INF-023",
+            "INF-024",
+            "INF-176",
+            "INF-329"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 84,
+          "title": "Document-to-build-block conversion",
+          "start_line": 1944,
+          "end_line": 1955,
+          "sha256": "e9cc8d107f11c2870fbdf84734c8d0639b2fb4c19a454524326b764c0ead8b53",
+          "proposed_owner": "Aetherius_One",
+          "candidate_requirement_ids": [
+            "INF-022",
+            "INF-176",
+            "INF-178",
+            "INF-317"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 85,
+          "title": "Engineering and continuous improvement loop",
+          "start_line": 1956,
+          "end_line": 2002,
+          "sha256": "bad2c6579c042fc49ea52dedcd7e75b0bec7fb1ee28379785149de6135939ab8",
+          "proposed_owner": "Aetherius_One",
+          "candidate_requirement_ids": [
+            "INF-023",
+            "INF-046",
+            "INF-329"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 86,
+          "title": "Engineering disciplines and operational systems",
+          "start_line": 2003,
+          "end_line": 2006,
+          "sha256": "ed95bca023fea1a374bb6903465548178fbeaf91a5ce758d7091bc7f747c51aa",
+          "proposed_owner": "Aetherius_One",
+          "candidate_requirement_ids": [
+            "INF-023",
+            "INF-277",
+            "INF-591"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 87,
+          "title": "Testing and verification",
+          "start_line": 2007,
+          "end_line": 2048,
+          "sha256": "8222e8ee2fd3908b5e66e0603b2d3c14c34143f51c6aa2068e8786ed5ca975c3",
+          "proposed_owner": "Aetherius_One",
+          "candidate_requirement_ids": [
+            "INF-024",
+            "INF-169",
+            "INF-170",
+            "INF-329",
+            "INF-393",
+            "INF-600"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 88,
+          "title": "Definition of done",
+          "start_line": 2049,
+          "end_line": 2056,
+          "sha256": "13011bba8954a2c55a9fd506878e941f16a30b6c402df32f85c10560a720b510",
+          "proposed_owner": "Aetherius_One",
+          "candidate_requirement_ids": [
+            "INF-024",
+            "INF-047",
+            "INF-170",
+            "INF-176"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 89,
+          "title": "Pi-Agent historical engineering checkpoints",
+          "start_line": 2057,
+          "end_line": 2086,
+          "sha256": "f8ef2af55b07794168fc155fdccbc21f7c0e016d5edbf7a406cc943dc8631354",
+          "proposed_owner": "Aetherius_One",
+          "candidate_requirement_ids": [
+            "INF-001",
+            "INF-174",
+            "INF-175"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 90,
+          "title": "Authoritative runtime integration",
+          "start_line": 2087,
+          "end_line": 2113,
+          "sha256": "267dc50fd18494a3a8356a906644fb361d1c93dafaf7a0ea7490645c409ed099",
+          "proposed_owner": "Aetherius_One",
+          "candidate_requirement_ids": [
+            "INF-131",
+            "INF-132",
+            "INF-140",
+            "INF-160"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 91,
+          "title": "Original requirements programme",
+          "start_line": 2114,
+          "end_line": 2147,
+          "sha256": "eaa5b35648147e71c1db240fe31c48d3d572a34412bd2cb241e61c68febbff8b",
+          "proposed_owner": "Aetherius_One",
+          "candidate_requirement_ids": [
+            "INF-022",
+            "INF-176",
+            "INF-177"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 92,
+          "title": "G19 independent review",
+          "start_line": 2148,
+          "end_line": 2195,
+          "sha256": "71678982f9973b049b88aea744a8894e2dd51e7c9b76c3b128c271d8b84d72fb",
+          "proposed_owner": "Aetherius_One",
+          "candidate_requirement_ids": [
+            "INF-024",
+            "INF-047",
+            "INF-170"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 93,
+          "title": "Genesis model historical checkpoints",
+          "start_line": 2196,
+          "end_line": 2218,
+          "sha256": "5488d7f41c809eab18b872cfe58bbba9ebaafe72ce0dc83ee259852848a461d0",
+          "proposed_owner": "Genesis",
+          "candidate_requirement_ids": [
+            "INF-288",
+            "INF-329",
+            "INF-420"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 94,
+          "title": "Genesis repository qualification",
+          "start_line": 2219,
+          "end_line": 2224,
+          "sha256": "d7fec0c3afc46fb3fb27df46a9ceea0d0bdb40d4946310546a72d728c7577cff",
+          "proposed_owner": "Genesis",
+          "candidate_requirement_ids": [
+            "INF-024",
+            "INF-329",
+            "INF-410"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 95,
+          "title": "Migration and consolidation checkpoint",
+          "start_line": 2225,
+          "end_line": 2244,
+          "sha256": "9bea8f21de1939c9074686610f7e6b523b5e006ffdc3f016e13001e8f5e8f10e",
+          "proposed_owner": "Aetherius_One",
+          "candidate_requirement_ids": [
+            "INF-172",
+            "INF-328",
+            "INF-616"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 96,
+          "title": "Execution environment constraints",
+          "start_line": 2245,
+          "end_line": 2256,
+          "sha256": "416e3c0cb391952ea5d5ccae234032e8348375f2163b11a767fcbf857f64419c",
+          "proposed_owner": "Aetherius_One",
+          "candidate_requirement_ids": [
+            "INF-025",
+            "INF-339",
+            "INF-409"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 97,
+          "title": "Mandatory integration matrix",
+          "start_line": 2257,
+          "end_line": 2281,
+          "sha256": "612799f922e360a2ddb0c13aca045e45ef8125776f75adc330d179c6b3bfc585",
+          "proposed_owner": "Aetherius_One",
+          "candidate_requirement_ids": [
+            "INF-003",
+            "INF-405",
+            "INF-615"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 98,
+          "title": "Shared system contracts",
+          "start_line": 2282,
+          "end_line": 2287,
+          "sha256": "633d30165ab1bb5cdbfa9db6bfebd7a6a5004d8c012d679c270e402d1817054b",
+          "proposed_owner": "Agent-Bridge",
+          "candidate_requirement_ids": [
+            "INF-072",
+            "INF-073",
+            "INF-081",
+            "INF-083",
+            "INF-615"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 99,
+          "title": "Backup and recovery",
+          "start_line": 2288,
+          "end_line": 2317,
+          "sha256": "94c2497c62ddbc1b064643867dbd5880b6a6ada2d84fd564c270541f3d84f94a",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-028",
+            "INF-185",
+            "INF-208",
+            "INF-328",
+            "INF-612"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 100,
+          "title": "Sustainability and resource efficiency",
+          "start_line": 2318,
+          "end_line": 2327,
+          "sha256": "517f0b589854b8afaa5c75d33bdf595450d5a1a8626349ea7816884814866d96",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-066",
+            "INF-282",
+            "INF-283",
+            "INF-284",
+            "INF-285",
+            "INF-289",
+            "INF-603"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 101,
+          "title": "Additional infrastructure coverage",
+          "start_line": 2328,
+          "end_line": 2354,
+          "sha256": "f8340d74f1387040d1712d9d8c58086154566808db03be94bcd9d9708f8d6eb2",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-005",
+            "INF-006",
+            "INF-007",
+            "INF-008",
+            "INF-013",
+            "INF-404"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 102,
+          "title": "Required final programme reports",
+          "start_line": 2355,
+          "end_line": 2501,
+          "sha256": "2d645c2abc3874ca80869e07c3fcc1ef6fae305817371bc4655fd7ed69173d86",
+          "proposed_owner": "Aetherius_One",
+          "candidate_requirement_ids": [
+            "INF-022",
+            "INF-024",
+            "INF-047",
+            "INF-176"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        }
+      ]
+    },
+    {
+      "source_id": "low-bit",
+      "path": "docs/historical/GENESIS_LOW_BIT_VIRTUAL_CLOUD_HANDOFF_2026-12-25.txt",
+      "sha256": "b80c4d7baf688afd6c317ef2d194ea9ddb1976c3dea0fdcefb4d902f22497a3b",
+      "bytes": 42964,
+      "preamble_end_line": 22,
+      "preamble_sha256": "3aa4e74923c10af54a7bf9357df0e5b5821d4eb31a7bcd3546c2ce613c32d041",
+      "sections": [
+        {
+          "section": 1,
+          "title": "EXISTING GENESIS PROJECT",
+          "start_line": 23,
+          "end_line": 56,
+          "sha256": "67d2e44ee7d4061dcb6af10a479ebc9baab9d741f5c78bb67907eec3b1961a87",
+          "proposed_owner": "Genesis",
+          "candidate_requirement_ids": [
+            "INF-180",
+            "INF-208",
+            "INF-230"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 2,
+          "title": "CORE DESIGN PHILOSOPHY",
+          "start_line": 57,
+          "end_line": 100,
+          "sha256": "f085a249e1223003b518878b0eb88307fc54d7f7e9cb1ae2f8ec994d3cd4291a",
+          "proposed_owner": "Genesis",
+          "candidate_requirement_ids": [
+            "INF-023",
+            "INF-066",
+            "INF-282"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 3,
+          "title": "MICROSOFT BITNET FOUNDATION",
+          "start_line": 101,
+          "end_line": 146,
+          "sha256": "ad56bbf2819450de058e05f194c8482b73f4143b8fe008b3d48892f5dfca513a",
+          "proposed_owner": "Genesis",
+          "candidate_requirement_ids": [
+            "INF-275",
+            "INF-286",
+            "INF-420",
+            "INF-421"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 4,
+          "title": "GENESIS TRUE 1-BIT RESEARCH BRANCH",
+          "start_line": 147,
+          "end_line": 224,
+          "sha256": "14d6a858bfdeff68e188e95fdf7a9c45a5dc296e18ae968c9b088f94ab516974",
+          "proposed_owner": "Genesis",
+          "candidate_requirement_ids": [
+            "INF-286",
+            "INF-420",
+            "INF-421",
+            "INF-479"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 5,
+          "title": "DO NOT CONFUSE \"LESS THAN ONE BIT\"",
+          "start_line": 225,
+          "end_line": 271,
+          "sha256": "a23e89117732a443ce4153ea6fb10140e96dca790482c5821271e416661ec689",
+          "proposed_owner": "Genesis",
+          "candidate_requirement_ids": [
+            "INF-286",
+            "INF-422",
+            "INF-473",
+            "INF-479"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 6,
+          "title": "GENESIS VIRTUAL LOW-BIT ACCELERATOR",
+          "start_line": 272,
+          "end_line": 436,
+          "sha256": "91d704dee0cfb4b82e82a7a8f70049fba4aea6938bda378025729fe2b9bdee69",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-182",
+            "INF-286",
+            "INF-403",
+            "INF-404",
+            "INF-421",
+            "INF-473",
+            "INF-479"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 7,
+          "title": "VIRTUAL HARDWARE LAYER",
+          "start_line": 437,
+          "end_line": 476,
+          "sha256": "7fa7abf72d207e9828d65ab7b0672348abe60f753216563f147a55dfb22d6650",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-182",
+            "INF-404",
+            "INF-405"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 8,
+          "title": "EVERYTHING MAINLY VIRTUAL",
+          "start_line": 477,
+          "end_line": 518,
+          "sha256": "144747b25dcf27c11329e2935b87cb64eab6c0234c517dd37a7abafb9bda9f01",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-404",
+            "INF-405",
+            "INF-407"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 9,
+          "title": "GENESIS VIRTUAL CLOUD",
+          "start_line": 519,
+          "end_line": 589,
+          "sha256": "7846978cb92c3fa71968e6fe81adf12e2a015973e1125fc00a0f6c0befd38ac2",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-005",
+            "INF-007",
+            "INF-145",
+            "INF-447"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 10,
+          "title": "GITHUB / REPOSITORY ARCHITECTURE",
+          "start_line": 590,
+          "end_line": 649,
+          "sha256": "39cd21a3d18ffbe3ae64ab9b23152a48b469b5e0cc64a712302283f2a8b6d323",
+          "proposed_owner": "Aetherius_One",
+          "candidate_requirement_ids": [
+            "INF-004",
+            "INF-172",
+            "INF-328"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 11,
+          "title": "EXTERNAL API AND CONNECTOR SYSTEM",
+          "start_line": 650,
+          "end_line": 720,
+          "sha256": "bedc1e202a6534b24222c01a91819c402979f4fdc5c0d2fa441a75eb6a411892",
+          "proposed_owner": "Agent-Bridge",
+          "candidate_requirement_ids": [
+            "INF-003",
+            "INF-081",
+            "INF-082",
+            "INF-083"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 12,
+          "title": "GENESIS API PLATFORM",
+          "start_line": 721,
+          "end_line": 758,
+          "sha256": "34a0591a2a9f46de43816887cfb1d3c78a29d49a05b6cf38c6065e14d6124ce7",
+          "proposed_owner": "Genesis",
+          "candidate_requirement_ids": [
+            "INF-083",
+            "INF-160",
+            "INF-615"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 13,
+          "title": "SMART MESH NETWORK",
+          "start_line": 759,
+          "end_line": 854,
+          "sha256": "61ccb8fff7b6484a53fbec0bc1a34b1d5101fc33b4f1cbaf6837b3071c5ac9ef",
+          "proposed_owner": "Agent-Bridge",
+          "candidate_requirement_ids": [
+            "INF-007",
+            "INF-013",
+            "INF-145",
+            "INF-192",
+            "INF-200"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 14,
+          "title": "NESTED VIRTUALIZATION",
+          "start_line": 855,
+          "end_line": 902,
+          "sha256": "ecabf8effbd54110e22f536da77fce533e28bdd6d0c596fec942cbd94833c774",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-182",
+            "INF-404",
+            "INF-405",
+            "INF-614"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 15,
+          "title": "COLLECTIVE MEMORY",
+          "start_line": 903,
+          "end_line": 943,
+          "sha256": "3a7f6c2eba65a8a1931ae32949321a7dc3045651cfea26412f31f1b5fa0daa1b",
+          "proposed_owner": "Genesis",
+          "candidate_requirement_ids": [
+            "INF-200",
+            "INF-202",
+            "INF-231",
+            "INF-239",
+            "INF-539"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 16,
+          "title": "KNOWLEDGE ARCHITECTURE",
+          "start_line": 944,
+          "end_line": 989,
+          "sha256": "bbc8908e24244a84630ab176639803411246b2fc2d450a97fe132e0618dfecc8",
+          "proposed_owner": "Genesis",
+          "candidate_requirement_ids": [
+            "INF-022",
+            "INF-039",
+            "INF-294",
+            "INF-309"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 17,
+          "title": "PROGRAMMING LANGUAGE INTELLIGENCE",
+          "start_line": 990,
+          "end_line": 1072,
+          "sha256": "11705155e5870750cb9e5097552c6c850cd2314292c0e3b5d7b9e1257f985e61",
+          "proposed_owner": "Aetherius_One",
+          "candidate_requirement_ids": [
+            "INF-161",
+            "INF-558",
+            "INF-591"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 18,
+          "title": "DEVOPS + MLOPS + AIOPS + CODEOPS",
+          "start_line": 1073,
+          "end_line": 1152,
+          "sha256": "d55d0af99bdc0e2b661637ed1d3ebf2e3f9cf420102faf4e1608c485fb95e382",
+          "proposed_owner": "Aetherius_One",
+          "candidate_requirement_ids": [
+            "INF-023",
+            "INF-032",
+            "INF-046",
+            "INF-329"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 19,
+          "title": "CRISPR-INSPIRED SOFTWARE EVOLUTION",
+          "start_line": 1153,
+          "end_line": 1205,
+          "sha256": "13eb0d9e0fb1705abee0f23aa2be7372c32c1e814f78229e0928e37a695c38b5",
+          "proposed_owner": "Genesis",
+          "candidate_requirement_ids": [
+            "INF-191",
+            "INF-204",
+            "INF-579"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 20,
+          "title": "EVOLUTIONARY COMPUTATION",
+          "start_line": 1206,
+          "end_line": 1243,
+          "sha256": "fe8d8b7028cd7ec2484102750bc43204e14252ecc2dd634ec278afe5eb578e23",
+          "proposed_owner": "Genesis",
+          "candidate_requirement_ids": [
+            "INF-191",
+            "INF-192",
+            "INF-579",
+            "INF-589"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 21,
+          "title": "SOFTWARE-BASED QUANTUM / QUANTUM-INSPIRED RESEARCH",
+          "start_line": 1244,
+          "end_line": 1291,
+          "sha256": "33f1ad6f9aff523eadcaab3a62c83dfdd8b4167c136c52b9d4b5805877943620",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-274",
+            "INF-426",
+            "INF-428",
+            "INF-446",
+            "INF-479"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 22,
+          "title": "HYPERDIMENSIONAL COMPUTING",
+          "start_line": 1292,
+          "end_line": 1330,
+          "sha256": "4629be066e1c5b338b1f8a1bdb0560d6358d920f510484ff26bbf9858e131914",
+          "proposed_owner": "Genesis",
+          "candidate_requirement_ids": [
+            "INF-464",
+            "INF-475"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 23,
+          "title": "NEUROMORPHIC / EVENT-DRIVEN COMPUTATION",
+          "start_line": 1331,
+          "end_line": 1352,
+          "sha256": "335e2157b52549f75b0d88fee62c04ceb259c420501fc80b734a70a36875777a",
+          "proposed_owner": "Genesis",
+          "candidate_requirement_ids": [
+            "INF-273",
+            "INF-452",
+            "INF-475"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 24,
+          "title": "TIME-ENCODED INFORMATION",
+          "start_line": 1353,
+          "end_line": 1374,
+          "sha256": "38fe063098a3c4f0656d138c6048a7f937153d08e903ed5b7e4ac0997a041279",
+          "proposed_owner": "Genesis",
+          "candidate_requirement_ids": [
+            "INF-484",
+            "INF-487",
+            "INF-509"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 25,
+          "title": "HOLOGRAPHIC / DISTRIBUTED REPRESENTATIONS",
+          "start_line": 1375,
+          "end_line": 1394,
+          "sha256": "99967169f75991410daf06287026ae5166f77252a714120d0d328157a4765c70",
+          "proposed_owner": "Genesis",
+          "candidate_requirement_ids": [
+            "INF-402",
+            "INF-475",
+            "INF-479"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 26,
+          "title": "MORPHOGENETIC COMPUTATION",
+          "start_line": 1395,
+          "end_line": 1415,
+          "sha256": "3b30964b4e4fa292c4751ccfe46a7390ccd4e614518a2e21b558e5552f0ed927",
+          "proposed_owner": "Genesis",
+          "candidate_requirement_ids": [
+            "INF-580",
+            "INF-587"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 27,
+          "title": "SWARM INTELLIGENCE",
+          "start_line": 1416,
+          "end_line": 1433,
+          "sha256": "9d71b6ea9ae44cbfe85703053a805ac2efec055c7ea04573169cbb742aefcdc6",
+          "proposed_owner": "Genesis",
+          "candidate_requirement_ids": [
+            "INF-192",
+            "INF-540"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 28,
+          "title": "VIRTUAL CLOUD + MESH COMBINATION",
+          "start_line": 1434,
+          "end_line": 1472,
+          "sha256": "7fca9d2a513a0e3d8484ca8849bd30f6c1e44f843359607381cdfc78cb994abb",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-007",
+            "INF-013",
+            "INF-145",
+            "INF-447"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 29,
+          "title": "OFFLINE-FIRST OPERATION",
+          "start_line": 1473,
+          "end_line": 1490,
+          "sha256": "c4ffae0bda77867452d2f285703da189aa81f63d7701349913d7f8ef80bb7881",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-008",
+            "INF-167",
+            "INF-173"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 30,
+          "title": "SECURITY ARCHITECTURE",
+          "start_line": 1491,
+          "end_line": 1521,
+          "sha256": "ed0f31345490484144e79e9180cfc087ccdbc55830f9d5393fa42afb35f58f5c",
+          "proposed_owner": "Aetherius-OS",
+          "candidate_requirement_ids": [
+            "INF-026",
+            "INF-179",
+            "INF-183",
+            "INF-341"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 31,
+          "title": "OBSERVABILITY",
+          "start_line": 1522,
+          "end_line": 1559,
+          "sha256": "408d32aded29fd139f051cd46f95195398aab47d8147bd8ecccb0603d6ec5674",
+          "proposed_owner": "Agent-Bridge",
+          "candidate_requirement_ids": [
+            "INF-032",
+            "INF-033",
+            "INF-099",
+            "INF-299"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 32,
+          "title": "BENCHMARK LAB",
+          "start_line": 1560,
+          "end_line": 1602,
+          "sha256": "de352578e0ae93a6c6b98be101d3e453e46d76eb91a40ddf547b7ca149c58e28",
+          "proposed_owner": "Aetherius_One",
+          "candidate_requirement_ids": [
+            "INF-169",
+            "INF-289",
+            "INF-329",
+            "INF-330",
+            "INF-473",
+            "INF-479"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 33,
+          "title": "MULTIMODAL FUTURE PATH",
+          "start_line": 1603,
+          "end_line": 1624,
+          "sha256": "f7d882a469ffb64e51a972b7b2721b88174ccca9b97fa5323415c2a49eb5eca1",
+          "proposed_owner": "Genesis",
+          "candidate_requirement_ids": [
+            "INF-015",
+            "INF-104",
+            "INF-537"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 34,
+          "title": "CULTURAL / HISTORICAL / FICTIONAL INSPIRATION",
+          "start_line": 1625,
+          "end_line": 1686,
+          "sha256": "a6aee678f074e40babb367fab0f931ec05ef434382912f150a454480ba7fbd57",
+          "proposed_owner": "Genesis",
+          "candidate_requirement_ids": [
+            "INF-198",
+            "INF-207",
+            "INF-569"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 35,
+          "title": "IDEAS THAT MUST REMAIN SPECULATIVE UNLESS DEMONSTRATED",
+          "start_line": 1687,
+          "end_line": 1716,
+          "sha256": "b3a0fbf40ca0b36391b72d91529a246ec773bcf57e3bb2e90124330562d73f46",
+          "proposed_owner": "Genesis",
+          "candidate_requirement_ids": [
+            "INF-047",
+            "INF-566",
+            "INF-567",
+            "INF-479"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 36,
+          "title": "RESEARCH CLASSIFICATION SYSTEM",
+          "start_line": 1717,
+          "end_line": 1754,
+          "sha256": "927065836eddf32fafb2c5d52696b892a0216e566efe25a63f116cb244c42853",
+          "proposed_owner": "Genesis",
+          "candidate_requirement_ids": [
+            "INF-047",
+            "INF-309",
+            "INF-567",
+            "INF-568"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 37,
+          "title": "RECOMMENDED GENESIS DOCUMENTATION",
+          "start_line": 1755,
+          "end_line": 1799,
+          "sha256": "33a57916d606f6536498ebeaec2cd1938aa2d9f68cc245d2e949ba49523dca29",
+          "proposed_owner": "Genesis",
+          "candidate_requirement_ids": [
+            "INF-022",
+            "INF-176",
+            "INF-328"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 38,
+          "title": "IMPLEMENTATION PRIORITIES",
+          "start_line": 1800,
+          "end_line": 1880,
+          "sha256": "4c0f3261e753eb07a65f810fed5e8b6e920c5bc167badb37bdf84d5635cc4b7b",
+          "proposed_owner": "Aetherius_One",
+          "candidate_requirement_ids": [
+            "INF-023",
+            "INF-176",
+            "INF-178"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 39,
+          "title": "IMPORTANT REPOSITORY RULE",
+          "start_line": 1881,
+          "end_line": 1911,
+          "sha256": "3e81a4342222f8db7f4c18c52792af2886d64bee483674b9dd9e5d7e45c31497",
+          "proposed_owner": "Aetherius_One",
+          "candidate_requirement_ids": [
+            "INF-172",
+            "INF-328",
+            "INF-616"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 40,
+          "title": "FIRST TASK IN THE NEW CHAT",
+          "start_line": 1912,
+          "end_line": 1941,
+          "sha256": "71e2caca7f96d0b1c17673ec9e27979d2aabafa7003bb82b27913d8c57dcdf4e",
+          "proposed_owner": "Aetherius_One",
+          "candidate_requirement_ids": [
+            "INF-022",
+            "INF-176",
+            "INF-329"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 41,
+          "title": "USER'S INTENDED END STATE",
+          "start_line": 1942,
+          "end_line": 1999,
+          "sha256": "a98c9a3e844f5bee82962f0d28670ce72481f15cf1424bc96e45598ca28907e6",
+          "proposed_owner": "Genesis",
+          "candidate_requirement_ids": [
+            "INF-208",
+            "INF-405",
+            "INF-578"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 42,
+          "title": "OPERATING PRINCIPLE",
+          "start_line": 2000,
+          "end_line": 2025,
+          "sha256": "3fc7f490ab488e643afc0099b8cfaf634c11990bdf32ea23bd0bd0b67f0a2196",
+          "proposed_owner": "Aetherius_One",
+          "candidate_requirement_ids": [
+            "INF-023",
+            "INF-024",
+            "INF-047"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        },
+        {
+          "section": 43,
+          "title": "CONTINUE FROM HERE",
+          "start_line": 2026,
+          "end_line": 2048,
+          "sha256": "dbaf9a9d6bac96116a4c74b88fc5c3ffa745948009244685d615f1bcd3f96bad",
+          "proposed_owner": "Aetherius_One",
+          "candidate_requirement_ids": [
+            "INF-023",
+            "INF-176",
+            "INF-329"
+          ],
+          "mapping_status": "candidate_subject_mapping_pending_atomic_review",
+          "implementation_status": "not_assessed",
+          "independent_verified": false
+        }
+      ]
+    }
+  ]
+}

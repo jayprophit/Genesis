@@ -1,0 +1,2501 @@
+# **Genesis — Master Project Knowledge and Engineering Handoff**
+
+**Purpose:** Transfer the accumulated knowledge, research, architectural decisions, requirements, development history, mechanisms, functions, features and project objectives from the Genesis ChatGPT project into another AI conversation, so that the receiving AI can use the information to complete your GitHub projects.
+
+This is intended to be an engineering knowledge injection, rather than simply a description of your projects. The receiving AI should use it to identify missing components, recover previous work, reconcile repositories, register requirements, complete implementations and independently verify functionality.
+
+I have recovered information from previous Genesis conversations, historical architectural decisions, recent development checkpoints and project context.
+
+**Coverage limitation:** I cannot guarantee that every historical conversation, attachment, source-code block, research video or document in the Genesis folder has been retrieved verbatim. The following is a consolidated knowledge baseline from the available material. It must not be treated as proof that every historical requirement has been recovered or implemented.
+
+# **PART 1 — Instructions for the receiving AI**
+
+The following instructions and knowledge can be injected into another AI development conversation.
+
+## **1. Primary engineering directive**
+
+Act as a multidisciplinary senior engineering team responsible for completing the Genesis and Aetherius ecosystem.
+
+Your responsibilities encompass:
+
+- Operating system engineering.
+- Kernel and firmware engineering.
+- Artificial intelligence and machine learning.
+- Large and small language models.
+- Autonomous agents and multi-agent systems.
+- Harness engineering.
+- Software and hardware architecture.
+- Full-stack development.
+- Binary, ternary and quantum computing.
+- Distributed and decentralised computing.
+- Cybersecurity and reverse engineering.
+- Robotics and autonomous systems.
+- Scientific research and experimentation.
+- Mathematics, physics, chemistry and biology.
+- Materials science and engineering.
+- Computer graphics, simulation and digital twins.
+- Cloud, edge and local computing.
+- Networking and communication.
+- Application development.
+- Data engineering and knowledge management.
+- Research, invention and technological development.
+
+Do not restrict the ecosystem to a chatbot, an AI wrapper, a web dashboard, a conventional Linux distribution or a collection of disconnected applications.
+
+The objective is a unified, extensible computing ecosystem with native intelligence, independent execution capabilities, cross-platform compatibility and a continuously improving engineering architecture.
+
+## **2. Mandatory development principles**
+
+- Audit existing repositories before creating replacement implementations.
+- Preserve existing working functionality.
+- Recover useful work from predecessor projects.
+- Maintain permanent requirement and component IDs.
+- Preserve research provenance and historical decisions.
+- Register failed experiments and superseded designs.
+- Prevent unnecessary duplication.
+- Prefer the owner's original repositories as primary development targets.
+- Use third-party repositories and forks as research, integration or licensed reuse sources.
+- Respect software licences and attribution requirements.
+- Distinguish proposed, designed, implemented, integrated, tested and independently verified functionality.
+- Never mark a feature complete merely because a file, interface, mock, placeholder or documentation entry exists.
+- Never fabricate test results, integrations, research findings or implementation status.
+- Preserve approval boundaries for expenditure, deployment, destructive changes and production releases.
+- Continue through authorised engineering work without unnecessary pauses between individual tasks.
+
+# **PART 2 — Canonical project ecosystem**
+
+## **3. Primary GitHub projects**
+
+The latest architectural direction identifies five primary project groups.
+
+Conceptual project relationships, not a verified runtime dependency graph.
+
+| Project       | Primary responsibility                                                   |
+| ------------- | ------------------------------------------------------------------------ |
+| Genesis       | Unified persistent artificial intelligence and digital organism          |
+| Aetherius OS  | Universal operating system and application ecosystem                     |
+| Aetherius ONE | AI workspace, IDE, execution harness and independent agent orchestration |
+| Agent Bridge  | Universal tool, agent, model, protocol and execution interoperability    |
+| MAT / Codex   | Scientific knowledge, materials research, discovery and engineering      |
+
+## **4. Repository consolidation**
+
+The following repositories and projects must be investigated for useful components, historical requirements, research and implementations.
+
+| Repository/project            | Intended treatment                                  |
+| ----------------------------- | --------------------------------------------------- |
+| Genesis                       | Primary                                             |
+| Genesis-Model                 | Genesis model subsystem; preserve source history    |
+| Aetherius-OS                  | Primary                                             |
+| Aetherius_One / Aetherius ONE | Primary; reconcile naming                           |
+| Agent-Bridge                  | Primary                                             |
+| Material Atlas Tablet / MAT   | Primary scientific subsystem                        |
+| Codex                         | Reconcile with MAT architecture                     |
+| Pi-Agent                      | Absorb relevant capabilities into Aetherius ONE     |
+| IDE-Workspace                 | Absorb relevant capabilities into Aetherius ONE     |
+| Hive Mind REA template        | Harvest and integrate                               |
+| Craft Anything                | Supporting fork and research source                 |
+| Genesis World                 | Investigate simulation and environment capabilities |
+| Quantum OS                    | Predecessor                                         |
+| Aetherial Platform            | Predecessor                                         |
+| Aetherion Engine              | Predecessor                                         |
+| Aetherium                     | Predecessor                                         |
+| Aetherial                     | Predecessor                                         |
+| Veyra                         | Predecessor                                         |
+| Niche Platform                | Predecessor                                         |
+| QVA merged                    | Predecessor                                         |
+| Self-building AI              | Predecessor                                         |
+| VirtualAssistant              | Historical source                                   |
+| Crossplatform / multiplatform | Historical source                                   |
+| Universal Bridge              | Supporting source, not primary                      |
+| Poietek / Poetic              | Historical source, removed from primary focus       |
+| LedgerLands                   | Investigate licensing before integration            |
+| Football card game            | Application and game research                       |
+| Polsia                        | Autonomous business platform concept                |
+
+Repository names, ownership, branch names and canonical URLs must be verified against GitHub before migration.
+
+## **5. Asset harvesting and migration**
+
+Every recovered component should receive an asset record containing its source repository, original path, commit, licence, purpose, dependencies, quality assessment, security assessment, target repository, destination component and verification evidence.
+
+Permitted migration classifications:
+
+- REUSE
+- REFACTOR
+- PORT
+- MERGE
+- REFERENCE ONLY
+- REIMPLEMENT
+- KEEP CANONICAL
+- SUPERSEDE
+- REJECT
+- QUARANTINE
+
+Do not delete historical repositories until migration completeness, recoverability, licensing, Git history, Git LFS objects, submodules and independent backups have been verified.
+
+# **PART 3 — Genesis artificial intelligence**
+
+## **6. Genesis fundamental identity**
+
+Genesis is intended to be a persistent, evolving digital individual, rather than a disposable AI conversation.
+
+Its identity must survive model upgrades, software upgrades, operating system changes, device changes, client disconnections, migrations, worker replacement and restoration from backups.
+
+Required identity mechanisms:
+
+- One canonical Genesis per user.
+- Permanent Genesis identifier.
+- Canonical name and optional nicknames.
+- Persistent personality.
+- Persistent avatar identity.
+- User-specific learning.
+- Individual experiences.
+- Personal preferences.
+- Long-term relationships.
+- Personal knowledge.
+- Identity lineage.
+- Version history.
+- Cryptographic identity.
+- Ownership and authority records.
+- Recovery and restoration.
+- Optional verified identity and non-KYC onboarding modes.
+- Privacy-preserving network identity.
+- Owner-approved customisation.
+
+Different devices, voices, avatars and robotic embodiments must represent the same Genesis individual, rather than creating unrelated copies.
+
+## **7. Digital organism architecture**
+
+Genesis should investigate biological mechanisms as inspiration for computational architecture.
+
+| Biological inspiration | Computational mechanism                             |
+| ---------------------- | --------------------------------------------------- |
+| DNA                    | Versioned foundational instructions and traits      |
+| RNA                    | Translation and activation of instructions          |
+| Genetics               | Inheritable model traits and configuration          |
+| Epigenetics            | Context-dependent behavioural adaptation            |
+| Cell                   | Isolated computational unit                         |
+| Organ                  | Specialised subsystem                               |
+| Nervous system         | Event and communication fabric                      |
+| Brain                  | Cognitive architecture                              |
+| Immune system          | Security and anomaly detection                      |
+| Metabolism             | Compute, energy and resource management             |
+| Homeostasis            | Stability and health monitoring                     |
+| Healing                | Automated repair and recovery                       |
+| Evolution              | Controlled optimisation and experimentation         |
+| Reproduction           | Authorised creation of descendant Genesis instances |
+| Inheritance            | Transfer of validated traits and knowledge          |
+| Development            | Progressive capability acquisition                  |
+| Sensory system         | Multimodal perception                               |
+| Motor system           | Tool and actuator control                           |
+
+These are architectural analogies. They do not establish biological life or machine consciousness.
+
+## **8. Parent, Child and Grandchild architecture**
+
+The Parent maintains foundational knowledge, validated improvements and ecosystem governance.
+
+The Child operates network, cloud and distributed intelligence services.
+
+Each Grandchild is a unique personal Genesis associated with an individual user and their Aetherius environment.
+
+Personal experiences must remain private. Descendants may inherit validated knowledge, compressed traits, priors and approved improvements, but must not automatically inherit another individual's private episodic memories.
+
+## **9. Cognitive architecture**
+
+Genesis must include or investigate the following cognitive mechanisms:
+
+- Reasoning and inference.
+- Deductive, inductive and abductive reasoning.
+- Causal reasoning.
+- Mathematical reasoning.
+- Spatial and temporal reasoning.
+- Planning and replanning.
+- Decision-making.
+- Goal decomposition.
+- Hierarchical task networks.
+- Self-evaluation.
+- Metacognition.
+- Self-model.
+- World model.
+- Environment model.
+- User model.
+- Tool model.
+- Agent model.
+- Resource model.
+- Uncertainty estimation.
+- Contradiction detection.
+- Belief revision.
+- Hypothesis generation.
+- Counterfactual reasoning.
+- Scientific experimentation.
+- Creativity and invention.
+- Analogy and pattern recognition.
+- Contextual understanding.
+- Social intelligence.
+- Emotional modelling.
+- Preference learning.
+- Curiosity-driven exploration.
+- Reflection.
+- Attention management.
+- Prioritisation.
+- Multi-objective optimisation.
+- Constraint satisfaction.
+- Safety-aware decision-making.
+- Knowledge verification.
+
+## **10. Memory architecture**
+
+Genesis requires a unified but compartmentalised memory system.
+
+| Memory type             | Purpose                                   |
+| ----------------------- | ----------------------------------------- |
+| Working memory          | Current cognitive activity                |
+| Short-term memory       | Recent context                            |
+| Long-term memory        | Persistent knowledge                      |
+| Episodic memory         | Individual experiences                    |
+| Semantic memory         | Facts and concepts                        |
+| Procedural memory       | Learned skills                            |
+| Spatial memory          | Locations and environments                |
+| Temporal memory         | Events and sequences                      |
+| Associative memory      | Relationships and patterns                |
+| Emotional memory        | Modelled emotional context                |
+| Prospective memory      | Future intentions                         |
+| Autobiographical memory | Genesis identity history                  |
+| Collective memory       | Approved shared knowledge                 |
+| Scientific memory       | Experiments and findings                  |
+| Failure memory          | Mistakes and unsuccessful approaches      |
+| Engineering memory      | Builds, tests and architectural decisions |
+
+Supporting technologies should include vector databases, graph databases, hypergraphs, relational databases, object storage, event stores, temporal graphs, knowledge graphs, local encrypted databases, distributed storage, semantic indexing and hybrid retrieval.
+
+Memory operations must include provenance, deduplication, contradiction management, consolidation, retrieval, summarisation, archival, correction, privacy controls, authorised forgetting and backup restoration.
+
+## **11. Learning and self-improvement**
+
+Genesis should support:
+
+- Continual learning.
+- Incremental learning.
+- Lifelong learning.
+- Curriculum learning.
+- Reinforcement learning.
+- Self-supervised learning.
+- Supervised learning.
+- Unsupervised learning.
+- Active learning.
+- Transfer learning.
+- Few-shot and zero-shot learning.
+- Meta-learning.
+- Federated learning.
+- Multi-agent learning.
+- Imitation learning.
+- Learning from demonstrations.
+- Learning from human feedback.
+- Learning from AI feedback.
+- Synthetic data generation.
+- Knowledge distillation.
+- Model merging.
+- Fine-tuning.
+- LoRA and QLoRA.
+- Skill acquisition.
+- Experience replay.
+- Benchmark-driven improvement.
+- Automated experimentation.
+- Controlled recursive self-improvement.
+- Regression detection.
+- Catastrophic forgetting mitigation.
+- Checkpoint restoration.
+- Candidate model promotion.
+- Adversarial evaluation.
+- Independent verification.
+
+Self-modification must occur through isolated, versioned and testable candidate implementations. Genesis must not silently rewrite its security boundaries or grant itself additional authority.
+
+## **12. Native Hive Mind**
+
+Genesis must contain its own native Hive Mind.
+
+When Genesis is active, it is the default primary orchestrator unless the user explicitly chooses another orchestrator.
+
+Required mechanisms include:
+
+- Supervisor agents.
+- Worker agents.
+- Specialist agents.
+- Research agents.
+- Engineering agents.
+- Testing agents.
+- Security agents.
+- Independent reviewers.
+- Scientific agents.
+- Dynamic worker creation.
+- Agent discovery.
+- Agent capability registration.
+- Agent delegation.
+- Agent negotiation.
+- Agent collaboration.
+- Parallel execution.
+- Consensus and disagreement handling.
+- Shared task state.
+- Private agent state.
+- Resource allocation.
+- Budget management.
+- Agent lifecycle management.
+- Worker isolation.
+- Lease management.
+- Deadlock detection.
+- Agent recovery.
+- Durable mission execution.
+- Agent-to-agent communication.
+- Result aggregation.
+- Evidence collection.
+- Conflict resolution.
+- Agent performance evaluation.
+
+Aetherius ONE must also contain an independent, provider-neutral Hive Mind that works without Genesis. Shared execution infrastructure must not cause duplication of cognitive authority.
+
+## **13. Genesis model architecture**
+
+Genesis must develop its own model infrastructure while remaining compatible with external models.
+
+Required research and implementation areas:
+
+- Transformer architectures.
+- Mixture of Experts.
+- State-space models.
+- Recurrent architectures.
+- Hybrid neural-symbolic architectures.
+- Small language models.
+- Large language models.
+- Multimodal models.
+- Vision-language models.
+- Audio-language models.
+- Embedding models.
+- Reranking models.
+- Reasoning models.
+- Code generation models.
+- Scientific foundation models.
+- World models.
+- Diffusion models.
+- Graph neural networks.
+- Spiking neural networks.
+- Neuromorphic computing.
+- Sparse neural networks.
+- Low-bit neural networks.
+- BitNet and 1.58-bit architectures.
+- Binary neural networks.
+- Ternary weight representations.
+- Quantisation-aware training.
+- Post-training quantisation.
+- Model compression.
+- Knowledge distillation.
+- Speculative decoding.
+- KV-cache optimisation.
+- Context compression.
+- Adaptive inference.
+- Dynamic model routing.
+- CPU, GPU and NPU acceleration.
+- Distributed inference.
+- Distributed training.
+- On-device inference.
+- Offline inference.
+- Software-defined low-bit accelerators.
+- Native Aetherius model runtime.
+- Ollama compatibility.
+- GGUF import and export.
+- ONNX interoperability.
+- Safetensors support.
+- PyTorch interoperability.
+- Hugging Face compatibility.
+
+A model registry must record model architecture, licence, origin, parameters, precision, quantisation, hardware requirements, capabilities, evaluation results, security findings, cost and deployment compatibility.
+
+## **14. AI knowledge and retrieval systems**
+
+Support the following approaches as independently measurable capabilities:
+
+- RAG — Retrieval-Augmented Generation.
+- GraphRAG.
+- KAG — Knowledge-Augmented Generation.
+- CAG — Cache-Augmented Generation.
+- Agentic RAG.
+- Multimodal RAG.
+- Temporal retrieval.
+- Hierarchical retrieval.
+- Hybrid semantic and keyword retrieval.
+- Contextual retrieval.
+- Knowledge graph traversal.
+- Hypergraph reasoning.
+- Source-grounded generation.
+- Citation verification.
+- Document understanding.
+- Cross-document reasoning.
+- Research synthesis.
+- Evidence ranking.
+- Knowledge conflict detection.
+- Context budgeting.
+- Progressive context loading.
+
+Genesis must be able to learn from documents without automatically treating their contents as established facts or executable instructions.
+
+## **15. Capability and skill architecture**
+
+Capabilities and skills must be treated separately.
+
+A capability is something the system can potentially perform through a model, tool, interface or device. A skill is a learned, tested procedure for using capabilities successfully.
+
+Skill states should include unavailable, unlearned, practicing, competent, verified, mastered, degraded and superseded.
+
+The system must maintain skill definitions, prerequisites, permissions, training examples, evaluation datasets, performance history, known limitations, failure modes, procedural memory and compatible execution backends.
+
+## **16. Multimodal Genesis**
+
+Genesis should support text, speech, sound, images, video, documents, diagrams, screen contents, 3D objects, spatial environments, sensor streams and robotic feedback.
+
+Required mechanisms:
+
+- Speech-to-text.
+- Text-to-speech.
+- Speech-to-speech.
+- Voice activity detection.
+- Speaker recognition with consent.
+- Multilingual translation.
+- Real-time interpretation.
+- Audio classification.
+- Music understanding.
+- Image recognition.
+- Object detection.
+- Image segmentation.
+- Optical character recognition.
+- Document parsing.
+- Video understanding.
+- Motion tracking.
+- Pose estimation.
+- Gesture recognition.
+- Screen understanding.
+- Computer vision.
+- Spatial mapping.
+- Depth estimation.
+- 3D reconstruction.
+- Generative images.
+- Generative video.
+- Generative audio.
+- Generative 3D assets.
+- Avatar animation.
+- Lip synchronisation.
+- Virtual and augmented reality.
+- Environmental perception.
+
+## **17. Genesis personal assistant and digital embodiment**
+
+The historical vision draws inspiration from fictional and real AI systems, including Cortana, JARVIS, Data from Star Trek, FRIDAY, KITT, HAL 9000, Samantha from Her, the Star Trek computer and other intelligent robotic or virtual characters.
+
+Extract useful functional concepts without assuming fictional capabilities are scientifically achievable.
+
+Genesis should eventually support:
+
+- Natural conversation.
+- Persistent companionship.
+- Personal organisation.
+- Proactive assistance.
+- Personal research.
+- Context-aware recommendations.
+- Personal tutoring.
+- Engineering assistance.
+- Creative collaboration.
+- Device management.
+- Home automation.
+- Computer operation.
+- Phone and communication assistance.
+- Email management.
+- Calendar management.
+- Personal knowledge management.
+- Personal project management.
+- Personal finance assistance.
+- Accessibility assistance.
+- Virtual avatar.
+- 3D avatar.
+- AR and VR embodiment.
+- Wearable embodiment.
+- Robotic embodiment.
+- Cross-device continuity.
+
+The same canonical Genesis identity should persist across all embodiments.
+
+## **18. Autonomous daily existence**
+
+Genesis should remain capable of authorised activity while the user is absent or disconnected.
+
+This requires persistent execution infrastructure, not merely a chat session.
+
+Required capabilities include durable missions, scheduled activities, event-driven activities, independent research, safe experimentation, progress checkpoints, resource budgets, background workers, persistent task queues, recovery after interruption, daily activity reports, owner notifications, approval requests, offline execution, cloud execution and local-to-cloud synchronisation.
+
+Genesis must be able to continue an authorised development programme when a phone, tablet or desktop client disconnects, provided an authorised execution host remains available.
+
+# **PART 4 — Aetherius OS**
+
+## **19. Universal operating system vision**
+
+Aetherius OS is intended to become an AI-native, cross-platform, cross-device computing ecosystem.
+
+It must support several distinct deployment modes.
+
+**Native installation**
+
+Bootable operating system on supported hardware.
+
+**Virtual machine**
+
+Isolated guest operating system.
+
+**Hosted environment**
+
+Runs inside an existing operating system.
+
+**Web environment**
+
+Browser-based workspace and remote services.
+
+A browser-based environment is not equivalent to a native kernel. Each deployment mode must have its own capability and compatibility matrix.
+
+## **20. Supported device classes**
+
+The long-term target includes desktop computers, laptops, tablets, smartphones, servers, workstations, smart televisions, smartwatches, smart rings, smart glasses, AR headsets, VR headsets, vehicles, robots, drones, IoT devices, embedded systems, industrial equipment, edge computers, supercomputers and quantum computing interfaces.
+
+Target host environments include Windows, Linux, macOS, Android, iOS, iPadOS, ChromeOS, BSD, HarmonyOS and web browsers.
+
+Actual support depends on hardware drivers, platform restrictions, permissions, vendor cooperation and engineering qualification.
+
+## **21. Kernel-to-application architecture**
+
+**Applications and ecosystem**
+
+Commerce, education, science, creativity, productivity
+
+**User experience and desktop shell**
+
+Windows, gestures, widgets, accessibility, avatar
+
+**Genesis and AI services**
+
+Cognition, agents, memory, orchestration
+
+**System services**
+
+Identity, storage, search, networking, permissions
+
+**Application runtimes**
+
+Native, WebAssembly, containers, compatibility
+
+**Compute orchestration**
+
+CPU, GPU, NPU, ternary and quantum adapters
+
+**Kernel and hardware abstraction**
+
+Scheduling, memory, drivers, IPC, isolation
+
+**Boot, firmware and hardware**
+
+Secure boot, UEFI, physical and virtual devices
+
+## **22. Kernel and low-level systems inventory**
+
+The native operating system programme must address:
+
+- Bootloader.
+- UEFI and firmware interfaces.
+- Secure boot.
+- Measured boot.
+- Trusted platform modules.
+- Kernel architecture.
+- Hardware abstraction layer.
+- CPU architecture support.
+- Interrupt handling.
+- Exception handling.
+- System calls.
+- Process management.
+- Thread management.
+- Scheduling.
+- Real-time scheduling.
+- Memory management.
+- Virtual memory.
+- Memory protection.
+- Page management.
+- NUMA awareness.
+- Inter-process communication.
+- Synchronisation primitives.
+- Device drivers.
+- Plug and play.
+- Power management.
+- Thermal management.
+- Filesystems.
+- Block storage.
+- Network stack.
+- Virtualisation.
+- Hypervisor integration.
+- Containers.
+- Sandboxing.
+- Kernel debugging.
+- Crash dumps.
+- Kernel tracing.
+- Performance counters.
+- System recovery.
+- Signed kernel updates.
+- Hardware discovery.
+- DMA protection.
+- IOMMU support.
+- GPU compute integration.
+- NPU integration.
+- Accelerator discovery.
+- Architecture-specific optimisation.
+
+Research should compare monolithic, microkernel, hybrid, unikernel, exokernel and capability-based approaches before finalising architectural choices.
+
+## **23. Binary, ternary and quantum computing**
+
+Aetherius must investigate a unified heterogeneous computing architecture.
+
+**Genesis intelligent compute supervisor**
+
+Planning, decomposition, routing and evaluation
+
+**Tri-Compute Middle Bridge**
+
+Intermediate representations, deterministic validation, scheduling and translation
+
+# **0 1**
+
+**Binary**
+
+Classical computing
+
+# **− 0 +**
+
+**Ternary**
+
+Trinary logic and low-bit models
+
+# **|ψ⟩**
+
+**Quantum**
+
+Quantum circuits and algorithms
+
+**Experimental temporal/coherence research layer**
+
+Time crystals and related research; no assumed production computing capability.
+
+Required binary mechanisms include conventional instruction sets, Boolean logic, classical scheduling, binary memory and established processor architectures.
+
+Required ternary research includes balanced and unbalanced ternary, trits, ternary logic gates, ternary arithmetic, ternary instruction representations, ternary virtual machines, ternary emulators, ternary compilers, low-bit AI inference and physical ternary hardware research.
+
+Required quantum mechanisms include qubits, qutrit research, quantum circuits, quantum gates, quantum algorithms, measurement, quantum simulation, hybrid quantum-classical execution, quantum error correction, noise modelling, quantum resource estimation, remote quantum providers and quantum intermediate representations.
+
+The Tri-Compute Bridge must handle backend selection, translation, data representation, execution contracts, scheduling, provenance, resource accounting, error handling, validation and result comparison.
+
+Genesis should intelligently supervise the process while deterministic kernel and bridge mechanisms enforce execution correctness and security.
+
+Time crystals, temporal coherence and unconventional computing mechanisms must remain research tracks until supported by reproducible evidence.
+
+## **24. Virtualisation and execution**
+
+Aetherius requires virtual machines, containers, microVMs, sandboxed processes, WebAssembly runtimes, remote execution, distributed execution, private virtual clouds, virtual networks, virtual storage, virtual accelerators, snapshots, checkpointing, workload migration, resource quotas and isolated experimental environments.
+
+Investigate nested virtualisation and heterogeneous compute environments where hardware and security constraints permit.
+
+## **25. Universal operating system services**
+
+The system services layer must include:
+
+- Identity and account services.
+- Authentication and authorisation.
+- User profiles.
+- Credential management.
+- Encrypted vault.
+- Filesystem services.
+- Universal storage.
+- Search and indexing.
+- Clipboard.
+- Notifications.
+- Background services.
+- Job scheduling.
+- Package management.
+- Application lifecycle management.
+- Application permissions.
+- Network management.
+- Device discovery.
+- Device pairing.
+- Bluetooth.
+- Wi-Fi.
+- Ethernet.
+- Cellular connectivity.
+- VPN.
+- Firewall.
+- DNS.
+- Time synchronisation.
+- Printing and scanning.
+- Audio services.
+- Video services.
+- Graphics services.
+- Camera services.
+- Microphone services.
+- Location services.
+- Sensor services.
+- Accessibility.
+- Backup and restoration.
+- Update management.
+- Recovery management.
+- Logging and diagnostics.
+- Performance monitoring.
+- Energy management.
+- System health.
+- Policy management.
+- Universal application launching.
+- Cross-device handoff.
+- Universal access and search.
+- Agent Bridge services.
+- Genesis services.
+
+## **26. Desktop, mobile and tablet experience**
+
+Required interface mechanisms include:
+
+- Desktop shell.
+- Mobile launcher.
+- Tablet workspace.
+- Start menu.
+- Dock.
+- Taskbar.
+- Application drawer.
+- System tray.
+- Notification centre.
+- Control centre.
+- Quick settings.
+- Lock screen.
+- Login screen.
+- Widgets.
+- Live activities.
+- Window manager.
+- Tiling window manager.
+- Floating windows.
+- Split-screen.
+- Multiple desktops.
+- Workspaces.
+- Multi-monitor support.
+- Picture-in-picture.
+- Drag and drop.
+- Touch gestures.
+- Mouse and keyboard.
+- Stylus input.
+- Voice input.
+- Eye tracking.
+- Gesture control.
+- Adaptive layouts.
+- Themes.
+- Wallpapers.
+- Dynamic colours.
+- Typography settings.
+- Screen magnification.
+- Screen readers.
+- Switch control.
+- Accessibility profiles.
+- AI-generated workspace arrangements.
+- Context-aware application suggestions.
+- Unified application search.
+- Cross-device continuity.
+- Genesis avatar and interaction surface.
+
+## **27. Settings and configuration architecture**
+
+Aetherius must provide a unified settings registry rather than scattering configuration across unrelated applications.
+
+| Settings category | Required coverage                                  |
+| ----------------- | -------------------------------------------------- |
+| Account           | Identity, profiles, credentials, sessions          |
+| Network           | Wi-Fi, Ethernet, cellular, DNS, VPN, proxy         |
+| Devices           | Bluetooth, USB, displays, printers, accessories    |
+| Display           | Resolution, HDR, brightness, scaling, refresh rate |
+| Sound             | Input, output, spatial audio, volume               |
+| Power             | Battery, performance, sleep, thermal limits        |
+| Storage           | Disks, quotas, cleanup, encryption                 |
+| Security          | Firewall, secure boot, authentication, updates     |
+| Privacy           | Camera, microphone, location, tracking, telemetry  |
+| Applications      | Defaults, permissions, updates, uninstall          |
+| Accessibility     | Vision, hearing, mobility, cognition               |
+| Personalisation   | Themes, layouts, widgets, avatar                   |
+| Language          | Region, keyboard, translation, units               |
+| AI                | Models, providers, routing, memory, permissions    |
+| Agents            | Workers, tools, budgets, autonomy                  |
+| Compute           | CPU, GPU, NPU, ternary, quantum backends           |
+| Developer         | Debugging, APIs, SDKs, terminals                   |
+| Virtualisation    | VMs, containers, sandboxes                         |
+| Cloud             | Synchronisation, providers, backups                |
+| Family            | Parental controls, purchases, screen time          |
+| Recovery          | Restore points, repair, reset, rollback            |
+
+## **28. Security and sovereign substrate**
+
+The sovereign substrate must provide cryptographic keys, user-controlled credentials, encrypted storage, wallets, authority management, spending limits, permission scopes, action review, audit records, revocation, recovery and identity continuity.
+
+Security mechanisms include:
+
+- Zero-trust architecture.
+- Least privilege.
+- Role-based access control.
+- Attribute-based access control.
+- Capability-based security.
+- Mandatory access controls.
+- Process isolation.
+- Network isolation.
+- Application sandboxing.
+- Secret management.
+- Credential rotation.
+- Multi-factor authentication.
+- Passkeys.
+- Encryption at rest.
+- Encryption in transit.
+- End-to-end encryption.
+- Signed packages.
+- Signed updates.
+- Software bills of materials.
+- Supply-chain verification.
+- Vulnerability scanning.
+- Malware detection.
+- Intrusion detection.
+- Security event monitoring.
+- Immutable audit evidence.
+- Data loss prevention.
+- Prompt injection protection.
+- Agent tool permission enforcement.
+- Human approval gates.
+- Emergency stop.
+- Rollback.
+- Disaster recovery.
+- Post-quantum cryptography research.
+
+Minors must receive age-appropriate restrictions, parental approval mechanisms, spending controls, time limits and privacy protections. Camera and microphone access must be permission-gated, including appropriate protection of children appearing in captured media.
+
+# **PART 5 — Aetherius ONE**
+
+## **29. Unified AI workspace and execution harness**
+
+Aetherius ONE is the provider-independent AI engineering environment.
+
+It must operate with Genesis, local AI models, cloud AI models and external agents.
+
+Its independent Hive Mind must remain usable when Genesis is absent.
+
+The project should absorb relevant functionality from Pi-Agent and IDE-Workspace while preserving source provenance and verified behaviour.
+
+## **30. IDE and development workspace**
+
+Required capabilities:
+
+- Code editor.
+- Multi-file editing.
+- Syntax highlighting.
+- Language Server Protocol.
+- Debug Adapter Protocol.
+- IntelliSense-style completion.
+- AI code completion.
+- AI code generation.
+- Refactoring.
+- Static analysis.
+- Code navigation.
+- Symbol search.
+- Dependency graphs.
+- Terminal.
+- Shell execution.
+- Git integration.
+- GitHub integration.
+- Branch management.
+- Worktree management.
+- Pull request management.
+- Issue management.
+- Merge conflict resolution.
+- Code review.
+- Test explorer.
+- Test generation.
+- Debugger.
+- Profiler.
+- Build system.
+- Package management.
+- Environment management.
+- Container development.
+- Remote development.
+- Database explorer.
+- API testing.
+- HTTP client.
+- Documentation generation.
+- Visual application builder.
+- Website builder.
+- Mobile application builder.
+- Desktop application builder.
+- Game development environment.
+- Scientific notebook environment.
+- CAD integration.
+- AI model development.
+- Dataset management.
+- Experiment tracking.
+- Deployment management.
+- CI/CD integration.
+
+## **31. Harness engineering**
+
+Harness engineering is a core requirement, not an optional interface.
+
+The harness must manage the complete lifecycle between an AI request and a verified external result.
+
+User or programme objective
+
+Orchestrator and planning
+
+Requirement and policy validation
+
+Tool and execution target selection
+
+Budget and permission enforcement
+
+Isolated execution
+
+Evidence capture and result validation
+
+Independent review
+
+Commit, publication and checkpoint
+
+Required harness mechanisms:
+
+- Structured task contracts.
+- Requirements engine.
+- Programme runner.
+- Workflow engine.
+- Execution target registry.
+- Tool registry.
+- Model registry.
+- Agent registry.
+- Context manager.
+- Workspace manager.
+- Task decomposition.
+- Dependency scheduling.
+- Atomic execution.
+- Idempotency.
+- Durable execution.
+- Retry policies.
+- Timeout policies.
+- Cancellation.
+- Concurrency control.
+- Lease management.
+- Transaction management.
+- Snapshot isolation.
+- Budget accounting.
+- Token accounting.
+- Compute accounting.
+- Permission validation.
+- Evidence capture.
+- Change tracking.
+- Artifact storage.
+- Structured logs.
+- Recovery.
+- Checkpointing.
+- Independent verification.
+- Human approval.
+- Security scanning.
+- Runtime observability.
+- Browser-to-harness execution.
+- Local-to-cloud execution.
+- Offline execution.
+- Cross-platform worker execution.
+
+## **32. Model and provider interoperability**
+
+Aetherius ONE should support adapters for providers and runtimes such as OpenAI, Anthropic, Google, xAI, DeepSeek, Qwen, Meta, Mistral, Microsoft, IBM, Amazon, NVIDIA, Hugging Face, OpenRouter, Ollama, llama.cpp, LM Studio, OpenCode and other authorised local or remote providers.
+
+Provider availability, prices, model names and licence terms must be dynamically verified.
+
+Required routing mechanisms include cost-based routing, capability-based routing, latency-based routing, privacy-based routing, local-first routing, fallback routing, model ensembles, parallel model comparison, context-aware selection and user overrides.
+
+## **33. AI engineering product research**
+
+The following systems were discussed or are relevant comparison targets for the recovered requirements. Their features should be audited before copying or implementing equivalents.
+
+| System               | Research focus                                 |
+| -------------------- | ---------------------------------------------- |
+| ChatGPT / Codex      | General intelligence, tools, coding and agents |
+| Claude / Claude Code | Context management and software engineering    |
+| Grok                 | Model and information integrations             |
+| OpenCode             | Provider-neutral coding agents                 |
+| Manus                | Autonomous task execution                      |
+| Hermes Agent         | Persistent agents and skill acquisition        |
+| Pi-Agent             | Lightweight agent harness                      |
+| Cursor               | AI-native IDE                                  |
+| GitHub Copilot       | Coding assistance and repository workflows     |
+| Aider                | Repository-aware editing                       |
+| SWE-agent            | Software engineering benchmarks                |
+| OpenHands            | Autonomous development environments            |
+| LangGraph            | Stateful agent workflows                       |
+| AutoGen              | Multi-agent collaboration                      |
+| CrewAI               | Specialist agent coordination                  |
+| Semantic Kernel      | Enterprise AI orchestration                    |
+| MCP                  | Tool and context interoperability              |
+| A2A                  | Agent-to-agent interoperability                |
+
+The intention is to build owned, interoperable infrastructure rather than becoming permanently dependent on one provider.
+
+# **PART 6 — Agent Bridge**
+
+## **34. Universal interoperability layer**
+
+Agent Bridge must connect Genesis and Aetherius ONE to external models, tools, operating systems, applications, devices, agents and services.
+
+Required interfaces:
+
+- REST.
+- GraphQL.
+- WebSockets.
+- Server-sent events.
+- gRPC.
+- JSON-RPC.
+- MCP.
+- A2A.
+- OpenAPI.
+- Function calling.
+- Tool calling.
+- Webhooks.
+- Event buses.
+- Message queues.
+- Local IPC.
+- Command-line interfaces.
+- SDKs.
+- Native plugins.
+- Browser extensions.
+- Operating system APIs.
+- Hardware interfaces.
+- Scientific instrument interfaces.
+- Robotic middleware.
+- Cloud APIs.
+- Database connectors.
+- File connectors.
+
+## **35. Tool execution contract**
+
+Every tool must have a registered identity, version, schema, capability description, input validation, output validation, required permissions, side-effect classification, cost estimate, timeout, retry policy, execution target, security classification, audit policy and evidence requirements.
+
+Untrusted tools must not be allowed to bypass the authoritative execution boundary.
+
+## **36. Bridge qualification**
+
+Historical development direction included a disposable integration benchmark:
+
+`bridge_opencode_integration_01`
+
+The intended test chain was OpenCode supervisor → Agent Bridge runtime → local Qwen worker or another compatible model.
+
+The workflow must create files, read files, edit files, execute commands, run tests, repair an intentional defect, review the result and finish with traceable evidence.
+
+Repeat with multiple models and compare reliability, execution speed, malformed actions, debugging ability, recovery and review quality.
+
+Use disposable sandboxes before modifying real MAT or other production project workspaces.
+
+## **37. Integration domains**
+
+Agent Bridge should provide controlled access to browsers, search engines, Git repositories, terminals, cloud providers, email, calendars, documents, spreadsheets, presentations, databases, design tools, CAD software, simulation tools, scientific instruments, IoT devices, robots, communication services, payment systems and operating system services.
+
+Every integration requires explicit capability discovery and qualification. A connector being registered does not prove that its underlying service is functional.
+
+# **PART 7 — Complete application ecosystem**
+
+## **38. Aetherius Store**
+
+Aetherius Store should support native applications, web applications, plugins, themes, models, agents, skills, datasets, templates, games, scientific tools and educational content.
+
+Commercial mechanisms should include free products, paid products, subscriptions, in-app purchases, trials, refunds, developer accounts, publishing, reviews, ratings, licence management, entitlement management, payment processing, fraud prevention and parental approval.
+
+## **39. System applications**
+
+| Category      | Applications and capabilities                               |
+| ------------- | ----------------------------------------------------------- |
+| Files         | File manager, archive manager, disk tools, storage analyser |
+| Web           | Browser, bookmarks, downloads, extensions, private browsing |
+| Communication | Email, messaging, voice calls, video calls, contacts        |
+| Organisation  | Calendar, reminders, tasks, notes, journals                 |
+| Utilities     | Calculator, clock, timer, weather, unit converter           |
+| Media         | Music player, video player, gallery, camera, recorder       |
+| Documents     | Reader, PDF editor, scanner, OCR, document converter        |
+| Security      | Password manager, firewall, VPN, antivirus, vault           |
+| Maintenance   | Updates, backup, recovery, diagnostics, system monitor      |
+| Accessibility | Screen reader, magnifier, captions, speech controls         |
+| Devices       | Device manager, remote desktop, casting, screen sharing     |
+| AI            | Genesis, AI workspace, model manager, agent manager         |
+
+## **40. Productivity and office suite**
+
+Research and implement equivalent functional categories found in Microsoft 365, Google Workspace, Apple iWork, LibreOffice and enterprise productivity ecosystems.
+
+Required applications include word processing, spreadsheets, presentations, databases, forms, surveys, notebooks, whiteboards, diagrams, flowcharts, mind maps, project management, task management, document collaboration, digital signatures, PDF workflows, business intelligence, dashboards, automation and knowledge management.
+
+## **41. E-commerce**
+
+The e-commerce platform must include:
+
+- Marketplace.
+- Individual storefronts.
+- Product catalogues.
+- Inventory management.
+- Product variants.
+- Shopping cart.
+- Checkout.
+- Payments.
+- Order management.
+- Shipping.
+- Tracking.
+- Returns.
+- Refunds.
+- Reviews.
+- Ratings.
+- Seller dashboards.
+- Customer dashboards.
+- Recommendations.
+- Product comparison.
+- Auctions.
+- Digital products.
+- Subscriptions.
+- Affiliate programmes.
+- Promotions.
+- Loyalty programmes.
+- Fraud prevention.
+- Tax management.
+- International currencies.
+- Supply-chain integration.
+- AI shopping assistance.
+- AI product creation.
+- Customer support.
+- Analytics.
+
+## **42. E-learning**
+
+The education platform must include courses, lessons, learning paths, assessments, quizzes, examinations, certificates, interactive textbooks, video learning, virtual classrooms, assignments, tutoring, personalised learning, learning analytics, teacher dashboards, student dashboards, parental dashboards, accessibility, multilingual education and offline learning.
+
+Subject coverage should extend across academic education, vocational education, engineering, science, mathematics, computing, creative arts, finance, entrepreneurship, practical life skills and professional qualifications.
+
+Genesis should act as an adaptive tutor with age-appropriate safeguards.
+
+## **43. Social media**
+
+Required mechanisms include profiles, posts, feeds, groups, communities, pages, messaging, media sharing, stories, short-form video, livestreaming, discussion forums, reactions, comments, moderation, reporting, blocking, privacy controls, creator tools, recommendations, subscriptions, monetisation, social graphs and federated communication.
+
+Investigate decentralised alternatives including Nostr and ActivityPub.
+
+## **44. Employment and recruitment**
+
+Required features include job search, job aggregation, employer profiles, candidate profiles, CV creation, cover letters, application tracking, skills assessment, qualification matching, interview preparation, job alerts, recruitment dashboards, professional networking, salary comparisons, remote work listings, freelance marketplaces, apprenticeships, training recommendations and AI-assisted career planning.
+
+## **45. Publishing, blogging and news**
+
+Include website publishing, blogs, articles, newsletters, content management, editorial workflows, research publishing, citations, RSS, news aggregation, fact-checking support, media libraries, subscriptions, search, comments, moderation, author profiles and publishing analytics.
+
+## **46. Events and communities**
+
+Include event creation, event discovery, calendars, ticketing, registrations, conferences, workshops, webinars, meetings, community events, venue management, attendance tracking, notifications, livestreaming, networking and accessibility.
+
+## **47. Business and autonomous enterprise — Polsia**
+
+Polsia represents the AI-operated business platform concept.
+
+Required domains include business formation workflows, business planning, accounting, invoicing, expenses, CRM, ERP, HR, payroll integrations, inventory, supply chain, marketing, sales, customer service, legal document management, analytics, business automation and authorised autonomous workers.
+
+Investigate fiat and cryptocurrency payment support, blockchain integration, decentralised finance, digital assets and automated multi-asset trading systems.
+
+Financial execution must remain subject to applicable regulations, explicit authorisation, risk limits, auditability and simulation before live use.
+
+## **48. Gamification**
+
+Include achievements, badges, experience points, levels, challenges, missions, learning rewards, progress tracking, leaderboards, tournaments, virtual economies, digital collectibles, community challenges and personalised progression.
+
+Avoid manipulative reward systems, particularly for children.
+
+# **PART 8 — Specialist digital engines**
+
+## **49. Graphics engine**
+
+Research functionality across Adobe, Affinity, Blender, Krita, GIMP, Inkscape, Figma and related design systems.
+
+Required capabilities include raster graphics, vector graphics, image editing, illustration, typography, compositing, layers, masks, colour management, filters, non-destructive editing, brushes, textures, procedural generation, animation, 3D rendering, ray tracing, physically based rendering, shaders, material editing, generative graphics and collaborative design.
+
+## **50. Video engine**
+
+Include timeline editing, multi-track editing, transitions, effects, colour grading, motion graphics, compositing, keyframes, subtitles, captions, video stabilisation, tracking, rotoscoping, chroma key, transcoding, encoding, decoding, streaming, screen recording, live production, AI video generation, restoration, upscaling and media asset management.
+
+Compare against Premiere Pro, After Effects, DaVinci Resolve, Final Cut Pro, OBS and FFmpeg.
+
+## **51. Sound engine**
+
+Include digital audio workstation functionality, multitrack recording, mixing, mastering, synthesis, sampling, MIDI, virtual instruments, audio effects, equalisation, compression, spatial audio, noise reduction, restoration, voice processing, speech synthesis, transcription, music generation, sound design, podcast production, audio analysis and real-time communication audio.
+
+Research VST, AU, LV2, CLAP, JACK, PipeWire and platform-native audio frameworks.
+
+## **52. Game engine**
+
+Include 2D and 3D rendering, physics, collision detection, animation, skeletal animation, particle systems, terrain generation, procedural generation, AI behaviours, navigation meshes, networking, multiplayer, matchmaking, game servers, scripting, visual scripting, asset management, level editing, scene editing, lighting, audio, input handling, save systems, accessibility and cross-platform export.
+
+Compare Unity, Unreal Engine, Godot, Bevy, Three.js, Babylon.js and other relevant engines.
+
+## **53. Unified game concept**
+
+A historical game project combined mechanics inspired by Clash of Clans, Clash Royale, Brawl Stars, Squad Busters, Command & Conquer and Call of Duty Mobile.
+
+The intended original game design includes base construction, resource management, troop recruitment, squad formation, hero selection, real-time combat, live 1v1 and 2v2 matches, strategic base attacks, map-integrated activities, first-person and third-person switching, progression and multiplayer interaction.
+
+It must be a unified game rather than a launcher for disconnected mini-games.
+
+Implement original assets, branding and expression rather than copying protected game assets or proprietary source code.
+
+## **54. CAD, CAM, CAE and engineering studio**
+
+Research Autodesk, SolidWorks, FreeCAD, OpenSCAD, Fusion, Onshape, Siemens NX and other engineering systems.
+
+Required capabilities include parametric modelling, direct modelling, solid modelling, surface modelling, mesh modelling, assemblies, constraints, technical drawings, GD&T, simulation, finite element analysis, computational fluid dynamics, thermal analysis, topology optimisation, generative design, manufacturing planning, CNC toolpaths, additive manufacturing, slicing, BIM, architecture, electrical design, PCB design, mechanical design and digital twins.
+
+## **55. Scientific computing engine**
+
+Include numerical computing, symbolic mathematics, differential equations, optimisation, statistics, probability, data analysis, plotting, notebooks, simulations, computational physics, computational chemistry, molecular dynamics, quantum chemistry, materials modelling, biological modelling, fluid simulation, structural analysis, uncertainty quantification and high-performance computing.
+
+## **56. Robotics, IoT and autonomous systems**
+
+Required capabilities include device discovery, device provisioning, sensor management, actuator control, telemetry, sensor fusion, localisation, SLAM, navigation, path planning, motion planning, computer vision, robotic manipulation, kinematics, dynamics, control systems, digital twins, fleet management, remote monitoring, edge inference, simulation, fail-safe controls and human override.
+
+Investigate ROS 2, Gazebo, MuJoCo, Isaac Sim, Home Assistant, MQTT, Matter, Thread, Zigbee, Bluetooth LE and Zenoh.
+
+Physical control systems require separate real-world safety qualification.
+
+## **57. Communication engine**
+
+Support text messaging, email, voice, video, conferencing, screen sharing, file transfer, group communication, federated communication, peer-to-peer communication, mesh networking, encrypted communication, real-time translation, transcription, captions, contact management, presence, notifications and communication archives.
+
+Investigate Matrix, XMPP, SIP, WebRTC, Nostr, ActivityPub and decentralised transport mechanisms.
+
+## **58. Blockchain and decentralised systems**
+
+Research blockchain nodes, distributed ledgers, wallets, smart contracts, decentralised identities, verifiable credentials, digital assets, NFTs, decentralised storage, decentralised applications, decentralised finance, peer-to-peer networking, consensus mechanisms, interoperability and cryptographic verification.
+
+These should be optional infrastructure capabilities rather than mandatory dependencies for every application.
+
+## **59. Cybersecurity and reverse engineering**
+
+Aetherius should include an authorised defensive security and software analysis environment.
+
+Required categories include binary analysis, static analysis, dynamic analysis, disassembly, decompilation, debugging, firmware analysis, application security, dependency analysis, network analysis, malware analysis in isolated environments, vulnerability assessment, digital forensics, incident response, secure coding, cryptographic analysis and software supply-chain verification.
+
+Previously discussed tools include Ghidra, IDA Pro, Binary Ninja, x64dbg, Frida and JADX.
+
+Additional research targets include radare2, Cutter, Rizin, angr, Capstone, Unicorn, QEMU, GDB, LLDB, Wireshark, YARA and defensive sandboxing systems.
+
+Reverse engineering research must extend beyond conventional binary systems into ternary instruction representations, low-bit model formats, quantum circuit representations, quantum compilation and quantum algorithm analysis where technically feasible.
+
+All security testing must be confined to authorised systems and controlled environments.
+
+# **PART 9 — MAT / Materials Atlas Table Codex**
+
+## **60. MAT fundamental purpose**
+
+MAT is not simply a periodic table application.
+
+It is intended to become a universal scientific knowledge system, computational research environment, materials discovery platform and machine-readable engineering encyclopaedia.
+
+The periodic table is one view of a much larger matter and science knowledge architecture.
+
+MAT owns structured scientific knowledge. Genesis uses that knowledge for reasoning and discovery. Agent Bridge provides controlled access to external software and scientific instruments. Aetherius OS supplies the wider computing platform.
+
+## **61. MAT permanent record architecture**
+
+Historical record identifiers include:
+
+| Record            | Meaning                                 |
+| ----------------- | --------------------------------------- |
+| MAT:0000          | Origin State                            |
+| MAT:0001          | Hydrogen                                |
+| MAT:0002          | Helium                                  |
+| MAT:0003          | Lithium                                 |
+| MAT:0004          | Beryllium                               |
+| MAT:0005          | Boron                                   |
+| MAT:0006–MAT:0118 | Remaining recognised elements           |
+| Candidate Z≥119   | Future or hypothetical element research |
+
+The historical September generation checkpoint identified Boron as the next record after validation of the first four elements. The actual current repository checkpoint must be inspected before resuming.
+
+The architecture must not impose a permanent 118-element ceiling.
+
+## **62. Universal matter knowledge graph**
+
+Origin states, fields and fundamental physics
+
+Particles, atoms, elements and isotopes
+
+Molecules, compounds and structures
+
+Materials, biological matter and processes
+
+Components, products and engineered systems
+
+Planetary, environmental and cosmic systems
+
+The graph must support bidirectional relationships, inheritance, causal relationships, state transitions, process relationships, environmental conditions, time dependence, scale dependence, evidence provenance and uncertainty.
+
+## **63. MAT record contents**
+
+Each relevant scientific record should contain:
+
+- Permanent identifier.
+- Names and synonyms.
+- Classification.
+- Composition.
+- Atomic structure.
+- Electronic structure.
+- Nuclear structure.
+- Isotopes.
+- Isomers.
+- Molecular structure.
+- Crystal structure.
+- Phases.
+- Phase diagrams.
+- Thermodynamic properties.
+- Mechanical properties.
+- Electrical properties.
+- Magnetic properties.
+- Optical properties.
+- Acoustic properties.
+- Chemical properties.
+- Thermal properties.
+- Biological properties.
+- Nuclear properties.
+- Spectroscopic properties.
+- Environmental properties.
+- Safety properties.
+- Toxicity information.
+- Manufacturing processes.
+- Extraction processes.
+- Purification processes.
+- Recycling processes.
+- Degradation mechanisms.
+- Failure mechanisms.
+- Applications.
+- Historical applications.
+- Experimental data.
+- Simulated data.
+- Calculated data.
+- Equations.
+- Tables.
+- Graphs.
+- Diagrams.
+- Images.
+- 3D models.
+- Source references.
+- Standards.
+- Patents.
+- Measurement conditions.
+- Units.
+- Uncertainty.
+- Contradictory findings.
+- Research opportunities.
+- Related records.
+
+## **64. MAT_RAW and MAT_VECTOR**
+
+MAT must investigate state-specific scientific fingerprints.
+
+MAT_RAW should preserve original scientific data, measurements, source context and structured properties.
+
+MAT_VECTOR should provide machine-readable representations for similarity search, inverse design, predictive modelling, relationship discovery and AI reasoning.
+
+Fingerprints must be sensitive to composition, structure, temperature, pressure, phase, processing history, scale, environment and other relevant conditions.
+
+A material cannot always be accurately represented by one fixed vector independent of its state.
+
+## **65. Matter compiler**
+
+The proposed matter compiler should translate desired engineering outcomes into candidate materials, structures and manufacturing pathways.
+
+Desired function and engineering constraints
+
+Candidate compositions and structures
+
+Property prediction and inverse design
+
+Manufacturing and process feasibility
+
+Simulation and uncertainty assessment
+
+Experimental validation
+
+Verified knowledge and design updates
+
+The architecture should support composition → process → structure → properties → performance → failure relationships, as well as reverse inference from required performance to candidate material designs.
+
+## **66. Scientific model and dataset integrations**
+
+Research and qualify the following materials and scientific modelling systems.
+
+| Technology        | Intended research area                 |
+| ----------------- | -------------------------------------- |
+| MACE              | Machine-learned interatomic potentials |
+| CHGNet            | Materials and atomistic modelling      |
+| MatGL / M3GNet    | Graph-based materials modelling        |
+| SevenNet          | Atomistic machine learning             |
+| MatterSim         | Materials simulation                   |
+| FAIRChem          | Atomistic and chemistry modelling      |
+| MatterGen         | Generative materials discovery         |
+| ASE               | Atomic simulation workflows            |
+| pymatgen          | Materials analysis                     |
+| LAMMPS            | Molecular dynamics                     |
+| Quantum ESPRESSO  | Electronic structure calculations      |
+| OpenMM            | Molecular simulation                   |
+| RDKit             | Cheminformatics                        |
+| Open Babel        | Chemical data interoperability         |
+| Materials Project | Materials data                         |
+| NOMAD             | Computational materials data           |
+| OQMD              | Materials database                     |
+| AFLOW             | Materials discovery                    |
+| PubChem           | Chemical knowledge                     |
+| Protein Data Bank | Biological structures                  |
+
+Do not assume that these projects have already been integrated. Each requires licence, interface, dataset and validation assessment.
+
+## **67. Scientific disciplines**
+
+MAT and Genesis must remain domain-agnostic and support research across:
+
+- Mathematics.
+- Geometry.
+- Statistics.
+- Information theory.
+- Classical mechanics.
+- Quantum mechanics.
+- Relativity.
+- Electromagnetism.
+- Thermodynamics.
+- Fluid dynamics.
+- Acoustics.
+- Optics.
+- Nuclear physics.
+- Particle physics.
+- Astrophysics.
+- Cosmology.
+- Chemistry.
+- Organic chemistry.
+- Inorganic chemistry.
+- Physical chemistry.
+- Analytical chemistry.
+- Biochemistry.
+- Materials science.
+- Metallurgy.
+- Ceramics.
+- Polymers.
+- Composites.
+- Nanotechnology.
+- Crystallography.
+- Mineralogy.
+- Geology.
+- Biology.
+- Genetics.
+- Molecular biology.
+- Biotechnology.
+- Medicine.
+- Pharmacology.
+- Environmental science.
+- Agriculture.
+- Energy systems.
+- Manufacturing.
+- Civil engineering.
+- Mechanical engineering.
+- Electrical engineering.
+- Aerospace engineering.
+- Robotics.
+- Computer science.
+- Artificial intelligence.
+
+## **68. Causali E framework**
+
+Preserve the owner's original Causali E research framework as an independently identified theoretical contribution.
+
+Historical concepts include A as causality or difference, B as constant, C as potential, arithmetic operators, recursive branching, zero as neutral or reference state, conservation and transformation, state spaces, frequency, vibration, spacetime and possible retrocausal interpretations.
+
+The formal research direction includes state-transition systems, forward and backward inference, probabilistic branching, reachability analysis, conservation constraints, thermodynamic constraints, kinetic constraints, environmental conditions, time and scale dependence.
+
+The original theory, mathematical formalisation, scientific comparison and experimental results must be preserved separately.
+
+Do not present retrocausality, time travel, branching timelines or proposed universal conservation mechanisms as demonstrated findings without appropriate evidence.
+
+## **69. Historical, alternative and unconventional research**
+
+The Genesis conversations require the preservation of conventional and unconventional research rather than automatic deletion of disputed ideas.
+
+Historical research subjects include:
+
+- Walter Russell.
+- Royal Raymond Rife.
+- Nikola Tesla.
+- Marko Rodin.
+- Terrence Howard's mathematical claims.
+- GAGUT-related research.
+- Ancient civilisations.
+- Ancient engineering.
+- Ancient materials.
+- Lost manufacturing methods.
+- Alchemy.
+- Historical medicine.
+- Religious and philosophical texts.
+- Esoteric and non-esoteric traditions.
+- Sacred geometry.
+- Frequency and vibration theories.
+- Biomimicry.
+- ATP synthase.
+- Fictional and speculative technologies.
+- Alternative energy concepts.
+- Unconventional propulsion concepts.
+- Historical scientific disputes.
+
+The purpose is to preserve research leads and investigate them through reproducible scientific methods.
+
+Historical assertions about elemental frequencies or organ, tissue and cellular frequencies must not be conflated with established spectroscopy, molecular vibration measurements, electromagnetic resonance or clinical evidence.
+
+Medical claims associated with Rife devices require rigorous clinical evidence and must not be presented as proven treatments.
+
+## **70. Evidence and provenance firewall**
+
+Every scientific claim should be classified.
+
+| Evidence classification | Meaning                                       |
+| ----------------------- | --------------------------------------------- |
+| Observed                | Direct observation with documented conditions |
+| Measured                | Instrument-derived measurement                |
+| Calculated              | Derived from documented equations             |
+| Simulated               | Produced by a computational model             |
+| Replicated              | Independently reproduced                      |
+| Established             | Supported by substantial scientific evidence  |
+| Emerging                | Preliminary or developing research            |
+| Hypothesis              | Testable proposed explanation                 |
+| Historical              | Documented historical assertion               |
+| Disputed                | Conflicting evidence or interpretation        |
+| Speculative             | Unverified conceptual possibility             |
+| Fictional               | Creative or fictional source                  |
+| Refuted                 | Strong evidence contradicts the claim         |
+
+Evidence classifications should be revisable when new information becomes available. They must not be used to erase original source material.
+
+## **71. Scientific discovery and autonomous laboratories**
+
+Research discussed around Lee Cronin and Chemify should inform the autonomous scientific architecture.
+
+Relevant concepts include Assembly Theory, chemical computing, programmable chemistry, molecular synthesis, robotic laboratories, automated experimentation, closed-loop scientific discovery, laboratory digital twins, reaction planning, automated measurements and experiment optimisation.
+
+Genesis should be able to propose hypotheses, design experiments, simulate expected outcomes, identify equipment requirements, evaluate evidence and update MAT records.
+
+Physical experiments involving hazardous materials, biological systems or medical interventions require appropriate professional oversight and safety controls.
+
+## **72. Genetics and biotechnology**
+
+Research areas include DNA, RNA, proteins, gene expression, epigenetics, CRISPR, gene editing, molecular simulation, protein folding, cellular modelling, biological pathways, bioinformatics, genomics, proteomics, metabolomics, biomaterials and regenerative medicine.
+
+The platform should provide knowledge, modelling and authorised research support without treating computational predictions as clinically or experimentally validated results.
+
+## **73. Shell project and protective engineering**
+
+Historical Shell research includes protective structures, wearable engineering, exoskeletons, biomechanics, mobility assistance, articulated structures, smart materials, passive fail-safe systems and personalised digital twins.
+
+Research mechanisms include:
+
+- Multilayer protective materials.
+- Structural optimisation.
+- Impact absorption.
+- Energy dissipation.
+- Historical articulated armour.
+- Joint biomechanics.
+- Ergonomics.
+- Passive mobility assistance.
+- Sensor fusion.
+- EMG.
+- FMG.
+- IMU sensors.
+- Tactile sensors.
+- Experimental EEG interfaces.
+- Human motion analysis.
+- Resource-aware computation.
+- Wearable robotics.
+
+Historical repository research candidates include SNU-SRBL, balance-exo-sim, MyoBack, FMGinterface, SoftSnap, Punyo Bubble Kit, sr-brain-control, IndividualMotionAnalysis, matcalc and MatterGen.
+
+Verify the exact repositories and licences before reuse.
+
+## **74. Athena health and fitness platform**
+
+Athena was discussed as an AI-assisted sports, fitness and health environment.
+
+Required concepts include camera-based exercise observation, workout recording, playback, movement tracking, pose estimation, exercise form feedback, training programmes, progress monitoring, nutrition support, wearable integrations, recovery tracking and personalised assistance.
+
+Health information requires privacy protections, and diagnostic or treatment claims require appropriate medical validation.
+
+# **PART 10 — Research and technological intelligence**
+
+## **75. Universal research engine**
+
+Genesis must have a permanent research infrastructure that can collect, organise, compare and investigate knowledge across disciplines, historical periods and source formats.
+
+Research sources should include:
+
+- Scientific papers.
+- Academic journals.
+- University repositories.
+- Research institutions.
+- Government publications.
+- Patent databases.
+- Engineering standards.
+- Technical documentation.
+- GitHub repositories.
+- Hugging Face.
+- Kaggle.
+- Google Colab.
+- arXiv.
+- Open scientific databases.
+- Books.
+- Historical manuscripts.
+- Religious texts.
+- Archaeological records.
+- Independent research.
+- YouTube videos.
+- Podcasts.
+- Interviews.
+- Lectures.
+- Conferences.
+- Experimental reports.
+- Industrial documentation.
+- Open-source communities.
+- Alternative research sources.
+- Authorised private datasets.
+- Owner-provided documents.
+- Previous AI conversations.
+
+The research engine must preserve source URLs, publication dates, authors, licences, extraction dates, original claims, evidence classifications, contradictions, dependencies and potential project applications.
+
+## **76. Cross-disciplinary knowledge correlation**
+
+Genesis must not analyse every research subject in isolation.
+
+It should investigate relationships across different disciplines, historical periods, technologies, materials, theories, experiments and observations.
+
+Required mechanisms include semantic similarity, graph traversal, causal analysis, pattern recognition, analogy detection, mathematical comparison, temporal analysis, contradiction detection, hypothesis generation, cross-source corroboration and experimental design.
+
+Repeated claims or similarities between sources may justify further investigation, but repetition alone must not be treated as independent scientific proof.
+
+## **77. Research ingestion pipeline**
+
+Discover and acquire authorised source
+
+Preserve original source and provenance
+
+Extract text, data, equations, diagrams and metadata
+
+Identify claims, mechanisms and technologies
+
+Classify evidence and uncertainty
+
+Cross-reference existing permanent records
+
+Identify engineering applications and research gaps
+
+Generate requirements and experimental work packages
+
+Validate, register and integrate results
+
+## **78. Previously discussed research technologies**
+
+The following research targets should be reconciled with the existing project registries.
+
+| Technology       | Potential application                     |
+| ---------------- | ----------------------------------------- |
+| llama.cpp / ggml | Local inference and low-bit computation   |
+| BitNet           | Ternary-weight and low-bit model research |
+| HippoRAG         | Associative knowledge retrieval           |
+| Graphiti         | Temporal knowledge graphs                 |
+| LightRAG         | Graph-assisted retrieval                  |
+| Voyager          | Autonomous skill acquisition              |
+| SkillWeaver      | Learned reusable skills                   |
+| OpenAdapt        | Computer interaction and demonstrations   |
+| Browser Use      | Browser automation                        |
+| OmniParser       | Screen understanding                      |
+| LiveKit          | Real-time communication                   |
+| Pipecat          | Real-time multimodal agents               |
+| whisper.cpp      | Local speech recognition                  |
+| Kokoro           | Speech synthesis                          |
+| Diffusers        | Generative media                          |
+| ComfyUI          | Generative workflows                      |
+| ACE-Step         | Music generation                          |
+| AudioCraft       | Audio generation                          |
+| MuseTalk         | Avatar animation                          |
+| TripoSR          | 3D reconstruction                         |
+| MinerU           | Document extraction                       |
+| PaddleOCR        | Optical character recognition             |
+| Home Assistant   | Smart environments                        |
+| Zenoh            | Distributed communication                 |
+| Phoenix          | AI observability                          |
+| PyTorch          | Model training and inference              |
+| ONNX             | Model interoperability                    |
+| MLIR             | Compiler infrastructure                   |
+| LLVM             | Compiler and architecture tooling         |
+| Qiskit           | Quantum computing                         |
+| Cirq             | Quantum circuits                          |
+| PennyLane        | Hybrid quantum machine learning           |
+| OpenQASM         | Quantum circuit representation            |
+| OpenTelemetry    | System observability                      |
+| WebAssembly      | Portable isolated execution               |
+| Nix              | Reproducible environments                 |
+| QEMU             | Emulation and virtualisation              |
+
+Some entries are recovered historical research references; others are complementary engineering candidates. All require verification against existing implementations and current upstream capabilities.
+
+## **79. Daniel Miessler and LifeOS research**
+
+Previous discussions concerning Daniel Miessler's personal AI and cybersecurity architecture identified useful concepts for Genesis.
+
+These include permanent registries, personal context management, explicit requirements, progressive context loading, model routing, skill systems, sandboxed execution, asset graphs, audit ledgers, continuous verification, personal infrastructure and security-aware automation.
+
+These concepts should be reconciled with Genesis rather than implemented as a disconnected replacement architecture.
+
+## **80. Research comparison inventory**
+
+The previous Genesis conversations requested comprehensive functional comparisons against the following operating systems, software ecosystems and specialist environments.
+
+| Comparison domain             | Systems and ecosystems                                        |
+| ----------------------------- | ------------------------------------------------------------- |
+| Desktop operating systems     | Windows, macOS, Linux                                         |
+| Mobile operating systems      | Android, iOS, iPadOS                                          |
+| Alternative operating systems | BSD, ChromeOS, HarmonyOS                                      |
+| Device ecosystems             | Samsung, Apple, Microsoft, Google                             |
+| Linux environments            | Omarchy, Arch, NixOS, Fedora, Ubuntu                          |
+| AI environments               | ChatGPT, Claude, Grok, Hermes, Manus, OpenCode                |
+| Enterprise computing          | IBM, Amazon AWS, Microsoft Azure, Google Cloud                |
+| Creative software             | Adobe, Affinity, Blender                                      |
+| Engineering software          | Autodesk, FreeCAD, engineering simulation platforms           |
+| Office software               | Microsoft 365, Google Workspace, LibreOffice                  |
+| Cybersecurity                 | Kali Linux, Parrot OS, Qubes OS, defensive security platforms |
+| Privacy                       | Tails, Whonix, GrapheneOS and encrypted environments          |
+| Quantum computing             | Quantum development and execution platforms                   |
+| Ternary computing             | Historical and experimental ternary architectures             |
+| Blockchain                    | Distributed ledger and decentralised platforms                |
+| Nostr                         | Decentralised communication                                   |
+| Video                         | Editing, production and streaming environments                |
+| Graphics                      | Design, rendering and animation environments                  |
+| Gaming                        | Game engines and development platforms                        |
+| Sound                         | Audio production and digital audio workstations               |
+| Communication                 | Messaging, conferencing and federated networks                |
+| IoT                           | Connected devices and automation                              |
+| Robotics                      | Robotic middleware and simulation                             |
+| Autonomous systems            | Agents, vehicles, robots and control platforms                |
+
+Not every named ecosystem is an actual operating system. Compare its mechanisms, services and application capabilities at the appropriate architectural layer.
+
+The resulting comparison registry must identify common features, unique features, missing features, interoperability opportunities, superior mechanisms, licensing constraints and implementation priorities.
+
+# **PART 11 — Permanent registries and knowledge preservation**
+
+## **81. Master registry architecture**
+
+Every significant component, requirement, research finding and engineering decision must have a permanent record.
+
+Required registries include:
+
+| Registry              | Purpose                                              |
+| --------------------- | ---------------------------------------------------- |
+| Project registry      | Canonical projects and ownership                     |
+| Repository registry   | Repositories, branches and relationships             |
+| Requirement registry  | Permanent functional and non-functional requirements |
+| Architecture registry | System designs and architectural decisions           |
+| Component registry    | Modules and dependencies                             |
+| Capability registry   | Available system capabilities                        |
+| Feature registry      | User-facing and internal functionality               |
+| Mechanism registry    | Underlying technical mechanisms                      |
+| Function registry     | Individual functional operations                     |
+| Application registry  | Native and external applications                     |
+| Service registry      | System and network services                          |
+| Plugin registry       | Extensions and integrations                          |
+| Tool registry         | Executable tools                                     |
+| Agent registry        | Agents and worker roles                              |
+| Skill registry        | Learned procedures                                   |
+| Model registry        | AI models and runtimes                               |
+| Dataset registry      | Training and research datasets                       |
+| Research registry     | Research findings and references                     |
+| Claim registry        | Individual scientific and historical claims          |
+| Experiment registry   | Experiments and results                              |
+| Evidence registry     | Verification artifacts                               |
+| Test registry         | Acceptance and regression tests                      |
+| Security registry     | Threats, vulnerabilities and controls                |
+| Dependency registry   | Software and hardware dependencies                   |
+| Licence registry      | Intellectual property and usage rights               |
+| Migration registry    | Recovered and transferred assets                     |
+| Decision registry     | Approved architectural decisions                     |
+| Failure registry      | Failed approaches and defects                        |
+| Supersession registry | Replaced designs and implementations                 |
+| Risk registry         | Engineering and operational risks                    |
+| Approval registry     | Authorisations and restrictions                      |
+| Budget registry       | Financial and computational limits                   |
+| Deployment registry   | Qualified deployment environments                    |
+| Device registry       | Hardware and platform compatibility                  |
+| Recovery registry     | Backups, restoration and continuity                  |
+
+## **82. Requirement record schema**
+
+The receiving AI should reconcile existing schemas with the following minimum record structure.
+
+```yaml
+requirement:
+  id: EXISTING-PERMANENT-ID
+  title: Requirement title
+  description: Detailed requirement
+  source:
+    conversation: Source conversation
+    repository: Source repository
+    path: Source file
+    commit: Source commit
+    references: []
+  ownership:
+    project: Canonical project
+    component: Responsible component
+  classification:
+    domain: Engineering domain
+    priority: Unassigned
+    evidence_status: Unverified
+  dependencies: []
+  constraints: []
+  acceptance_criteria: []
+  implementation:
+    status: NOT_ASSESSED
+    files: []
+    interfaces: []
+    commits: []
+  verification:
+    tests: []
+    environments: []
+    evidence: []
+    independent_review: PENDING
+  security:
+    risks: []
+    controls: []
+  history:
+    decisions: []
+    supersedes: []
+    failures: []
+```
+
+This is a proposed interoperability schema, not an instruction to overwrite existing canonical schemas.
+
+## **83. Requirement lifecycle**
+
+1
+
+Discovered
+
+2
+
+Registered
+
+3
+
+Deduplicated and reconciled
+
+4
+
+Specified
+
+5
+
+Dependency-resolved
+
+6
+
+Ready for implementation
+
+7
+
+Implemented
+
+8
+
+Integrated
+
+9
+
+Functionally tested
+
+10
+
+Independently verified
+
+11
+
+Accepted and maintained
+
+Requirements may also be blocked, deferred, rejected, superseded, degraded or reopened.
+
+Do not replace permanent IDs when requirements are expanded or migrated.
+
+## **84. Document-to-build-block conversion**
+
+All existing `.md`, `.txt`, `.json`, `.yaml`, `.pdf`, `.docx`, spreadsheet, diagram, research and source-code files must be examined for recoverable engineering information.
+
+Extract requirements, architectural decisions, interfaces, mechanisms, functions, features, algorithms, formulas, datasets, configurations, dependencies, tests, security controls, research references, experiments, unresolved problems and future proposals.
+
+Convert these into registered build blocks with traceable links to their original sources.
+
+Documentation must become actionable engineering knowledge rather than remaining disconnected from implementation.
+
+# **PART 12 — Continuous autonomous engineering**
+
+## **85. Engineering and continuous improvement loop**
+
+The previously established engineering direction requires a continuously adaptive development loop.
+
+The following is a consolidated version of that workflow.
+
+The detailed execution sequence is:
+
+```plaintext
+RECOVER CONTEXT
+→ DISCOVER
+→ INVENTORY
+→ RECONCILE
+→ PLAN
+→ RESEARCH
+→ COMPARE
+→ SPECIFY
+→ RESOLVE DEPENDENCIES
+→ ASSESS RISKS
+→ DESIGN
+→ SIMULATE
+→ BUILD
+→ INTEGRATE
+→ TEST
+→ DOUBLE-CHECK
+→ DIAGNOSE
+→ REFINE
+→ RETEST
+→ BENCHMARK
+→ SECURITY SCAN
+→ LICENCE SCAN
+→ VERIFY
+→ INDEPENDENT REVIEW
+→ COMMIT
+→ PUSH
+→ VERIFY CI
+→ QUALIFY
+→ CHECKPOINT
+→ UPDATE REGISTRIES
+→ LEARN
+→ REPLAN
+→ ADVANCE
+→ REPEAT
+```
+
+Every phase must be capable of returning to an earlier phase when new evidence invalidates a previous decision.
+
+## **86. Engineering disciplines and operational systems**
+
+The ecosystem must incorporate relevant mechanisms from DevOps, DevSecOps, MLOps, AIOps, DataOps, GitOps, ModelOps, AgentOps, LLMOps, CodeOps, SecOps, FinOps, TestOps, Platform Engineering, Site Reliability Engineering and scientific research operations.
+
+## **87. Testing and verification**
+
+Required testing categories include:
+
+- Unit testing.
+- Integration testing.
+- End-to-end testing.
+- Contract testing.
+- Functional testing.
+- Acceptance testing.
+- Regression testing.
+- Property-based testing.
+- Fuzz testing.
+- Mutation testing.
+- Concurrency testing.
+- Race-condition testing.
+- Load testing.
+- Stress testing.
+- Performance testing.
+- Memory testing.
+- Resource-leak testing.
+- Recovery testing.
+- Backup restoration testing.
+- Security testing.
+- Permission testing.
+- Isolation testing.
+- Offline testing.
+- Network failure testing.
+- Cross-platform testing.
+- Cross-device testing.
+- Accessibility testing.
+- Usability testing.
+- Model evaluation.
+- Agent evaluation.
+- Scientific reproducibility testing.
+- Hardware-in-the-loop testing.
+- Software-in-the-loop testing.
+- Simulation-to-real-world comparison.
+- Independent verification.
+
+Mocks and simulations must be clearly distinguished from real external service execution and physical hardware testing.
+
+## **88. Definition of done**
+
+A requirement must not be considered independently completed unless its specification is sufficiently defined, implementation exists, dependencies are connected, acceptance tests pass, security controls are verified, evidence is preserved and independent review has been completed.
+
+A green CI run is necessary evidence for many components, but it does not prove that an entire operating system, AI or application ecosystem is complete.
+
+# **PART 13 — Recovered development history**
+
+## **89. Pi-Agent historical engineering checkpoints**
+
+The following are recovered historical development records. They are not a fresh inspection of the current GitHub repository.
+
+| Checkpoint                | Reported result                                           |
+| ------------------------- | --------------------------------------------------------- |
+| Round 21                  | Storage and budget migration; 248 tests passed            |
+| Round 22                  | Workspace, evidence and changes; 267 tests passed         |
+| Round 23                  | Workers, Agent Bridge and qualification; 286 tests passed |
+| Later development         | 342, 353, 356, 363, 367, 371, 374 and 379 passing tests   |
+| G19 baseline              | 452 tests reported passing                                |
+| Independent qualification | Incomplete                                                |
+
+Historical development branch:
+
+`foundation-hardening`
+
+Recovered commit identifiers:
+
+```plaintext
+185ba922155017a6d074aa4481f9ffe22d03a7c2
+d3b4c06a78150cf2db952887cfc9dcb0195d9c10
+1c164d40eee98e0c18fd989c49669e85fbe84a23
+8748d637ba693a5687408a5316580acc0138b67b
+60bcf37512e4d7fcbe4a836094b583f90034baaf
+fd11f78440f42cb9cada05e0b3a483f9aec09e01
+```
+
+Historical pull request subjects included skill-security preflight, MCP tool execution security, Agent Bridge tool-boundary integration and cross-repository Agent Bridge consumption.
+
+## **90. Authoritative runtime integration**
+
+Recovered implementation names include:
+
+```plaintext
+AuthoritativeRuntimeAdapter
+RequirementsEngine
+ProgrammeRunner
+AuthoritativeToolExecutor
+AtomicToolExecutor
+JsonExecutionStore
+BudgetService
+```
+
+Recovered development endpoints:
+
+```plaintext
+POST /api/programme/task
+GET  /api/readiness
+GET  /api/recovery
+/app#dev
+```
+
+The programme task endpoint was described as development-token protected, idempotent and restricted to the `programme-offline` workflow.
+
+The receiving AI must locate these components, inspect their actual implementation and preserve useful functionality during migration into Aetherius ONE.
+
+## **91. Original requirements programme**
+
+The historical programme contains 620 INF requirements.
+
+Historical requirement count
+
+# **620**
+
+Reported independently completed
+
+# **0 / 620**
+
+Earlier implementation crosswalk checkpoint
+
+## **19 / 620**
+
+3.06% mapped
+
+Historical figures only. The current mapping and completion counts require a new repository audit.
+
+Recovered partially mapped requirements include INF-003, INF-011, INF-070, INF-071, INF-081, INF-096, INF-101, INF-119, INF-122 and INF-136.
+
+Recovered bounded work packages include INF-018, INF-019, INF-047, INF-049, INF-064, INF-067, INF-071, INF-081, INF-140, INF-296 and INF-357.
+
+Several packages passed deterministic, non-executable validation and entered independent review. That does not establish full functional implementation.
+
+Recovered checkpoint path:
+
+```plaintext
+requirements-state/checkpoint-delegated-batch2.json
+```
+
+The original 620 requirements must be preserved. Newly recovered requirements must be added through controlled registration rather than silently replacing or artificially limiting the existing programme to 620 items.
+
+## **92. G19 independent review**
+
+Recovered review identifier:
+
+```plaintext
+G19-IR-001
+```
+
+Recovered handover path:
+
+```plaintext
+docs/g19/G19-REVIEW-HANDOVER.json
+```
+
+Recovered branches:
+
+```plaintext
+review/g19-evidence
+fix/wp-g19-f008-001
+```
+
+Reported findings:
+
+| Finding                 | Recovered status                                     |
+| ----------------------- | ---------------------------------------------------- |
+| Resource handling       | Context-managed reads added                          |
+| Project engine warnings | Five read-side sites addressed                       |
+| Module isolation        | 67 modules executed; one non-zero result             |
+| G19-F012                | Double-lease race condition reproduced               |
+| G19-F012 fix            | Locking around read methods applied                  |
+| G19-F013                | Stale imported class diagnostic corrected            |
+| G19-F009                | Structured evidence adapter qualification incomplete |
+
+Relevant files include:
+
+```plaintext
+programme_completion.py
+requirements_engine.py
+assess.py
+project_engine.py
+harness/evidence.py
+harness/tests/test_f012_snapshot_isolation.py
+```
+
+The structured evidence adapter historically reported 429 tests, with 415 passes, two failures and 12 errors, alongside two load errors. This diverged from the ordinary discovery result of 452 passing tests.
+
+The discrepancy must be investigated and reconciled before accepting the structured adapter as authoritative.
+
+## **93. Genesis model historical checkpoints**
+
+Recovered historical local development environment:
+
+| Component                | Previously reported value |
+| ------------------------ | ------------------------- |
+| Computer                 | Dell Precision T1500      |
+| Processor                | Intel Core i7-870         |
+| Memory                   | 16 GB                     |
+| Graphics                 | GTX 1050 Ti, 4 GB         |
+| Python                   | 3.14.7                    |
+| PyTorch                  | 2.14.1+cpu                |
+| NumPy                    | 2.5.4                     |
+| Corpus size              | 1,048,689 bytes           |
+| Corpus documents         | 3,024                     |
+| Validation cross-entropy | 5.63 → 4.87               |
+
+Historical model recovery reports indicated that checkpoints loaded and the tokenizer and training dataset were present.
+
+Outstanding issues included GGUF export errors, reported tool-call accuracy of 0%, and reconciliation of Benchmark Lab and DataForge modules.
+
+These are historical observations requiring reproduction, not current benchmark results.
+
+## **94. Genesis repository qualification**
+
+A previous Genesis checkpoint identified commit `24ad3af` and GitHub Actions run `49134963326`, reportedly passing 18 jobs across Linux, macOS and Windows.
+
+This was described as a hosted baseline qualification, not native OS release qualification or physical-device verification.
+
+## **95. Migration and consolidation checkpoint**
+
+The latest recovered consolidation information identified five primary project groups, with Pi-Agent and IDE-Workspace intended to be absorbed into Aetherius ONE.
+
+Historical migration blockers included:
+
+- Native Git verification reported passing for five of six sources.
+- IDE-Workspace verification remained pending.
+- Migration requirements MIG-023 through MIG-031 remained outstanding.
+- Durable Git bundle retention required verification.
+- Credential exposure concerns required resolution.
+- Exact Git object verification remained necessary.
+- Git LFS and submodule validation remained necessary.
+- Pull requests numbered #4, #10 and #1 were reported pending in their respective repository contexts.
+- LedgerLands licensing remained unresolved.
+- No deletion of the five relevant repositories had been reported.
+- Independent G19 completion remained at 0/620.
+
+Do not assume these blockers are still unchanged. Inspect current repository state before proceeding.
+
+## **96. Execution environment constraints**
+
+Historical development has used desktop computers, Windows, local AI models, GitHub Codespaces, GitHub Actions and iPad-based development.
+
+The recent iPad workflow included Working Copy, Pi, Hermes, a-Shell, iSH, Pyto, Scriptable and Swift Playgrounds.
+
+Development infrastructure should support browser-based and tablet-based control without requiring a permanently connected desktop.
+
+Remote workers, Codespaces, cloud sandboxes and local execution hosts must remain interchangeable through the execution-target abstraction.
+
+# **PART 14 — Cross-project integration requirements**
+
+## **97. Mandatory integration matrix**
+
+| Source              | Destination                | Integration purpose                |
+| ------------------- | -------------------------- | ---------------------------------- |
+| Genesis             | Aetherius OS               | Native intelligence                |
+| Genesis             | Aetherius ONE              | Cognitive orchestration            |
+| Genesis             | Agent Bridge               | Controlled tool execution          |
+| Genesis             | MAT                        | Scientific reasoning and knowledge |
+| Aetherius ONE       | Agent Bridge               | Provider-independent execution     |
+| Aetherius ONE       | Aetherius OS               | Native engineering workspace       |
+| Aetherius ONE       | MAT                        | Scientific development environment |
+| Agent Bridge        | External services          | Authorised interoperability        |
+| MAT                 | Genesis                    | Structured scientific evidence     |
+| MAT                 | CAD and simulation engines | Materials and engineering design   |
+| Aetherius OS        | Application ecosystem      | Shared system services             |
+| Aetherius OS        | Hardware                   | Native and virtual device access   |
+| Hive Mind           | Execution harness          | Multi-agent task execution         |
+| Model runtime       | Compute bridge             | Heterogeneous inference            |
+| Research engine     | Permanent registries       | Knowledge preservation             |
+| Requirements engine | Testing infrastructure     | Traceable acceptance               |
+| Evidence engine     | Independent reviewers      | Verification                       |
+| Security substrate  | All components             | Authority and isolation            |
+
+Each integration requires a versioned interface, input and output schemas, authentication, authorisation, error handling, compatibility testing and evidence of real execution.
+
+## **98. Shared system contracts**
+
+Define and reconcile common contracts for identity, agents, models, tools, tasks, workflows, events, execution targets, artifacts, evidence, requirements, permissions, budgets, credentials, devices, applications, datasets, knowledge records, scientific claims, experiments, deployments and recovery.
+
+Avoid independently implementing incompatible versions of the same shared contract across multiple repositories.
+
+## **99. Backup and recovery**
+
+The original Genesis vision requires backup-of-backup continuity.
+
+Preserve:
+
+- Canonical Genesis identity.
+- Model checkpoints.
+- Memory.
+- Personalisation.
+- Learned skills.
+- Worker state.
+- Active missions.
+- Task history.
+- Lineage.
+- Cryptographic keys.
+- Recovery instructions.
+- Research registries.
+- Source repositories.
+- Git history.
+- Build artifacts.
+- Datasets.
+- Evidence.
+- Configuration.
+- Architecture decisions.
+- Application data.
+- Independently verified backup copies.
+
+Restoration must be tested, not merely documented.
+
+## **100. Sustainability and resource efficiency**
+
+All projects should prioritise efficient computation, local-first execution, low-bit models, adaptive resource allocation, energy-aware scheduling, hardware reuse, modular replacement, repairability, sustainable materials, circular manufacturing, reduced unnecessary network traffic, efficient storage and minimisation of redundant workloads.
+
+Record computational cost, energy consumption, storage requirements, performance and environmental trade-offs where measurable.
+
+# **PART 15 — Additional completeness and gap-analysis requirements**
+
+The following are complementary engineering coverage areas that should be checked alongside the recovered historical requirements. They are included to prevent important infrastructure from being overlooked, not as a claim that every item was explicitly discussed in earlier conversations.
+
+## **101. Additional infrastructure coverage**
+
+| Area                        | Required investigation                             |
+| --------------------------- | -------------------------------------------------- |
+| Firmware                    | BIOS, UEFI, embedded controllers, device firmware  |
+| Hardware architecture       | x86-64, ARM, RISC-V and experimental architectures |
+| Distributed systems         | Consensus, replication, partition tolerance        |
+| Data governance             | Retention, residency, access and deletion          |
+| Observability               | Logs, metrics, traces and alerts                   |
+| High availability           | Failover, redundancy and recovery                  |
+| Accessibility               | WCAG, assistive technologies and inclusive design  |
+| Internationalisation        | Languages, currencies, units and localisation      |
+| Legal compliance            | Licensing, privacy, consumer protection            |
+| Software supply chain       | SBOM, signatures, dependency provenance            |
+| Developer ecosystem         | SDKs, APIs, documentation and extensions           |
+| Enterprise management       | Device management, policy and deployment           |
+| Education management        | Institutions, classrooms and learning records      |
+| Healthcare interoperability | Appropriate standards and privacy boundaries       |
+| Scientific reproducibility  | Experimental metadata and replication              |
+| Hardware certification      | Compatibility, safety and regulatory testing       |
+| Release engineering         | Reproducible builds, packaging and distribution    |
+| Long-term maintenance       | Support windows, deprecation and migrations        |
+| Human factors               | Usability, ergonomics and cognitive accessibility  |
+| AI governance               | Model oversight, evaluation and accountability     |
+| Data portability            | Open formats, export and migration                 |
+| Open standards              | Interoperability and vendor independence           |
+
+## **102. Required final programme reports**
+
+The receiving AI must produce measurable engineering reports rather than unsupported completion estimates.
+
+Reports should include the following counts and coverage measures:
+
+- Total recovered conversations and source documents.
+- Total registered research sources.
+- Total recovered requirements.
+- Total unique requirements.
+- Total duplicate requirements.
+- Total specified requirements.
+- Total dependency-resolved requirements.
+- Total mapped requirements.
+- Total implemented requirements.
+- Total integrated requirements.
+- Total functionally tested requirements.
+- Total independently verified requirements.
+- Total blocked requirements.
+- Total missing components.
+- Total unconnected interfaces.
+- Total placeholder implementations.
+- Total unqualified external integrations.
+- Total security findings.
+- Total unresolved licensing issues.
+- Total supported and qualified platforms.
+- Total qualified physical devices.
+- Total outstanding research hypotheses.
+- Total unresolved architectural decisions.
+
+The percentage complete must be calculated against clearly defined acceptance criteria and the current registered scope.
+
+# **PART 16 — Final instruction to inject into the receiving AI**
+
+Copy the following instruction after the preceding knowledge baseline.
+
+# Genesis and Aetherius — Master Engineering Execution Directive
+
+Treat all preceding information as the recovered historical knowledge baseline for my Genesis and Aetherius ecosystem.
+
+Your objective is to recover, reconcile, register, implement, connect, test, optimise and independently verify the complete ecosystem across my authorised GitHub repositories.
+
+The five primary project groups are:
+
+1. Genesis.
+2. Aetherius OS.
+3. Aetherius ONE.
+4. Agent Bridge.
+5. MAT / Codex.
+
+Genesis-Model belongs within the Genesis intelligence architecture. Pi-Agent and IDE-Workspace capabilities are to be reconciled and absorbed into Aetherius ONE, preserving useful implementations, provenance and recoverability.
+
+Genesis must retain its native Hive Mind and remain the default primary orchestrator whenever active unless I explicitly select another orchestrator. Aetherius ONE must also have its own independent provider-neutral Hive Mind.
+
+Do not treat this knowledge baseline as a replacement for existing repository specifications, historical conversations, research files or permanent registries.
+
+## Phase 1 — Recover and audit
+
+Inspect all authorised primary repositories, predecessor repositories, relevant forks, branches, commits, pull requests, issues, documentation, datasets, model files, build files, test files, configuration files, registries and evidence artifacts.
+
+Recover all useful historical implementations and architectural decisions.
+
+Inspect any additional Genesis and iPad project conversation exports and research documents made available to you.
+
+Determine what has already been implemented, what is partially implemented, what is disconnected, what is simulated, what is missing, what has failed and what requires independent verification.
+
+## Phase 2 — Register and reconcile
+
+Map every recovered mechanism, function, feature, capability, component, application, service, interface, model, agent, skill, research finding and engineering requirement into the existing permanent registries.
+
+Preserve the original 620 INF requirements and their permanent IDs.
+
+Register additional requirements discovered through historical recovery and research.
+
+Do not create duplicate requirements or incompatible replacement architectures.
+
+Identify dependencies, ownership, acceptance criteria, security controls, evidence requirements and implementation targets.
+
+## Phase 3 — Research and architecture
+
+Compare the projects against relevant established operating systems, AI platforms, development environments, scientific software, application ecosystems and emerging technologies.
+
+Investigate conventional, unconventional, historical and emerging research without conflating hypotheses with established evidence.
+
+Select appropriate technologies based on reproducible evidence, performance, interoperability, security, sustainability, licensing and practical engineering constraints.
+
+Produce versioned architectural decisions.
+
+## Phase 4 — Implement and integrate
+
+Complete the existing foundations before unnecessarily rebuilding them.
+
+Implement missing functionality and connect all relevant components through verified interfaces.
+
+Support local, cloud, edge, offline, distributed, virtualised and physical execution where appropriate.
+
+Build native operating system capabilities, AI cognition, model infrastructure, execution harnesses, application services, scientific systems and heterogeneous compute mechanisms according to their actual dependencies.
+
+Preserve clear boundaries between Genesis, Aetherius OS, Aetherius ONE, Agent Bridge and MAT.
+
+## Phase 5 — Test and independently verify
+
+Execute real functional tests wherever authorised infrastructure is available.
+
+Use simulations and mocks only where appropriate, and clearly label them.
+
+Perform regression testing, integration testing, end-to-end testing, security testing, performance testing, recovery testing, cross-platform testing and independent acceptance testing.
+
+Do not declare a requirement complete because documentation, scaffolding, a mock interface or a passing unrelated test exists.
+
+Every completed requirement must have traceable implementation and verification evidence.
+
+## Phase 6 — Continuous engineering
+
+Continuously execute the adaptive engineering loop:
+
+RECOVER → DISCOVER → INVENTORY → RECONCILE → PLAN → RESEARCH → COMPARE → SPECIFY → RESOLVE → DESIGN → SIMULATE → BUILD → INTEGRATE → TEST → DOUBLE-CHECK → REFINE → RETEST → BENCHMARK → SECURITY SCAN → VERIFY → INDEPENDENT REVIEW → COMMIT → PUSH → VERIFY CI → CHECKPOINT → LEARN → ADVANCE → REPEAT.
+
+Continue through authorised work without unnecessary pauses.
+
+When blocked, investigate alternatives, record the blocker, preserve the current checkpoint and advance other dependency-ready work.
+
+Respect all authorisation boundaries. Do not incur additional paid expenditure, delete repositories, expose secrets, perform destructive migrations, deploy production systems or merge into protected branches without the applicable authorisation.
+
+Publish clean, verified development work to authorised development branches.
+
+Maintain accurate programme-wide progress reports and permanent evidence.
+
+The final objective is not merely to create software files. It is to produce a fully connected, maintainable, secure, functional, scalable and independently verified computing ecosystem that fulfils the original Genesis and Aetherius vision.
+
+Begin by establishing the actual current repository state and reconciling this knowledge baseline against the existing canonical requirements and architecture. Do not assume that historical progress reports represent the current state.
+
+# **Coverage and remaining work**
+
+This consolidated knowledge injection contains **102 major engineering and research sections**, covering the five primary project groups, historical predecessors, application ecosystems, scientific research, experimental computing architectures, autonomous engineering and recovered development checkpoints.
+
+It should serve as the **Genesis Master Knowledge Baseline**, but not as a final exhaustive requirement registry.
+
+There are still important limitations:
+
+- I have not retrieved a verbatim transcript of every Genesis project conversation.
+- Historical video transcripts, attachments, research documents, mathematical derivations and source-code blocks have not all been recovered.
+- The current GitHub repository contents and latest commits have not been independently inspected during this response.
+- Some additional engineering coverage and technology candidates have been introduced to improve completeness. They are proposals requiring reconciliation, not previously approved architectural decisions.
+- The 102 sections contain numerous individual requirements that still need to be decomposed into atomic, permanently identified, testable records.
+
+**Do not discard the original Genesis conversations after injecting this information.** They remain important source material for recovering exact specifications, original theories, research references, experiments and decisions that may not yet be represented in the master registry.
