@@ -19,16 +19,23 @@ import time
 import urllib.request
 from typing import Any
 
-# Agent Bridge imports (consumer-owned, no service bootstrap).
-import sys as _sys
-_sys.path.insert(0, "C:/Users/jpowe/Desktop/Projects/Agent-Bridge")
-from tools.registry import ToolRegistry as _ABRegistry  # noqa: E402
-from tools.phase4_adapter import ensure_phase4_registered  # noqa: E402
-from tools.router import ToolRouter  # noqa: E402
+# Agent Bridge imports (optional, consumer-owned, no service bootstrap).
+try:
+    from tools.registry import ToolRegistry as _ABRegistry  # noqa: E402
+    from tools.phase4_adapter import ensure_phase4_registered  # noqa: E402
+    from tools.router import ToolRouter  # noqa: E402
+except ImportError:  # Agent-Bridge is an optional dependency.
+    _ABRegistry = None  # type: ignore[assignment]
+    ensure_phase4_registered = None  # type: ignore[assignment]
+    ToolRouter = None  # type: ignore[assignment]
 
 # Genesis imports.
 from .tools import ToolContext, ToolRegistry, ToolResult, ToolSpec  # noqa: E402
-from .agent import Backend  # noqa: E402
+
+try:
+    from .agent import Backend  # noqa: E402
+except ImportError:  # .agent is optional; AetheriusBackend must not require it.
+    Backend = None  # type: ignore[assignment]
 
 
 MODEL = "qwen3.5:0.8b"
@@ -71,6 +78,11 @@ class AgentBridgeToolExecutor:
 
     def __init__(self, agent_id="genesis-test-agent"):
         self.agent_id = agent_id
+        if _ABRegistry is None or ensure_phase4_registered is None or ToolRouter is None:
+            raise RuntimeError(
+                "Agent-Bridge optional dependency is not installed; "
+                "AgentBridgeToolExecutor requires the 'agent_bridge' package."
+            )
         self.ab_reg = _ABRegistry()
         self._registered = ensure_phase4_registered(self.ab_reg)
         self.router = ToolRouter(self.ab_reg)
