@@ -15,3 +15,4 @@ jobs:
       - run: python scripts/index_historical_handoffs.py
       - run: python tests/test_historical_handoff_index.py
       - run: python -m unittest tests.test_canonical_direction tests.test_runtime_integration
+      - run: python -m unittest tests.test_aetherius_bridge_optional

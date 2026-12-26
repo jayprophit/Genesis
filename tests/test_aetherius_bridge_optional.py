@@ -28,6 +28,21 @@ class TestAetheriusBridgeOptional(unittest.TestCase):
         second = importlib.import_module("genesis_model.aetherius_bridge")
         self.assertIs(first, second)
 
+
+    def test_executor_raises_clear_runtime_error_when_agent_bridge_absent(self):
+        module = importlib.import_module("genesis_model.aetherius_bridge")
+        try:
+            executor = module.AgentBridgeToolExecutor()
+        except RuntimeError as exc:
+            message = str(exc).lower()
+            self.assertTrue(
+                any(word in message for word in ("dependency", "unavailable", "install", "not installed")),
+                "RuntimeError must explain missing optional dependency: %r" % (message,),
+            )
+        else:
+            # If the optional dependency is installed in an environment, construction may succeed.
+            self.assertIsNotNone(executor)
+
     def test_source_has_no_windows_path_or_path_insert(self):
         module = importlib.import_module("genesis_model.aetherius_bridge")
         source = inspect.getsource(module)
