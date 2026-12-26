@@ -1,0 +1,345 @@
+"""Genesis canonical runtime integration.
+
+Connects the existing native modules without duplicating them:
+identity, layered/graph memory, metacognition, native Hive Mind / Singular Mind,
+Smart Mesh worktree leases, tools, low-bit codecs, organism interoception,
+persistent/embodied world simulation, protocol bridge and Ghost self-model.
+
+Runs with the Python standard library. Torch-backed model inference is optional
+and invoked only through the existing GenesisAgent/GenesisModelBackend path when
+available; the runtime never labels scripted control flow as trained inference.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import time
+from typing import Any
+
+from .advanced_sim import LIFConnectome
+from .communication_bridge import LoopbackBus, make_envelope
+from .embodied_world import EmbodiedWorld
+from .ghost import Ghost
+from .hybrid_memory import HybridGraphMemory
+from .identity import PersistentIdentity
+from .lowbit_codec import (
+    BinaryCodec, FourBitCodec, PatternCodec, TernaryCodec, benchmark_synthetic,
+)
+from .memory_layers import LayeredMemoryStore
+from .metacognition import (
+    ReflectionLog, detect_contradictions, should_abstain,
+)
+from .native_hive import (
+    Fact, NativeHiveMind, Preflight, Role, RoleRegistry, SmartMesh, Specialist, Task,
+)
+from .organism_sim import DigitalOrganism
+from .platform_services import EventBus
+from .tools import ToolContext, default_registry
+from .world_sim import PersistentWorld
+
+
+class RuntimeIntegrationError(ValueError):
+    pass
+
+
+def _canonical(value: Any) -> str:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
+
+def _digest(value: Any) -> str:
+    return "sha256:" + hashlib.sha256(_canonical(value).encode("utf-8")).hexdigest()
+
+
+class GenesisRuntime:
+    def __init__(self, root: str | os.PathLike[str], *, owner: str = "owner",
+                 identity: PersistentIdentity | None = None, memory: LayeredMemoryStore | None = None):
+        self.root = Path(root)
+        self.root.mkdir(parents=True, exist_ok=True)
+        self.workspace = self.root / "workspace"
+        self.workspace.mkdir(exist_ok=True)
+        self.identity_path = self.root / "identity.json"
+        self.ghost_path = self.root / "ghost.json"
+        self.graph_path = self.root / "graph_memory.json"
+        if identity is not None:
+            self.identity = identity
+        elif self.identity_path.exists():
+            self.identity = PersistentIdentity.load(json.loads(self.identity_path.read_text(encoding="utf-8")))
+        else:
+            self.identity = PersistentIdentity.create(owner, {
+                "runtime_schema": "genesis.runtime/1",
+                "protected_fields": ["core_values"],
+                "core_values": ["evidence-first", "preserve-provenance"],
+                "cycles": 0,
+            })
+        if memory is not None:
+            self.memory = memory
+        else:
+            self.memory = LayeredMemoryStore(str(self.root / "memory.sqlite3"))
+        self.graph = HybridGraphMemory()
+        if self.graph_path.exists():
+            self._load_graph(json.loads(self.graph_path.read_text(encoding="utf-8")))
+        if self.ghost_path.exists():
+            self.ghost = Ghost.restore(json.loads(self.ghost_path.read_text(encoding="utf-8")), self.identity)
+        else:
+            self.ghost = Ghost(self.identity)
+        self.roles = RoleRegistry()
+        self.roles.register(Role("engineer-1", {"engineering"}, "engineer"))
+        self.roles.register(Role("researcher-1", {"research"}, "researcher"))
+        self.roles.register(Role("critic-1", {"review"}, "critic"))
+        self.hive = NativeHiveMind(self.roles, Preflight(required=["local_model"]))
+        self.hive.register_specialist(Specialist("engineer-1", "engineer-1", "local", {"engineering"}, {"workspace"}))
+        self.hive.register_specialist(Specialist("critic-1", "critic-1", "local", {"review"}, {"review"}))
+        self.smart_mesh = SmartMesh()
+        self.organism = DigitalOrganism()
+        self.world = PersistentWorld(8, 8)
+        self.world.add_agent("genesis", 1, 1, energy=10.0)
+        self.world.add_object("signal", 3, 1, "resource")
+        self.embodied = EmbodiedWorld(10.0, 10.0, dt=0.05)
+        self.embodied.add_body("probe", 1.0, 0.1, (2.0, 2.0), max_force_n=5.0)
+        self.embodied.add_obstacle("target", (4.0, 2.0), 0.25)
+        self.connectome = LIFConnectome(n_neurons=4)
+        self.reflections = ReflectionLog()
+        self.event_bus = EventBus()
+        self.graph_counter = 0
+
+    # ----- persistence helpers -----
+    def _load_graph(self, data: dict[str, Any]) -> None:
+        if not isinstance(data, dict) or data.get("schema") != "genesis.graph_memory/1":
+            raise RuntimeIntegrationError("malformed graph memory")
+        for rec in data.get("records", []):
+            self.graph.add(rec["id"], rec["text"], rec.get("tags"), rec.get("importance", 1.0))
+        for link in data.get("links", []):
+            self.graph.link(link["src"], link["dst"], link["relation"])
+        self.graph_counter = len(self.graph.records)
+
+    def _graph_payload(self) -> dict[str, Any]:
+        records = [{"id": r.id, "text": r.text, "tags": list(r.tags), "importance": r.importance}
+                   for _, r in sorted(self.graph.records.items())]
+        links = [{"src": rid, "dst": dst, "relation": rel}
+                 for rid, r in sorted(self.graph.records.items())
+                 for rel, dsts in sorted(r.links.items()) for dst in sorted(dsts)]
+        return {"schema": "genesis.graph_memory/1", "records": records, "links": links}
+
+    def _save(self) -> None:
+        self.identity_path.write_text(json.dumps(self.identity.export(), indent=2, sort_keys=True), encoding="utf-8")
+        self.graph_path.write_text(json.dumps(self._graph_payload(), indent=2, sort_keys=True), encoding="utf-8")
+        self.ghost_path.write_text(json.dumps(self.ghost.export(), indent=2, sort_keys=True), encoding="utf-8")
+
+    def close(self) -> None:
+        self._save()
+        self.memory.close()
+
+    # ----- native runtime operations -----
+    def ingest(self, content: str, *, source: str, kind: str = "claim",
+               confidence: float = 0.5, tags: list[str] | None = None,
+               evidence: list[str] | None = None, record_id: str | None = None) -> dict[str, Any]:
+        item = self.memory.add(content, source=source, layer="L0", kind=kind,
+                               confidence=confidence, evidence=evidence)
+        self.graph_counter += 1
+        gid = record_id or "g-%04d" % self.graph_counter
+        rec = self.graph.add(gid, content, tags=tags or [], importance=max(0.1, confidence * 10.0))
+        return {"memory_id": item.id, "memory_layer": item.layer, "graph_id": rec.id,
+                "source": item.source, "source_hash": item.source_hash}
+
+    def link_memory(self, src: str, dst: str, relation: str = "related") -> dict[str, Any]:
+        self.graph.link(src, dst, relation)
+        return {"src": src, "dst": dst, "relation": relation, "edges": self.graph.stats()["edges"]}
+
+    def recall(self, query: str, *, k: int = 5) -> dict[str, Any]:
+        stored = self.memory.search(query, limit=k)
+        graph_hits = self.graph.search(query, k=k)
+        return {"query": query,
+                "layered": [{"id": x.id, "layer": x.layer, "content": x.content,
+                             "confidence": x.confidence, "source": x.source} for x in stored],
+                "graph": graph_hits,
+                "abstain": should_abstain(max((x.confidence for x in stored), default=0.0))}
+
+    def reflect(self, decision: str, confidence: float, correct: bool, notes: str = "") -> dict[str, Any]:
+        entry = self.reflections.add(decision, confidence, correct, notes)
+        return {"decision": entry.decision, "summary": self.reflections.summary(),
+                "issues": self.reflections.adversarial_review()}
+
+    def contradictions(self, claims: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        return detect_contradictions(claims)
+
+    def execute_tool(self, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+        registry = default_registry()
+        result = registry.call(name, arguments, ToolContext(workspace=self.workspace, allow_network=False))
+        return result.to_dict()
+
+    def lowbit_roundtrip(self, *, ternary: list[int] | None = None,
+                         binary: list[int] | None = None, four: list[int] | None = None) -> dict[str, Any]:
+        ternary = ternary if ternary is not None else [-1, 0, 1, 1, 0, -1, 1, 0, -1, 0]
+        binary = binary if binary is not None else [-1, 1, 1, -1, 0xFF and 1, -1, 1, -1]
+        four = four if four is not None else [0, 1, 7, 15, 8, 2, 4, 9]
+        t_bytes = TernaryCodec.pack(ternary)
+        b_bytes = BinaryCodec.pack(binary)
+        q_bytes = FourBitCodec.pack(four)
+        pattern = PatternCodec(block_size=4, codebook_size=15)
+        p_bytes, codebook = pattern.encode(ternary)
+        return {
+            "ternary_lossless": TernaryCodec.unpack(t_bytes) == ternary,
+            "binary_lossless": BinaryCodec.unpack(b_bytes) == binary,
+            "four_bit_lossless": FourBitCodec.unpack(q_bytes) == four,
+            "pattern_lossless": pattern.decode(p_bytes) == ternary,
+            "pattern_codebook_entries": len(codebook),
+            "ternary_bytes": len(t_bytes), "binary_bytes": len(b_bytes),
+            "four_bit_bytes": len(q_bytes), "pattern_bytes": len(p_bytes),
+        }
+
+    def lowbit_benchmark(self, n: int = 4096) -> dict[str, Any]:
+        return benchmark_synthetic(n=n, seed=7)
+
+    def protocol_roundtrip(self, payload: dict[str, Any] | None = None) -> dict[str, Any]:
+        bus = LoopbackBus()
+        received: list[dict[str, Any]] = []
+        bus.register("genesis", lambda env: (received.append(env) or {"status": "handled"}))
+        env = make_envelope(sender="runtime", receiver="genesis",
+                            payload=payload or {"kind": "self-check", "tick": self.organism.state.tick},
+                            language="atsm", performative="inform",
+                            evidence_refs=["identity:" + self.identity.current.hash])
+        send = bus.send(env)
+        return {"send_status": send.get("status"), "received": len(received),
+                "message_id": env["message_id"], "content_hash": env["content_hash"]}
+
+    def observe_ghost(self, extra: dict[str, Any] | None = None) -> dict[str, Any]:
+        snapshot = {
+            "identity_head": self.identity.current.hash,
+            "memory": self.memory.stats(),
+            "graph": self.graph.stats(),
+            "organism": self.organism.interoception(),
+            "world": {"tick": self.world.state.tick, "agents": len(self.world.state.agents)},
+            "embodied_tick": self.embodied.tick,
+            "connectome_steps": self.connectome.steps,
+        }
+        trace = self.ghost.observe(
+            self.identity,
+            memory_state={"stats": self.memory.stats(), "graph": self.graph.stats()},
+            interoception=self.organism.interoception(),
+            world_state=self.world.state.snapshot(),
+            extra=extra or {},
+        )
+        if not self.ghost.verify(self.identity):
+            raise RuntimeIntegrationError("ghost verification failed after observation")
+        return {"sequence": trace.sequence, "trace_hash": trace.trace_hash,
+                "identity_head": trace.identity_head, "snapshot_digest": _digest(snapshot)}
+
+    def run_cycle(self, goal: str, *, confidence: float = 0.9, correct: bool = True,
+                  actuator_force: tuple[float, float] = (0.5, 0.0)) -> dict[str, Any]:
+        cycle = int(self.identity.current.state.get("cycles", 0)) + 1
+        available = self.hive.preflight_check({"local_model": True, "workspace": True})
+        if not available.get("ok"):
+            raise RuntimeIntegrationError("hive preflight failed: " + ",".join(available.get("failures", [])))
+        task_id = "cycle-%d" % cycle
+        self.hive.tasks.add(Task(task_id, goal, "engineering"))
+        self.hive.tasks.claim(task_id, "engineer-1")
+        self.identity.update({"cycles": cycle}, "runtime cycle %d" % cycle)
+        self.hive.tasks.complete(task_id, {"goal": goal, "identity_head": self.identity.current.hash})
+        self.hive.blackboard.publish(Fact(
+            key="last_goal", value=goal, source="runtime", agent="engineer-1",
+            task_id=task_id, revision=self.identity.current.hash, confidence=confidence))
+        lease = self.smart_mesh.acquire("workspace/cycle", "engineer-1", "lease-%d" % cycle, ttl=60)
+        review = self.hive.independent_review("engineer-1", "critic-1", {"task": task_id})
+        self.smart_mesh.release("workspace/cycle", "engineer-1")
+        ingest = self.ingest("cycle %d goal: %s" % (cycle, goal), source="runtime/cycle",
+                             kind="event", confidence=confidence,
+                             tags=["cycle"], evidence=[task_id, self.identity.current.hash])
+        reflection = self.reflect(goal, confidence, correct, "runtime cycle %d" % cycle)
+        organism = self.organism.step(compute_load=0.5)
+        world = self.world.step({"genesis": "east" if cycle % 2 else "west"})
+        embodied = self.embodied.step({"probe": actuator_force})
+        sensors = self.embodied.read_sensors(max_range_m=5.0)
+        spikes = self.connectome.step([1.0] + [0.0] * (self.connectome.n_neurons - 1))
+        self.event_bus.publish("runtime.cycle", {"cycle": cycle, "goal": goal}, sender="genesis")
+        ghost = self.observe_ghost({"cycle": cycle, "task_id": task_id})
+        self._save()
+        return {
+            "schema": "genesis.runtime-cycle/1", "cycle": cycle, "goal": goal,
+            "preflight": available, "task_id": task_id, "lease": lease, "review": review,
+            "ingest": ingest, "reflection": reflection, "organism": organism,
+            "world": world, "embodied": {"tick": self.embodied.tick, "events": embodied["events"],
+                "sensors_provenance": sensors["provenance"],
+                "forward_range_m": sensors["bodies"]["probe"]["range_forward_m"]},
+            "connectome": {"spikes": spikes, "steps": self.connectome.steps},
+            "events": len(self.event_bus.events), "ghost": ghost,
+        }
+
+    def run_agent(self, goal: str, responses: list[str]) -> dict[str, Any]:
+        """Run the existing torch-backed GenesisAgent control loop when available."""
+        try:
+            from .agent import GenesisAgent, ScriptedBackend
+        except Exception as exc:  # torch unavailable on a stdlib-only worker
+            raise RuntimeIntegrationError("torch-backed GenesisAgent unavailable: %s" % type(exc).__name__) from exc
+        agent = GenesisAgent(ScriptedBackend(responses), default_registry(),
+                             workspace=self.workspace, max_steps=4)
+        return agent.run(goal).to_dict()
+
+    def snapshot(self) -> dict[str, Any]:
+        return {
+            "schema": "genesis.runtime-snapshot/1",
+            "identity_id": self.identity.identity_id,
+            "identity_head": self.identity.current.hash,
+            "identity_verified": self.identity.verify(),
+            "cycles": int(self.identity.current.state.get("cycles", 0)),
+            "memory": self.memory.stats(),
+            "graph": self.graph.stats(),
+            "ghost_head": self.ghost.traces[-1].trace_hash if self.ghost.traces else None,
+            "ghost_verified": self.ghost.verify(self.identity),
+            "organism": self.organism.interoception(),
+            "world_tick": self.world.state.tick,
+            "embodied_tick": self.embodied.tick,
+            "embodied_digest": self.embodied.snapshot()["digest_sha256"],
+            "reflections": self.reflections.summary(),
+        }
+
+
+def demo(root: str | os.PathLike[str], *, owner: str = "owner") -> dict[str, Any]:
+    runtime = GenesisRuntime(root, owner=owner)
+    try:
+        ingested = runtime.ingest("Silicon has a calculated diamond-cubic density near 2330 kg/m3.",
+                                  source="mat/calculated", confidence=0.9, tags=["materials", "silicon"],
+                                  evidence=["MAT calculated result"])
+        linked = runtime.ingest("Diamond-cubic silicon has a lattice parameter near 543 pm.",
+                                source="mat/calculated", confidence=0.85, tags=["materials", "silicon"])
+        link = runtime.link_memory(ingested["graph_id"], linked["graph_id"], "supports")
+        recall = runtime.recall("silicon diamond cubic density silicon")
+        calc = runtime.execute_tool("calculator", {"expression": "28.0855 / 1000 * 8 / (6.02214076e23 * (543.1e-12)**3)"})
+        lowbit = runtime.lowbit_roundtrip()
+        protocol = runtime.protocol_roundtrip({"silicon_density_note": "calculated"})
+        cycle = runtime.run_cycle("Connect silicon calculation to Genesis runtime memory")
+        evidence = {
+            "schema": "genesis.runtime-demo/1",
+            "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "ingest": [ingested, linked], "link": link, "recall": recall,
+            "tool_calculator": calc, "lowbit": lowbit, "protocol": protocol,
+            "cycle": cycle, "snapshot": runtime.snapshot(),
+        }
+        evidence["evidence_digest"] = _digest(evidence)
+        return evidence
+    finally:
+        runtime.close()
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="genesis-runtime", description="Genesis integrated native runtime")
+    parser.add_argument("--root", default="runs/runtime")
+    parser.add_argument("--owner", default="owner")
+    parser.add_argument("--demo", action="store_true")
+    args = parser.parse_args(argv)
+    if args.demo:
+        out = demo(args.root, owner=args.owner)
+    else:
+        runtime = GenesisRuntime(args.root, owner=args.owner)
+        try:
+            out = runtime.snapshot()
+        finally:
+            runtime.close()
+    print(json.dumps(out, indent=2, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
