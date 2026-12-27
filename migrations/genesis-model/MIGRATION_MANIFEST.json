@@ -1,0 +1,145 @@
+{
+ "destination_repository": "jayprophit/Genesis",
+ "destination_root": "migrations/genesis-model",
+ "files": [
+  {
+   "bytes": 1182,
+   "dest_path": "migrations/genesis-model/.github/workflows/ci.yml",
+   "sha256": "d5c15634e3dd16154aa9fe71df543c511ec2ec815289bb5a58293d58d11c68fa",
+   "source_path": ".github/workflows/ci.yml"
+  },
+  {
+   "bytes": 1234,
+   "dest_path": "migrations/genesis-model/docs/ADVANCED_TOY_SIMULATORS.md",
+   "sha256": "b58223fbf8c0b033711a4e30df45bcaf191af7a524396139cc98c9be0d323e1a",
+   "source_path": "docs/ADVANCED_TOY_SIMULATORS.md"
+  },
+  {
+   "bytes": 8018,
+   "dest_path": "migrations/genesis-model/docs/AGENT-COMMUNICATION-BRIDGE.md",
+   "sha256": "e585e7effaa461cb54a969021353f87dc4f1cd643ad0b2e392677efcee80e6f3",
+   "source_path": "docs/AGENT-COMMUNICATION-BRIDGE.md"
+  },
+  {
+   "bytes": 6982,
+   "dest_path": "migrations/genesis-model/docs/FOUNDATION-MODULES.md",
+   "sha256": "9e495b9c800d7f2bb27c5169de07c425ae35503f80d2ec5f785b16a727583ba1",
+   "source_path": "docs/FOUNDATION-MODULES.md"
+  },
+  {
+   "bytes": 13028,
+   "dest_path": "migrations/genesis-model/docs/GENESIS_BITNET_VIRTUAL_ARCHITECTURE_HANDOFF.md",
+   "sha256": "262e798e738429eb1d3cabcb07f3f0dce3ff0280327a4293ad7dae68b795189e",
+   "source_path": "docs/GENESIS_BITNET_VIRTUAL_ARCHITECTURE_HANDOFF.md"
+  },
+  {
+   "bytes": 12682,
+   "dest_path": "migrations/genesis-model/docs/GENESIS_FULL_BUILD_PLAN.md",
+   "sha256": "ddf62f129ca88d7060db3b22a12dd90b7fab219cea7a563d5854430cac94bc6b",
+   "source_path": "docs/GENESIS_FULL_BUILD_PLAN.md"
+  },
+  {
+   "bytes": 1963,
+   "dest_path": "migrations/genesis-model/docs/GENESIS_HIVE_INTEGRATION.md",
+   "sha256": "02eee6f40167a9c3e731f2f0d1a9f6a969d2f05f78f80e12ec8adfe30e66ed2d",
+   "source_path": "docs/GENESIS_HIVE_INTEGRATION.md"
+  },
+  {
+   "bytes": 5666,
+   "dest_path": "migrations/genesis-model/docs/GENESIS_ORGANISM_MODEL_HUMAN.md",
+   "sha256": "94554d64297a467bfd5b1812572cb29fec43110a08b78bc8ea68323db6f311e0",
+   "source_path": "docs/GENESIS_ORGANISM_MODEL_HUMAN.md"
+  },
+  {
+   "bytes": 4316,
+   "dest_path": "migrations/genesis-model/tests/test_advanced_sim.py",
+   "sha256": "9fc9ec980f26aebf8eda366004bdff3d7672675c176259c561029c68feedd50d",
+   "source_path": "tests/test_advanced_sim.py"
+  },
+  {
+   "bytes": 2726,
+   "dest_path": "migrations/genesis-model/tests/test_agent_approval.py",
+   "sha256": "7488ae7a5b2f694d821ea4ca5c0f04e8c480547bfa69326ba992f9c5c74075d1",
+   "source_path": "tests/test_agent_approval.py"
+  },
+  {
+   "bytes": 7428,
+   "dest_path": "migrations/genesis-model/tests/test_communication_bridge.py",
+   "sha256": "17b4f81e21fc3bfeb48980695322722422ee15bf7989ddf9f00af0d93fd7d747",
+   "source_path": "tests/test_communication_bridge.py"
+  },
+  {
+   "bytes": 2077,
+   "dest_path": "migrations/genesis-model/tests/test_coordination.py",
+   "sha256": "b008fda0e53f448a36340cce8bfe9023957ecbbc90dfaa4502f51444a2e722ba",
+   "source_path": "tests/test_coordination.py"
+  },
+  {
+   "bytes": 4725,
+   "dest_path": "migrations/genesis-model/tests/test_hive_knowledge.py",
+   "sha256": "7cdde8d31e8da0775614e2c933be4d11ed514f30801110f93aee972920bf5662",
+   "source_path": "tests/test_hive_knowledge.py"
+  },
+  {
+   "bytes": 2807,
+   "dest_path": "migrations/genesis-model/tests/test_hybrid_memory.py",
+   "sha256": "150c97b4a35b33ffed507482d21d32642c92d62e3173b03eaa7c41cb47dd1070",
+   "source_path": "tests/test_hybrid_memory.py"
+  },
+  {
+   "bytes": 2598,
+   "dest_path": "migrations/genesis-model/tests/test_identity.py",
+   "sha256": "ffa2ce84c79615eff84606b03898f7ddd5b09e0bda9622da378d3f29b19bf72f",
+   "source_path": "tests/test_identity.py"
+  },
+  {
+   "bytes": 2129,
+   "dest_path": "migrations/genesis-model/tests/test_lowbit_codec.py",
+   "sha256": "aa1e306301108165d044e8828f38002bff4b3aeb7b872920d53fb5cb2ad6a491",
+   "source_path": "tests/test_lowbit_codec.py"
+  },
+  {
+   "bytes": 1885,
+   "dest_path": "migrations/genesis-model/tests/test_lowbit_layers.py",
+   "sha256": "b2372e5ede86761ae2b60675330f9ba2d937951a0332f0f3da6f96d3008307bc",
+   "source_path": "tests/test_lowbit_layers.py"
+  },
+  {
+   "bytes": 3177,
+   "dest_path": "migrations/genesis-model/tests/test_memory_layers.py",
+   "sha256": "ed9d9f66a6222fba147b23acca9fe7c1f444179ede21c418f88b001b578e362a",
+   "source_path": "tests/test_memory_layers.py"
+  },
+  {
+   "bytes": 2093,
+   "dest_path": "migrations/genesis-model/tests/test_metacognition.py",
+   "sha256": "282c7a38e7508b0e6456b1deee7c18629bc2d616424896200b4c5b754f98f0fa",
+   "source_path": "tests/test_metacognition.py"
+  },
+  {
+   "bytes": 2084,
+   "dest_path": "migrations/genesis-model/tests/test_organism_sim.py",
+   "sha256": "69dcc309946e666f0a647651b5b4c9b4256ec82975988884f3594ef41c1b0dd4",
+   "source_path": "tests/test_organism_sim.py"
+  },
+  {
+   "bytes": 4424,
+   "dest_path": "migrations/genesis-model/tests/test_platform_services.py",
+   "sha256": "fc8be4d9030f59a89fe0a009f960951d12e6140f132aa9023cf89e271256182f",
+   "source_path": "tests/test_platform_services.py"
+  },
+  {
+   "bytes": 2121,
+   "dest_path": "migrations/genesis-model/tests/test_world_sim.py",
+   "sha256": "81b90e21cd0da5156f74f5cadf0d56b7cf98cfa1090fea8dee4bd8120903ee36",
+   "source_path": "tests/test_world_sim.py"
+  }
+ ],
+ "license": "AGPL-3.0",
+ "migrated_at": "2026-12-27T02:34:04Z",
+ "schema": "aetherius.repository-migration-manifest/v1",
+ "source_branch": "main",
+ "source_repository": "jayprophit/Genesis-Model",
+ "stage": 73,
+ "status": "migrated_preserved_pending_functional_integration"
+}
