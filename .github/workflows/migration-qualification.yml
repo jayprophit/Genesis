@@ -1,0 +1,24 @@
+name: genesis-migration-qualification
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  migrated-genesis-model-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install CPU ML dependencies and pytest
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch==2.5.1"
+          python -m pip install "numpy==2.1.3" pytest
+      - name: Run migrated unique Genesis-Model tests in canonical Genesis
+        run: |
+          python -m pytest tests/test_advanced_sim.py tests/test_agent_approval.py tests/test_communication_bridge.py tests/test_coordination.py tests/test_hive_knowledge.py tests/test_hybrid_memory.py tests/test_identity.py tests/test_lowbit_codec.py tests/test_lowbit_layers.py tests/test_memory_layers.py tests/test_metacognition.py tests/test_organism_sim.py tests/test_platform_services.py tests/test_world_sim.py -q
+      - name: Confirm canonical model tests still pass
+        run: python -m pytest tests/test_tokenizer.py tests/test_model.py tests/test_runtime_integration.py -q
