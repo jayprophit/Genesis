@@ -1,4 +1,4 @@
-import sys, tempfile, unittest
+import json, sys, tempfile, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from world_model import observable, jepa_v3
@@ -40,10 +40,45 @@ class ObservableV3Tests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             p = Path(td) / "hybrid.json"; hy.save_checkpoint(p)
             self.assertEqual(p.stat().st_mode & 0o777, 0o600)
-            self.assertEqual(hy.load_checkpoint(p)["selected"], "movement_rule")
+            restored = jepa_v3.HybridPredictor()
+            self.assertEqual(restored.load_checkpoint(p)["selected"], "movement_rule")
+            self.assertEqual(restored.evaluate(split["test"]), hy.evaluate(split["test"]))
+            self.assertEqual(restored.predict_trajectory(split["test"][0]["obs"], [0, 1, 2]), hy.predict_trajectory(split["test"][0]["obs"], [0, 1, 2]))
             self.assertIn("selection", hy.retrieve_provenance())
 
-if __name__ == "__main__": unittest.main()
+    def test_fresh_checkpoint_roundtrip_all_builtin_predictors(self):
+        split = observable.v1.unseen_split_for_seed(2026)
+        candidates = [jepa_v3.PersistencePredictor(), jepa_v3.MovementRulePredictor(),
+                      jepa_v3.LinearObservationPredictor(epochs=2), jepa_v3.JepaV1Predictor(epochs=2)]
+        with tempfile.TemporaryDirectory() as td:
+            for fitted in candidates:
+                with self.subTest(model=fitted.name):
+                    fitted.fit(split["train"])
+                    path = Path(td) / (fitted.name + ".json")
+                    fitted.save_checkpoint(path)
+                    fresh = type(fitted)()
+                    fresh.load_checkpoint(path)
+                    for row in split["test"]:
+                        self.assertEqual(fresh.predict(row["obs"], row["action"]),
+                                         fitted.predict(row["obs"], row["action"]))
+                    self.assertEqual(fresh.evaluate(split["test"]), fitted.evaluate(split["test"]))
+
+    def test_checkpoint_rejects_metadata_only_and_corrupt_state_without_mutation(self):
+        split = observable.v1.unseen_split_for_seed(2026)
+        model = jepa_v3.HybridPredictor().fit(split["train"], candidates=[jepa_v3.MovementRulePredictor()])
+        before = model.evaluate(split["test"])
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "checkpoint.json"
+            path.write_text(json.dumps(model.retrieve_provenance()))
+            with self.assertRaises(ValueError):
+                model.load_checkpoint(path)
+            model.save_checkpoint(path)
+            payload = json.loads(path.read_text())
+            payload["predictor"]["selected"]["table"] = {}
+            path.write_text(json.dumps(payload))
+            with self.assertRaises(ValueError):
+                model.load_checkpoint(path)
+            self.assertEqual(model.evaluate(split["test"]), before)
 
 
 class HybridBenchmarkTests(unittest.TestCase):
@@ -58,3 +93,6 @@ class HybridBenchmarkTests(unittest.TestCase):
             self.assertFalse(r["selection"]["test_data_used_for_selection"])
             self.assertEqual(r["split"]["overlap"], 0)
             self.assertIn(r["selected"], [c["name"] for c in r["selection"]["validation_candidates"]])
+
+
+if __name__ == "__main__": unittest.main()
