@@ -6,6 +6,38 @@ on:
         description: "Qualification training steps (1..2000)"
         required: false
         default: "300"
+      dim:
+        description: "d_model"
+        required: false
+        default: "64"
+      layers:
+        description: "n_layers"
+        required: false
+        default: "2"
+      heads:
+        description: "attention heads"
+        required: false
+        default: "4"
+      ff:
+        description: "d_ff"
+        required: false
+        default: "172"
+      seq_len:
+        description: "training/context seq_len"
+        required: false
+        default: "32"
+      lr:
+        description: "learning rate"
+        required: false
+        default: "1.5e-3"
+      corpus:
+        description: "seed or repo_docs"
+        required: false
+        default: "seed"
+      corpus_chars:
+        description: "repo_docs character budget"
+        required: false
+        default: "200000"
 permissions:
   contents: read
 jobs:
@@ -25,6 +57,14 @@ jobs:
       - name: Train tiny original qualification checkpoint
         env:
           QUALIFY_STEPS: ${{ inputs.steps }}
+          QUALIFY_DIM: ${{ inputs.dim }}
+          QUALIFY_LAYERS: ${{ inputs.layers }}
+          QUALIFY_HEADS: ${{ inputs.heads }}
+          QUALIFY_FF: ${{ inputs.ff }}
+          QUALIFY_SEQ_LEN: ${{ inputs.seq_len }}
+          QUALIFY_LR: ${{ inputs.lr }}
+          QUALIFY_CORPUS: ${{ inputs.corpus }}
+          QUALIFY_CORPUS_CHARS: ${{ inputs.corpus_chars }}
         run: python scripts/qualify_tiny_train.py | tee qualification-artifacts-train.json
       - name: Reload checkpoint in fresh process and execute genuine inference
         run: python scripts/qualify_tiny_infer.py | tee qualification-artifacts-infer.json
