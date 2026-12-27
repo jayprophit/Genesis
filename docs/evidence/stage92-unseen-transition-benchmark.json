@@ -1,0 +1,371 @@
+{
+ "schema": "genesis.world-model.unseen-benchmark/v1",
+ "stage": 92,
+ "experiment_id": "GENESIS-JEPA-UNSEEN-2026-2035",
+ "generated_at": "2026-12-27T16:09:24Z",
+ "status": "BENCHMARKED",
+ "methodology": "For each seed generate original 800 transitions; rng=Random(seed+10000) samples 5 unique cells per action -> 20 held-out state-action pairs; exclude from training and select first 600; test directly on 20 held-out pairs; epochs=30 lr=0.08 latent_dim=4 seed_model=seed+3 linear_seed=seed+5",
+ "research_context": "S92-F001: original benchmark had 99.8% test state-action overlap with training; this is a separate held-out generalisation evaluation",
+ "summary": {
+  "seeds": [
+   2026,
+   2027,
+   2028,
+   2029,
+   2030,
+   2031,
+   2032,
+   2033,
+   2034,
+   2035
+  ],
+  "runs": 10,
+  "mean_jepa_mse": 0.15215027746391505,
+  "mean_persistence_mse": 0.20327975964625108,
+  "mean_linear_mse": 0.14178230951414184,
+  "mean_effective_rank": 3.0597363399084982,
+  "jepa_beat_persistence": 10,
+  "jepa_beat_linear": 5,
+  "collapse_detected": 0,
+  "max_test_train_overlap": 0
+ },
+ "records": [
+  {
+   "seed": 2026,
+   "train_count": 600,
+   "test_count": 20,
+   "heldout_count": 20,
+   "test_train_overlap": 0,
+   "jepa_mse": 0.18593815208988249,
+   "persistence_mse": 0.20220728501315408,
+   "linear_mse": 0.2288003736833339,
+   "beat_persistence": true,
+   "beat_linear": true,
+   "collapse_rejected": false,
+   "representation_test": {
+    "collapsed": false,
+    "effective_rank": 3.319744484896781,
+    "min_latent_std": 0.5463693581813114,
+    "latent_stds": [
+     0.6119141308301771,
+     0.5954630916104615,
+     0.5463693581813114,
+     0.6533040167878993
+    ],
+    "eigenvalues": [
+     0.6603123781540378,
+     0.45297482651114923,
+     0.24719376487538858,
+     0.09385984135002606
+    ],
+    "variance": 1.4543408108906015
+   },
+   "training_loss_first": 0.10831321742477153,
+   "training_loss_last": 0.049875332696122786
+  },
+  {
+   "seed": 2027,
+   "train_count": 600,
+   "test_count": 20,
+   "heldout_count": 20,
+   "test_train_overlap": 0,
+   "jepa_mse": 0.07217488568699366,
+   "persistence_mse": 0.11280899569211937,
+   "linear_mse": 0.0933275278851842,
+   "beat_persistence": true,
+   "beat_linear": true,
+   "collapse_rejected": false,
+   "representation_test": {
+    "collapsed": false,
+    "effective_rank": 2.442525074556333,
+    "min_latent_std": 0.4821358728011453,
+    "latent_stds": [
+     0.5749365344440233,
+     0.5136206456080508,
+     0.4896869592225419,
+     0.4821358728011453
+    ],
+    "eigenvalues": [
+     0.5817486463983218,
+     0.4096466648666625,
+     0.0734385629919602,
+     0.0017726298507318966
+    ],
+    "variance": 1.0666065041076764
+   },
+   "training_loss_first": 0.11792243187567143,
+   "training_loss_last": 0.036827321639789835
+  },
+  {
+   "seed": 2028,
+   "train_count": 600,
+   "test_count": 20,
+   "heldout_count": 20,
+   "test_train_overlap": 0,
+   "jepa_mse": 0.2496423482720378,
+   "persistence_mse": 0.2844441430009201,
+   "linear_mse": 0.17630321547214267,
+   "beat_persistence": true,
+   "beat_linear": false,
+   "collapse_rejected": false,
+   "representation_test": {
+    "collapsed": false,
+    "effective_rank": 3.042292314410391,
+    "min_latent_std": 0.5547228523315967,
+    "latent_stds": [
+     0.6074398181867489,
+     0.6125721043658969,
+     0.7006224690943841,
+     0.5547228523315967
+    ],
+    "eigenvalues": [
+     0.8684962829837926,
+     0.3766827390319604,
+     0.18652575396385154,
+     0.11111222688522314
+    ],
+    "variance": 1.5428170028648276
+   },
+   "training_loss_first": 0.09784178912050327,
+   "training_loss_last": 0.08033180967638583
+  },
+  {
+   "seed": 2029,
+   "train_count": 600,
+   "test_count": 20,
+   "heldout_count": 20,
+   "test_train_overlap": 0,
+   "jepa_mse": 0.10311647242102848,
+   "persistence_mse": 0.15920671762649835,
+   "linear_mse": 0.11636546811608842,
+   "beat_persistence": true,
+   "beat_linear": true,
+   "collapse_rejected": false,
+   "representation_test": {
+    "collapsed": false,
+    "effective_rank": 2.9095683679093356,
+    "min_latent_std": 0.5327686291283025,
+    "latent_stds": [
+     0.6820296691972607,
+     0.5619118382020549,
+     0.7415136234585915,
+     0.5327686291283025
+    ],
+    "eigenvalues": [
+     0.8018760659639578,
+     0.5367017703273392,
+     0.25074219904009826,
+     0.025274214203482623
+    ],
+    "variance": 1.614594249534878
+   },
+   "training_loss_first": 0.11609014779197802,
+   "training_loss_last": 0.07286064058110037
+  },
+  {
+   "seed": 2030,
+   "train_count": 600,
+   "test_count": 20,
+   "heldout_count": 20,
+   "test_train_overlap": 0,
+   "jepa_mse": 0.20368563241349183,
+   "persistence_mse": 0.30390951356609575,
+   "linear_mse": 0.19900583838682706,
+   "beat_persistence": true,
+   "beat_linear": false,
+   "collapse_rejected": false,
+   "representation_test": {
+    "collapsed": false,
+    "effective_rank": 3.2218337374067594,
+    "min_latent_std": 0.344613210603174,
+    "latent_stds": [
+     0.7843295456799242,
+     0.344613210603174,
+     0.630813728414308,
+     0.5845379181276591
+    ],
+    "eigenvalues": [
+     0.645861857678778,
+     0.45769911587297885,
+     0.32091302824232304,
+     0.04906763703960219
+    ],
+    "variance": 1.4735416388336822
+   },
+   "training_loss_first": 0.08981854427047908,
+   "training_loss_last": 0.08463792057555806
+  },
+  {
+   "seed": 2031,
+   "train_count": 600,
+   "test_count": 20,
+   "heldout_count": 20,
+   "test_train_overlap": 0,
+   "jepa_mse": 0.1432995422960007,
+   "persistence_mse": 0.2166844795705516,
+   "linear_mse": 0.1272556697642606,
+   "beat_persistence": true,
+   "beat_linear": false,
+   "collapse_rejected": false,
+   "representation_test": {
+    "collapsed": false,
+    "effective_rank": 3.1788768531022438,
+    "min_latent_std": 0.47370597997291414,
+    "latent_stds": [
+     0.5169311481957289,
+     0.47370597997291414,
+     0.6463794995590478,
+     0.5186392186175409
+    ],
+    "eigenvalues": [
+     0.5453375837268781,
+     0.35132861120525716,
+     0.24216228998595393,
+     0.039579779057382955
+    ],
+    "variance": 1.1784082639754723
+   },
+   "training_loss_first": 0.07538811283146189,
+   "training_loss_last": 0.07412722816018487
+  },
+  {
+   "seed": 2032,
+   "train_count": 600,
+   "test_count": 20,
+   "heldout_count": 20,
+   "test_train_overlap": 0,
+   "jepa_mse": 0.14418189919802366,
+   "persistence_mse": 0.20873307756910053,
+   "linear_mse": 0.12076674622303725,
+   "beat_persistence": true,
+   "beat_linear": false,
+   "collapse_rejected": false,
+   "representation_test": {
+    "collapsed": false,
+    "effective_rank": 3.1053710631512037,
+    "min_latent_std": 0.5458162779596967,
+    "latent_stds": [
+     0.6251260556803,
+     0.5769042519736504,
+     0.6631553668682943,
+     0.5458162779596967
+    ],
+    "eigenvalues": [
+     0.655418960735313,
+     0.45526260758732273,
+     0.32207051893745253,
+     0.0285394640675964
+    ],
+    "variance": 1.4612915513276847
+   },
+   "training_loss_first": 0.11660165072926625,
+   "training_loss_last": 0.0772221176834304
+  },
+  {
+   "seed": 2033,
+   "train_count": 600,
+   "test_count": 20,
+   "heldout_count": 20,
+   "test_train_overlap": 0,
+   "jepa_mse": 0.07792840818624844,
+   "persistence_mse": 0.10120773432470878,
+   "linear_mse": 0.09027348612530173,
+   "beat_persistence": true,
+   "beat_linear": true,
+   "collapse_rejected": false,
+   "representation_test": {
+    "collapsed": false,
+    "effective_rank": 2.809511578115035,
+    "min_latent_std": 0.36223936664411804,
+    "latent_stds": [
+     0.5810797521428982,
+     0.5754655231149363,
+     0.556886513762908,
+     0.36223936664411804
+    ],
+    "eigenvalues": [
+     0.5505093834472568,
+     0.39599168627393017,
+     0.15309767536441993,
+     0.010555449516529892
+    ],
+    "variance": 1.1101541946021367
+   },
+   "training_loss_first": 0.0790049078092501,
+   "training_loss_last": 0.06469261392430309
+  },
+  {
+   "seed": 2034,
+   "train_count": 600,
+   "test_count": 20,
+   "heldout_count": 20,
+   "test_train_overlap": 0,
+   "jepa_mse": 0.06356726361550732,
+   "persistence_mse": 0.11147583323655945,
+   "linear_mse": 0.07759499078674119,
+   "beat_persistence": true,
+   "beat_linear": true,
+   "collapse_rejected": false,
+   "representation_test": {
+    "collapsed": false,
+    "effective_rank": 3.169239279639618,
+    "min_latent_std": 0.49778459251802315,
+    "latent_stds": [
+     0.6881335631953336,
+     0.49778459251802315,
+     0.5438533893337788,
+     0.5814344914290097
+    ],
+    "eigenvalues": [
+     0.6730348898836095,
+     0.4024815397056466,
+     0.2050627019449641,
+     0.07458074672317044
+    ],
+    "variance": 1.3551598782573906
+   },
+   "training_loss_first": 0.08329079175347584,
+   "training_loss_last": 0.04090211321028894
+  },
+  {
+   "seed": 2035,
+   "train_count": 600,
+   "test_count": 20,
+   "heldout_count": 20,
+   "test_train_overlap": 0,
+   "jepa_mse": 0.27796817045993616,
+   "persistence_mse": 0.3321198168628028,
+   "linear_mse": 0.18812977869850137,
+   "beat_persistence": true,
+   "beat_linear": false,
+   "collapse_rejected": false,
+   "representation_test": {
+    "collapsed": false,
+    "effective_rank": 3.398400645897285,
+    "min_latent_std": 0.5581239081020628,
+    "latent_stds": [
+     0.6470974912448262,
+     0.5581239081020628,
+     0.6236074663302735,
+     0.5930897902768585
+    ],
+    "eigenvalues": [
+     0.631604458872999,
+     0.42740082848751926,
+     0.3244513007927395,
+     0.08742264321072132
+    ],
+    "variance": 1.4708792313639791
+   },
+   "training_loss_first": 0.08374262703267978,
+   "training_loss_last": 0.07105978476626112
+  }
+ ],
+ "independent_verification": false,
+ "known_limitations": [
+  "single tiny deterministic grid environment",
+  "latent loss evaluation; not foundation-scale",
+  "10 seeds only; independent reproduction pending",
+  "does not remove linear baseline advantage on unseen transitions"
+ ]
+}

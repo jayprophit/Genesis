@@ -1,0 +1,530 @@
+{
+ "schema": "genesis.world-model.v2-unseen-benchmark/v1",
+ "stage": 92,
+ "experiment_id": "GENESIS-JEPA-V2-UNSEEN-2026-2035",
+ "status": "BENCHMARKED",
+ "generated_at": "2026-12-27T16:10:07Z",
+ "methodology": "same 20-pair held-out split as V1; V2 adds wider latent, linear latent skip path and nonlinear residual predictor; controlled comparison against V1 and linear baseline",
+ "summary": {
+  "runs": 10,
+  "seeds": [
+   2026,
+   2027,
+   2028,
+   2029,
+   2030,
+   2031,
+   2032,
+   2033,
+   2034,
+   2035
+  ],
+  "latent_dim": 8,
+  "mean_jepa_v2_mse": 0.09965689252909295,
+  "mean_persistence_mse": 0.15118630602621574,
+  "mean_linear_mse": 0.12491104719399655,
+  "mean_effective_rank": 4.188706840086425,
+  "beat_persistence": 10,
+  "beat_linear": 9,
+  "collapse_detected": 0,
+  "max_test_train_overlap": 0
+ },
+ "records": [
+  {
+   "seed": 2026,
+   "variant": "genesis.jepa.v2",
+   "latent_dim": 8,
+   "jepa_mse": 0.06953064034753365,
+   "persistence_mse": 0.12235805827722576,
+   "linear_mse": 0.09599801538726697,
+   "beat_persistence": true,
+   "beat_linear": true,
+   "collapse_rejected": false,
+   "representation_test": {
+    "collapsed": false,
+    "effective_rank": 3.244631105610718,
+    "min_latent_std": 0.13165373305691663,
+    "latent_stds": [
+     0.46233895845911993,
+     0.5113917799298596,
+     0.2233536306098519,
+     0.41727257520314287,
+     0.5501565859446189,
+     0.618158927887701,
+     0.13165373305691663,
+     0.53712178317618
+    ],
+    "eigenvalues": [
+     1.0066672567237456,
+     0.3537134023899467,
+     0.18367283163709847,
+     0.08055139028437279,
+     0.04878584091343094,
+     0.011287628541768098,
+     0.004622244719493526,
+     0.0006067607779943837
+    ],
+    "variance": 1.6899073559878506
+   },
+   "test_train_overlap": 0,
+   "training": {
+    "variant": "genesis.jepa.v2",
+    "epochs": 30,
+    "lr": 0.06,
+    "ema_tau": 0.95,
+    "latent_dim": 8,
+    "residual_scale": 0.5,
+    "seed": 2026,
+    "loss_first": 0.09023886193559952,
+    "loss_last": 0.04287905702458115
+   }
+  },
+  {
+   "seed": 2027,
+   "variant": "genesis.jepa.v2",
+   "latent_dim": 8,
+   "jepa_mse": 0.09618390516823001,
+   "persistence_mse": 0.13873556326933528,
+   "linear_mse": 0.11658266058968499,
+   "beat_persistence": true,
+   "beat_linear": true,
+   "collapse_rejected": false,
+   "representation_test": {
+    "collapsed": false,
+    "effective_rank": 4.300469702985675,
+    "min_latent_std": 0.30971469861133094,
+    "latent_stds": [
+     0.5138386698421741,
+     0.30971469861133094,
+     0.40071123630340805,
+     0.6930966185360043,
+     0.4806800074172073,
+     0.3740727718574734,
+     0.6335502887253333,
+     0.36020414085403424
+    ],
+    "eigenvalues": [
+     0.8197614176444394,
+     0.5603768004479629,
+     0.207760555845435,
+     0.15601321428897041,
+     0.08646053588058372,
+     0.05795275815868207,
+     0.010282020042920994,
+     0.0044151879860232675
+    ],
+    "variance": 1.903022490295018
+   },
+   "test_train_overlap": 0,
+   "training": {
+    "variant": "genesis.jepa.v2",
+    "epochs": 30,
+    "lr": 0.06,
+    "ema_tau": 0.95,
+    "latent_dim": 8,
+    "residual_scale": 0.5,
+    "seed": 2027,
+    "loss_first": 0.10744249538403984,
+    "loss_last": 0.06255303527463453
+   }
+  },
+  {
+   "seed": 2028,
+   "variant": "genesis.jepa.v2",
+   "latent_dim": 8,
+   "jepa_mse": 0.08721929468700487,
+   "persistence_mse": 0.11104298145286011,
+   "linear_mse": 0.09604577052406178,
+   "beat_persistence": true,
+   "beat_linear": true,
+   "collapse_rejected": false,
+   "representation_test": {
+    "collapsed": false,
+    "effective_rank": 4.1549154994364494,
+    "min_latent_std": 0.1886363670583167,
+    "latent_stds": [
+     0.3503146245888743,
+     0.5363997770583498,
+     0.6405160517821318,
+     0.1886363670583167,
+     0.44237896109007147,
+     0.46458000063276755,
+     0.3507645902909175,
+     0.5096336810254144
+    ],
+    "eigenvalues": [
+     0.7813708755902318,
+     0.32005780595558336,
+     0.30771053481883337,
+     0.1171754416152059,
+     0.09129907049776818,
+     0.025620068449769155,
+     0.005690937029819995,
+     0.001660823479952593
+    ],
+    "variance": 1.6505855574371644
+   },
+   "test_train_overlap": 0,
+   "training": {
+    "variant": "genesis.jepa.v2",
+    "epochs": 30,
+    "lr": 0.06,
+    "ema_tau": 0.95,
+    "latent_dim": 8,
+    "residual_scale": 0.5,
+    "seed": 2028,
+    "loss_first": 0.08178432038798684,
+    "loss_last": 0.05004237162317401
+   }
+  },
+  {
+   "seed": 2029,
+   "variant": "genesis.jepa.v2",
+   "latent_dim": 8,
+   "jepa_mse": 0.16513665370865113,
+   "persistence_mse": 0.293311929711784,
+   "linear_mse": 0.27459265618508144,
+   "beat_persistence": true,
+   "beat_linear": true,
+   "collapse_rejected": false,
+   "representation_test": {
+    "collapsed": false,
+    "effective_rank": 5.687391786902762,
+    "min_latent_std": 0.09504830178913515,
+    "latent_stds": [
+     0.6088268103215683,
+     0.6368132730589617,
+     0.6492055764720469,
+     0.5586031108392727,
+     0.7890095067212588,
+     0.5292439871314472,
+     0.09504830178913515,
+     0.5280622651627606
+    ],
+    "eigenvalues": [
+     0.8187596652013962,
+     0.6648294828881602,
+     0.4225235502709639,
+     0.29766897019194705,
+     0.2590085460093131,
+     0.15553006364218153,
+     0.08044216346722659,
+     0.0014632391740691708
+    ],
+    "variance": 2.7002256808452576
+   },
+   "test_train_overlap": 0,
+   "training": {
+    "variant": "genesis.jepa.v2",
+    "epochs": 30,
+    "lr": 0.06,
+    "ema_tau": 0.95,
+    "latent_dim": 8,
+    "residual_scale": 0.5,
+    "seed": 2029,
+    "loss_first": 0.1084865167371968,
+    "loss_last": 0.11752525118648784
+   }
+  },
+  {
+   "seed": 2030,
+   "variant": "genesis.jepa.v2",
+   "latent_dim": 8,
+   "jepa_mse": 0.10731031624646088,
+   "persistence_mse": 0.16984773562267985,
+   "linear_mse": 0.11341527708473338,
+   "beat_persistence": true,
+   "beat_linear": true,
+   "collapse_rejected": false,
+   "representation_test": {
+    "collapsed": false,
+    "effective_rank": 4.538491129096712,
+    "min_latent_std": 0.4063415018697616,
+    "latent_stds": [
+     0.43326688312142914,
+     0.4133136585173063,
+     0.5696451045410837,
+     0.43024001066150014,
+     0.43269491045761604,
+     0.6177298478603673,
+     0.4984050445677942,
+     0.4063415018697616
+    ],
+    "eigenvalues": [
+     0.7659356957529085,
+     0.467187523154618,
+     0.304828701379295,
+     0.15325623853147827,
+     0.09844558696307248,
+     0.039159627131924765,
+     0.015828783294972188,
+     0.0058442830859947465
+    ],
+    "variance": 1.850486439294264
+   },
+   "test_train_overlap": 0,
+   "training": {
+    "variant": "genesis.jepa.v2",
+    "epochs": 30,
+    "lr": 0.06,
+    "ema_tau": 0.95,
+    "latent_dim": 8,
+    "residual_scale": 0.5,
+    "seed": 2030,
+    "loss_first": 0.0780595698394811,
+    "loss_last": 0.04934213811733328
+   }
+  },
+  {
+   "seed": 2031,
+   "variant": "genesis.jepa.v2",
+   "latent_dim": 8,
+   "jepa_mse": 0.06598810165143607,
+   "persistence_mse": 0.1114026737104821,
+   "linear_mse": 0.07916987862605109,
+   "beat_persistence": true,
+   "beat_linear": true,
+   "collapse_rejected": false,
+   "representation_test": {
+    "collapsed": false,
+    "effective_rank": 3.8358692153832368,
+    "min_latent_std": 0.24102447137315228,
+    "latent_stds": [
+     0.45577572244710074,
+     0.4215102704167867,
+     0.4183836227878838,
+     0.3564704791101432,
+     0.6739701482899484,
+     0.4858256774469708,
+     0.5089112995183445,
+     0.24102447137315228
+    ],
+    "eigenvalues": [
+     0.8395937347971355,
+     0.4183831806805329,
+     0.23836250590688401,
+     0.11492586603304072,
+     0.05023798543172003,
+     0.026538160280010884,
+     0.006254135464268577,
+     0.0005687631704869671
+    ],
+    "variance": 1.6948643317640795
+   },
+   "test_train_overlap": 0,
+   "training": {
+    "variant": "genesis.jepa.v2",
+    "epochs": 30,
+    "lr": 0.06,
+    "ema_tau": 0.95,
+    "latent_dim": 8,
+    "residual_scale": 0.5,
+    "seed": 2031,
+    "loss_first": 0.054947097758883616,
+    "loss_last": 0.035184938074263705
+   }
+  },
+  {
+   "seed": 2032,
+   "variant": "genesis.jepa.v2",
+   "latent_dim": 8,
+   "jepa_mse": 0.12733891222633983,
+   "persistence_mse": 0.168772190908162,
+   "linear_mse": 0.17447034135020895,
+   "beat_persistence": true,
+   "beat_linear": true,
+   "collapse_rejected": false,
+   "representation_test": {
+    "collapsed": false,
+    "effective_rank": 4.596437096642279,
+    "min_latent_std": 0.3131799084423326,
+    "latent_stds": [
+     0.3131799084423326,
+     0.6242607025903507,
+     0.3908096134070961,
+     0.6449501312369297,
+     0.4292816653860003,
+     0.5171006708966761,
+     0.4342285422956339,
+     0.6071023902340296
+    ],
+    "eigenvalues": [
+     0.9446597119652547,
+     0.47808562360660867,
+     0.23927600899218063,
+     0.1668236619963716,
+     0.11258621431357742,
+     0.07440840236142922,
+     0.04414355894590564,
+     0.005296314633588858
+    ],
+    "variance": 2.0652794968149166
+   },
+   "test_train_overlap": 0,
+   "training": {
+    "variant": "genesis.jepa.v2",
+    "epochs": 30,
+    "lr": 0.06,
+    "ema_tau": 0.95,
+    "latent_dim": 8,
+    "residual_scale": 0.5,
+    "seed": 2032,
+    "loss_first": 0.09213020030612724,
+    "loss_last": 0.08023189142256693
+   }
+  },
+  {
+   "seed": 2033,
+   "variant": "genesis.jepa.v2",
+   "latent_dim": 8,
+   "jepa_mse": 0.10276369493889374,
+   "persistence_mse": 0.16299202192056733,
+   "linear_mse": 0.10261885387656082,
+   "beat_persistence": true,
+   "beat_linear": false,
+   "collapse_rejected": false,
+   "representation_test": {
+    "collapsed": false,
+    "effective_rank": 3.537834010924549,
+    "min_latent_std": 0.36757908082247037,
+    "latent_stds": [
+     0.374112523051875,
+     0.5096077988605981,
+     0.6185646159702975,
+     0.5808128536375848,
+     0.38795442130538293,
+     0.48347192435634045,
+     0.603547269079762,
+     0.36757908082247037
+    ],
+    "eigenvalues": [
+     1.0152077870524843,
+     0.5797121779685777,
+     0.20262095664084456,
+     0.1412112488673074,
+     0.03752276445737959,
+     0.02021480830881888,
+     0.005785712993955796,
+     0.0009880086786799198
+    ],
+    "variance": 2.003263464968048
+   },
+   "test_train_overlap": 0,
+   "training": {
+    "variant": "genesis.jepa.v2",
+    "epochs": 30,
+    "lr": 0.06,
+    "ema_tau": 0.95,
+    "latent_dim": 8,
+    "residual_scale": 0.5,
+    "seed": 2033,
+    "loss_first": 0.08402854927645458,
+    "loss_last": 0.03928893821033427
+   }
+  },
+  {
+   "seed": 2034,
+   "variant": "genesis.jepa.v2",
+   "latent_dim": 8,
+   "jepa_mse": 0.10020057176532009,
+   "persistence_mse": 0.12441817873476321,
+   "linear_mse": 0.11742178342201033,
+   "beat_persistence": true,
+   "beat_linear": true,
+   "collapse_rejected": false,
+   "representation_test": {
+    "collapsed": false,
+    "effective_rank": 3.8696945880909053,
+    "min_latent_std": 0.16992405576508904,
+    "latent_stds": [
+     0.4457862297593223,
+     0.16992405576508904,
+     0.4174631259406533,
+     0.5880461443108528,
+     0.5406534413377665,
+     0.31492645175578493,
+     0.4550887177217015,
+     0.5971110442014903
+    ],
+    "eigenvalues": [
+     0.8177994109585504,
+     0.5100287068196339,
+     0.1629492101744743,
+     0.08435136764719418,
+     0.06932377969171445,
+     0.04766149127906828,
+     0.006602164869149237,
+     0.0040892990407406385
+    ],
+    "variance": 1.7028054304805254
+   },
+   "test_train_overlap": 0,
+   "training": {
+    "variant": "genesis.jepa.v2",
+    "epochs": 30,
+    "lr": 0.06,
+    "ema_tau": 0.95,
+    "latent_dim": 8,
+    "residual_scale": 0.5,
+    "seed": 2034,
+    "loss_first": 0.06548730467092405,
+    "loss_last": 0.05557361975910888
+   }
+  },
+  {
+   "seed": 2035,
+   "variant": "genesis.jepa.v2",
+   "latent_dim": 8,
+   "jepa_mse": 0.07489683455105917,
+   "persistence_mse": 0.10898172665429769,
+   "linear_mse": 0.07879523489430572,
+   "beat_persistence": true,
+   "beat_linear": true,
+   "collapse_rejected": false,
+   "representation_test": {
+    "collapsed": false,
+    "effective_rank": 4.121334265790962,
+    "min_latent_std": 0.2252488387898355,
+    "latent_stds": [
+     0.2252488387898355,
+     0.2820628650933192,
+     0.322189913379203,
+     0.4810561475198399,
+     0.4171187620446685,
+     0.48598471731691384,
+     0.4108251738306035,
+     0.5744774094459675
+    ],
+    "eigenvalues": [
+     0.6410946784380863,
+     0.3234200863912036,
+     0.20871565415483564,
+     0.1241250066629775,
+     0.04573835464256787,
+     0.021916225236088497,
+     0.007914225244790806,
+     0.00156445035217211
+    ],
+    "variance": 1.3744886811227224
+   },
+   "test_train_overlap": 0,
+   "training": {
+    "variant": "genesis.jepa.v2",
+    "epochs": 30,
+    "lr": 0.06,
+    "ema_tau": 0.95,
+    "latent_dim": 8,
+    "residual_scale": 0.5,
+    "seed": 2035,
+    "loss_first": 0.07214719727241213,
+    "loss_last": 0.04607831447298443
+   }
+  }
+ ],
+ "independent_verification": false,
+ "limitations": [
+  "single synthetic grid environment",
+  "V2 is an experimental variant; results reported even if not superior",
+  "no PyTorch/low-bit/planning yet"
+ ]
+}

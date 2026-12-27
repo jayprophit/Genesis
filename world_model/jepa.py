@@ -280,3 +280,73 @@ def run_experiment(*, seed=2026, epochs=30, lr=0.08, latent_dim=4, checkpoint_pa
         Path = __import__("pathlib").Path; Path(out_path).parent.mkdir(parents=True, exist_ok=True)
         Path(out_path).write_text(json.dumps(report, indent=1) + "\n")
     return report
+
+
+# ---- Stage 92 generalization benchmark (S92-F001) ----
+def unseen_split_for_seed(seed, *, grid=5, holdout_per_action=5, train_limit=600):
+    """Deterministically withhold unique (cell,action) pairs from training and test on those pairs."""
+    base = generate_grid_dataset(seed=seed, n_transitions=800, grid=grid)
+    rng = random.Random(seed + 10000)
+    heldout = []
+    cells = list(range(grid * grid))
+    for action in range(ACTION_COUNT):
+        chosen = rng.sample(cells, holdout_per_action)
+        for idx in chosen:
+            heldout.append(((idx // grid, idx % grid), action))
+    heldout = sorted(set(heldout), key=lambda x: (x[0][0], x[0][1], x[1]))
+    heldout_set = set(heldout)
+    train = [r for r in base if (tuple(r["state"]), int(r["action"])) not in heldout_set][:train_limit]
+    test = []
+    for state, action in heldout:
+        nxt = grid_step(state, action, grid)
+        test.append({"obs": grid_observation(*state, grid), "action": action,
+                     "next_obs": grid_observation(*nxt, grid), "state": state, "next_state": nxt})
+    overlap = sum(1 for r in test if (tuple(r["state"]), int(r["action"])) in {(tuple(x["state"]), int(x["action"])) for x in train})
+    return {"train": train, "test": test, "heldout_pairs": heldout, "test_train_overlap": overlap,
+            "train_count": len(train), "test_count": len(test), "heldout_count": len(heldout)}
+
+
+def run_unseen_experiment(seed, *, epochs=30, lr=0.08, latent_dim=LATENT_DIM):
+    split = unseen_split_for_seed(seed)
+    train, test = split["train"], split["test"]
+    params, cfg = train_jepa(train, epochs=epochs, lr=lr, seed=seed, latent_dim=latent_dim, seed_model=seed + 3)
+    linear = train_linear_obs_baseline(train, seed=seed + 5)
+    jepa_mse = eval_latent_mse(test, params)
+    persist_mse = baseline_persistence_latent_mse(test, params)
+    linear_mse = eval_linear_baseline_latent(test, linear, params)
+    rep_test = representation_metrics([encode_target(r["next_obs"], params) for r in test])
+    return {"seed": seed, "train_count": split["train_count"], "test_count": split["test_count"],
+            "heldout_count": split["heldout_count"], "test_train_overlap": split["test_train_overlap"],
+            "jepa_mse": jepa_mse, "persistence_mse": persist_mse, "linear_mse": linear_mse,
+            "beat_persistence": jepa_mse < persist_mse, "beat_linear": jepa_mse < linear_mse,
+            "collapse_rejected": bool(params.get("collapse_rejected")), "representation_test": rep_test,
+            "training_loss_first": cfg["loss_first"], "training_loss_last": cfg["loss_last"]}
+
+
+def run_unseen_benchmark(seeds=tuple(range(2026, 2036)), *, epochs=30, lr=0.08, latent_dim=LATENT_DIM, out_path=None):
+    rows = [run_unseen_experiment(s, epochs=epochs, lr=lr, latent_dim=latent_dim) for s in seeds]
+    n = len(rows)
+    mean = lambda k: sum(r[k] for r in rows) / n if n else 0.0
+    summary = {
+        "seeds": list(seeds), "runs": n,
+        "mean_jepa_mse": mean("jepa_mse"), "mean_persistence_mse": mean("persistence_mse"),
+        "mean_linear_mse": mean("linear_mse"),
+        "mean_effective_rank": sum(r["representation_test"]["effective_rank"] for r in rows) / n if n else 0.0,
+        "jepa_beat_persistence": sum(1 for r in rows if r["beat_persistence"]),
+        "jepa_beat_linear": sum(1 for r in rows if r["beat_linear"]),
+        "collapse_detected": sum(1 for r in rows if r["collapse_rejected"]),
+        "max_test_train_overlap": max((r["test_train_overlap"] for r in rows), default=0),
+    }
+    report = {
+        "schema": "genesis.world-model.unseen-benchmark/v1", "stage": 92,
+        "experiment_id": "GENESIS-JEPA-UNSEEN-2026-2035", "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "status": "BENCHMARKED", "methodology": "For each seed generate original 800 transitions; rng=Random(seed+10000) samples 5 unique cells per action -> 20 held-out state-action pairs; exclude from training and select first 600; test directly on 20 held-out pairs; epochs=30 lr=0.08 latent_dim=4 seed_model=seed+3 linear_seed=seed+5",
+        "research_context": "S92-F001: original benchmark had 99.8% test state-action overlap with training; this is a separate held-out generalisation evaluation",
+        "summary": summary, "records": rows,
+        "independent_verification": False,
+        "known_limitations": ["single tiny deterministic grid environment", "latent loss evaluation; not foundation-scale", "10 seeds only; independent reproduction pending", "does not remove linear baseline advantage on unseen transitions"],
+    }
+    if out_path:
+        p = __import__("pathlib").Path(out_path); p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps(report, indent=1) + "\n")
+    return report

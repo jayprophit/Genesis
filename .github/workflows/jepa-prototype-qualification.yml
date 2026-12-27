@@ -4,25 +4,34 @@ on:
   push:
     paths:
       - world_model/**
-      - tests/test_jepa.py
-      - scripts/run_jepa_experiment.py
+      - tests/test_jepa*.py
+      - scripts/run_jepa*.py
+      - scripts/run_unseen_benchmark.py
+      - docs/evidence/stage9*.json
       - .github/workflows/jepa-prototype-qualification.yml
 permissions:
   contents: read
 jobs:
   qualify:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Run JEPA prototype tests (stdlib only)
-        run: python3 -m unittest tests.test_jepa -v
-      - name: Reproduce benchmark and upload evidence
-        run: python3 scripts/run_jepa_experiment.py --seed 2026 --epochs 30 --latent-dim 4 --checkpoint /tmp/jepa.json --out /tmp/stage91-jepa-ci.json
+      - name: Run JEPA V1, generalisation and V2 tests (stdlib only)
+        run: python3 -m unittest tests.test_jepa tests.test_jepa_generalisation tests.test_jepa_v2 -v
+      - name: Reproduce Stage 91 benchmark and unseen-transition benchmark
+        run: |
+          python3 scripts/run_jepa_experiment.py --seed 2026 --epochs 30 --latent-dim 4 --checkpoint /tmp/jepa.json --out /tmp/stage91-jepa-ci.json
+          python3 scripts/run_unseen_benchmark.py --seeds 2026-2035 --epochs 30 --out /tmp/stage92-unseen-ci.json
+      - name: Reproduce JEPA V2 unseen benchmark
+        run: python3 scripts/run_jepa_v2_benchmark.py --seeds 2026-2035 --epochs 30 --latent-dim 8 --out /tmp/stage92-v2-ci.json
       - uses: actions/upload-artifact@v4
         with:
           name: jepa-prototype-evidence
-          path: /tmp/stage91-jepa-ci.json
+          path: |
+            /tmp/stage91-jepa-ci.json
+            /tmp/stage92-unseen-ci.json
+            /tmp/stage92-v2-ci.json
