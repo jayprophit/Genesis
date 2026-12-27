@@ -1,0 +1,28 @@
+name: jepa-prototype-qualification
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - world_model/**
+      - tests/test_jepa.py
+      - scripts/run_jepa_experiment.py
+      - .github/workflows/jepa-prototype-qualification.yml
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run JEPA prototype tests (stdlib only)
+        run: python3 -m unittest tests.test_jepa -v
+      - name: Reproduce benchmark and upload evidence
+        run: python3 scripts/run_jepa_experiment.py --seed 2026 --epochs 30 --latent-dim 4 --checkpoint /tmp/jepa.json --out /tmp/stage91-jepa-ci.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jepa-prototype-evidence
+          path: /tmp/stage91-jepa-ci.json
