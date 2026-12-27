@@ -19,8 +19,11 @@ info = inspect_checkpoint(ckpt)
 model, tokenizer, meta = load_checkpoint(ckpt)
 prompt = "Genesis learns"
 started = time.time()
-completion = generate_text(model, tokenizer, prompt, max_new_tokens=12, temperature=0.0, top_k=1, top_p=1.0)
+completion = generate_text(model, tokenizer, prompt, max_new_tokens=32, temperature=0.2, top_k=20, top_p=0.9)
 gen_seconds = time.time() - started
+started2 = time.time()
+completion_greedy = generate_text(model, tokenizer, prompt, max_new_tokens=24, temperature=0.0, top_k=1, top_p=1.0)
+gen2_seconds = time.time() - started2
 seed = (ROOT / "data/corpus/genesis_seed.txt").read_text(encoding="utf-8")
 heldout = seed[len(seed) // 2:]
 ppl = perplexity(model, tokenizer, heldout, block_size=32, max_blocks=2)
@@ -43,8 +46,9 @@ report = {
     "torch": torch.__version__, "checkpoint_sha256_expected_from_train": None,
     "parameters": info["parameters"], "format_version": info["format_version"],
     "meta_steps": getattr(meta, "steps", None), "meta_tokens_seen": getattr(meta, "tokens_seen", None),
-    "prompt": prompt, "completion": completion, "max_new_tokens": 12,
+    "prompt": prompt, "completion": completion, "max_new_tokens": 32,
     "generation_seconds": round(gen_seconds, 4),
+    "completion_greedy": completion_greedy, "generation_greedy_seconds": round(gen2_seconds, 4),
     "heldout_perplexity": ppl,
     "agent_request_response": {"answer": agent_result.answer, "steps": agent_result.steps, "seconds": round(agent_seconds, 4)},
     "runtime_demo_verified": bool(runtime_out["snapshot"]["identity_verified"] and runtime_out["snapshot"]["ghost_verified"]),
@@ -53,4 +57,4 @@ report = {
 }
 out = ROOT / "qualification-artifacts/infer-report.json"
 out.write_text(json.dumps(report, indent=1, sort_keys=True) + "\n")
-print(json.dumps({k: report[k] for k in ("schema","parameters","completion","generation_seconds","runtime_demo_verified")}, sort_keys=True))
+print(json.dumps({k: report[k] for k in ("schema","parameters","completion","completion_greedy","generation_seconds","runtime_demo_verified")}, sort_keys=True))

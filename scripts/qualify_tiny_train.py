@@ -14,10 +14,15 @@ from genesis_model.train import TrainConfig, train
 out_dir = ROOT / "qualification-artifacts"
 out_dir.mkdir(parents=True, exist_ok=True)
 seed = (ROOT / "data/corpus/genesis_seed.txt").read_text(encoding="utf-8")
+readme = (ROOT / "README.md").read_text(encoding="utf-8")[:4000]
+arch = (ROOT / "ARCHITECTURE.md").read_text(encoding="utf-8")[:4000]
+steps = int(os.environ.get("QUALIFY_STEPS", "300"))
+if not (1 <= steps <= 2000):
+    raise SystemExit("QUALIFY_STEPS must be 1..2000")
 corpus_path = out_dir / "qualification-corpus.txt"
-corpus_path.write_text(seed + "\n" + (seed + "\n") * 3, encoding="utf-8")
+corpus_path.write_text((seed + "\n" + readme + "\n" + arch + "\n") * 4, encoding="utf-8")
 cfg = TrainConfig(
-    steps=6, batch_size=2, seq_len=32, lr=3e-3, warmup_steps=1, log_every=1,
+    steps=steps, batch_size=2, seq_len=32, lr=1.5e-3, warmup_steps=5, log_every=10,
     out_dir=str(out_dir / "tiny-genesis"), device="cpu", seed=7,
     sft_weight=0.0, vision_weight=0.0,
     model=ModelConfig(vocab_size=512, d_model=64, n_layers=2, n_heads=4, n_kv_heads=2,
@@ -34,7 +39,7 @@ report = {
     "schema": "genesis.model-qualification-train/v1",
     "scope": "small qualification checkpoint trained from repo-owned seed corpus; not production weights",
     "torch": torch.__version__, "numpy": np.__version__, "device": "cpu",
-    "seed": 7, "steps": manifest.get("steps"), "tokens_seen": manifest.get("tokens_seen"),
+    "seed": 7, "steps": manifest.get("steps"), "tokens_seen": manifest.get("tokens_seen"), "requested_steps": steps,
     "elapsed_seconds": round(elapsed, 3), "checkpoint": str(ckpt.relative_to(ROOT)),
     "checkpoint_sha256": sha, "checkpoint_size_bytes": ckpt.stat().st_size,
     "inspect": info, "training_history": manifest.get("history") or manifest.get("training_history"),

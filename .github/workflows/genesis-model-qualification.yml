@@ -1,6 +1,11 @@
 name: genesis-model-qualification
 on:
   workflow_dispatch:
+    inputs:
+      steps:
+        description: "Qualification training steps (1..2000)"
+        required: false
+        default: "300"
 permissions:
   contents: read
 jobs:
@@ -18,6 +23,8 @@ jobs:
           python -m pip install "numpy==2.1.3"
           python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch==2.5.1"
       - name: Train tiny original qualification checkpoint
+        env:
+          QUALIFY_STEPS: ${{ inputs.steps }}
         run: python scripts/qualify_tiny_train.py | tee qualification-artifacts-train.json
       - name: Reload checkpoint in fresh process and execute genuine inference
         run: python scripts/qualify_tiny_infer.py | tee qualification-artifacts-infer.json
