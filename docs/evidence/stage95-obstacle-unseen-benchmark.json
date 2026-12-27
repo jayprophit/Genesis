@@ -1,0 +1,236 @@
+{
+ "schema": "genesis.world-model.stage95-obstacle-benchmark/v1",
+ "stage": 95,
+ "experiment_id": "GENESIS-STAGE95-OBSTACLE-UNSEEN-MAPS",
+ "status": "BENCHMARKED",
+ "generated_at": "2026-12-27T17:05:59Z",
+ "methodology": "5x5 grids with 4 hidden obstacles per map; training uses 3 maps (540 transitions), test uses 3 unseen obstacle maps per seed (150 transitions). Observations expose only agent position, not obstacle layout (partial observability). Same decoders/codebooks; movement rule uses learned displacement and known grid boundary only, no obstacle map access.",
+ "summary": {
+  "persistence": {
+   "mean_accuracy": 0.308,
+   "mean_manhattan_error": 0.692,
+   "wins_vs_movement_accuracy": 0
+  },
+  "movement_rule": {
+   "mean_accuracy": 0.8693333333333333,
+   "mean_manhattan_error": 0.13066666666666665,
+   "wins_vs_movement_accuracy": 0
+  },
+  "linear_observation": {
+   "mean_accuracy": 0.32933333333333337,
+   "mean_manhattan_error": 0.8746666666666666,
+   "wins_vs_movement_accuracy": 0
+  },
+  "jepa_v1": {
+   "mean_accuracy": 0.5026666666666666,
+   "mean_manhattan_error": 0.5413333333333334,
+   "wins_vs_movement_accuracy": 0
+  },
+  "jepa_v2": {
+   "mean_accuracy": 0.38,
+   "mean_manhattan_error": 0.6453333333333333,
+   "wins_vs_movement_accuracy": 0
+  }
+ },
+ "per_seed": [
+  {
+   "seed": 2026,
+   "train": 540,
+   "test": 150,
+   "metrics": {
+    "persistence": {
+     "correct": 50,
+     "total": 150,
+     "accuracy": 0.3333333333333333,
+     "mean_manhattan_error": 0.6666666666666666
+    },
+    "movement_rule": {
+     "correct": 129,
+     "total": 150,
+     "accuracy": 0.86,
+     "mean_manhattan_error": 0.14
+    },
+    "linear_observation": {
+     "correct": 52,
+     "total": 150,
+     "accuracy": 0.3466666666666667,
+     "mean_manhattan_error": 0.76
+    },
+    "jepa_v1": {
+     "correct": 66,
+     "total": 150,
+     "accuracy": 0.44,
+     "mean_manhattan_error": 0.66
+    },
+    "jepa_v2": {
+     "correct": 55,
+     "total": 150,
+     "accuracy": 0.36666666666666664,
+     "mean_manhattan_error": 0.6466666666666666
+    }
+   }
+  },
+  {
+   "seed": 2027,
+   "train": 540,
+   "test": 150,
+   "metrics": {
+    "persistence": {
+     "correct": 35,
+     "total": 150,
+     "accuracy": 0.23333333333333334,
+     "mean_manhattan_error": 0.7666666666666667
+    },
+    "movement_rule": {
+     "correct": 134,
+     "total": 150,
+     "accuracy": 0.8933333333333333,
+     "mean_manhattan_error": 0.10666666666666667
+    },
+    "linear_observation": {
+     "correct": 42,
+     "total": 150,
+     "accuracy": 0.28,
+     "mean_manhattan_error": 0.9333333333333333
+    },
+    "jepa_v1": {
+     "correct": 109,
+     "total": 150,
+     "accuracy": 0.7266666666666667,
+     "mean_manhattan_error": 0.2866666666666667
+    },
+    "jepa_v2": {
+     "correct": 50,
+     "total": 150,
+     "accuracy": 0.3333333333333333,
+     "mean_manhattan_error": 0.6733333333333333
+    }
+   }
+  },
+  {
+   "seed": 2028,
+   "train": 540,
+   "test": 150,
+   "metrics": {
+    "persistence": {
+     "correct": 43,
+     "total": 150,
+     "accuracy": 0.2866666666666667,
+     "mean_manhattan_error": 0.7133333333333334
+    },
+    "movement_rule": {
+     "correct": 129,
+     "total": 150,
+     "accuracy": 0.86,
+     "mean_manhattan_error": 0.14
+    },
+    "linear_observation": {
+     "correct": 39,
+     "total": 150,
+     "accuracy": 0.26,
+     "mean_manhattan_error": 1.04
+    },
+    "jepa_v1": {
+     "correct": 56,
+     "total": 150,
+     "accuracy": 0.37333333333333335,
+     "mean_manhattan_error": 0.64
+    },
+    "jepa_v2": {
+     "correct": 43,
+     "total": 150,
+     "accuracy": 0.2866666666666667,
+     "mean_manhattan_error": 0.7466666666666667
+    }
+   }
+  },
+  {
+   "seed": 2029,
+   "train": 540,
+   "test": 150,
+   "metrics": {
+    "persistence": {
+     "correct": 51,
+     "total": 150,
+     "accuracy": 0.34,
+     "mean_manhattan_error": 0.66
+    },
+    "movement_rule": {
+     "correct": 125,
+     "total": 150,
+     "accuracy": 0.8333333333333334,
+     "mean_manhattan_error": 0.16666666666666666
+    },
+    "linear_observation": {
+     "correct": 64,
+     "total": 150,
+     "accuracy": 0.4266666666666667,
+     "mean_manhattan_error": 0.78
+    },
+    "jepa_v1": {
+     "correct": 75,
+     "total": 150,
+     "accuracy": 0.5,
+     "mean_manhattan_error": 0.56
+    },
+    "jepa_v2": {
+     "correct": 68,
+     "total": 150,
+     "accuracy": 0.4533333333333333,
+     "mean_manhattan_error": 0.5866666666666667
+    }
+   }
+  },
+  {
+   "seed": 2030,
+   "train": 540,
+   "test": 150,
+   "metrics": {
+    "persistence": {
+     "correct": 52,
+     "total": 150,
+     "accuracy": 0.3466666666666667,
+     "mean_manhattan_error": 0.6533333333333333
+    },
+    "movement_rule": {
+     "correct": 135,
+     "total": 150,
+     "accuracy": 0.9,
+     "mean_manhattan_error": 0.1
+    },
+    "linear_observation": {
+     "correct": 50,
+     "total": 150,
+     "accuracy": 0.3333333333333333,
+     "mean_manhattan_error": 0.86
+    },
+    "jepa_v1": {
+     "correct": 71,
+     "total": 150,
+     "accuracy": 0.47333333333333333,
+     "mean_manhattan_error": 0.56
+    },
+    "jepa_v2": {
+     "correct": 69,
+     "total": 150,
+     "accuracy": 0.46,
+     "mean_manhattan_error": 0.5733333333333334
+    }
+   }
+  }
+ ],
+ "duration_seconds": 5.664,
+ "independent_verification": false,
+ "limitations": [
+  "tiny 5x5 hidden-obstacle environment",
+  "model lacks explicit obstacle memory/observation",
+  "no multi-step rollout metrics yet",
+  "results are benchmark research, not proof of general JEPA superiority"
+ ],
+ "preserved_prior_results": [
+  "Stage 91 grid JEPA",
+  "Stage 92 unseen transition",
+  "Stage 93 observable evaluation",
+  "Stage 94 V3 hybrid 100% deterministic-grid movement-rule selection (environment-specific)"
+ ]
+}
