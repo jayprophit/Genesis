@@ -7,6 +7,8 @@ on:
       - tests/test_jepa*.py
       - tests/test_observable_v3.py
       - tests/test_stage95_env.py
+      - tests/test_stage96_memory.py
+      - scripts/run_stage96_memory_benchmark.py
       - scripts/run_jepa*.py
       - scripts/run_unseen_benchmark.py
       - scripts/run_observable_benchmark.py
@@ -24,7 +26,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Run JEPA V1, generalisation, V2, observable and V3 hybrid tests (stdlib only)
-        run: python3 -m unittest tests.test_jepa tests.test_jepa_generalisation tests.test_jepa_v2 tests.test_observable_v3 tests.test_stage95_env -v
+        run: python3 -m unittest tests.test_jepa tests.test_jepa_generalisation tests.test_jepa_v2 tests.test_observable_v3 tests.test_stage95_env tests.test_stage96_memory -v
       - name: Reproduce Stage 91 and Stage 92 benchmarks
         run: |
           python3 scripts/run_jepa_experiment.py --seed 2026 --epochs 30 --latent-dim 4 --checkpoint /tmp/jepa.json --out /tmp/stage91-jepa-ci.json
@@ -36,6 +38,7 @@ jobs:
           python3 scripts/run_jepa_v3_demo.py --seed 2026 --out /tmp/stage93-v3-hybrid-ci.json
           python3 scripts/run_jepa_v3_benchmark.py --seeds 2026-2045 --out /tmp/stage94-v3-hybrid-ci.json
           python3 scripts/run_stage95_obstacle_benchmark.py --seeds 2026-2030 --epochs 12 --out /tmp/stage95-obstacle-ci.json
+          python3 scripts/run_stage96_memory_benchmark.py --seeds 2026-2030 --out /tmp/stage96-memory-ci.json
       - uses: actions/upload-artifact@v4
         with:
           name: jepa-prototype-evidence
@@ -47,3 +50,4 @@ jobs:
             /tmp/stage93-v3-hybrid-ci.json
             /tmp/stage94-v3-hybrid-ci.json
             /tmp/stage95-obstacle-ci.json
+            /tmp/stage96-memory-ci.json

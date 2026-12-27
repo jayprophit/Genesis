@@ -1,0 +1,1628 @@
+{
+ "schema": "genesis.world-model.stage96-memory-benchmark/v1",
+ "stage": 96,
+ "experiment_id": "GENESIS-STAGE96-MEMORY-HIDDEN-STATE",
+ "status": "BENCHMARKED",
+ "generated_at": "2026-12-27T17:30:14Z",
+ "methodology": "5x5 hidden-obstacle maps, 3 unseen layouts per seed, 8 episodes x 20 steps per layout. Ordinary predictors receive only position observations/actions and their own observed outcome memory; obstacles never supplied. Spatial belief records observed blocked/free cells from collisions/moves and resets each episode; history windows restrict retained transitions. Privileged oracle uses ground truth only as upper bound.",
+ "seeds": [
+  2026,
+  2027,
+  2028,
+  2029,
+  2030
+ ],
+ "summary": {
+  "movement_no_memory": {
+   "mean_accuracy": 0.8708333333333333,
+   "mean_manhattan_error": 0.12916666666666668
+  },
+  "collision_frequency": {
+   "mean_accuracy": 0.8708333333333333,
+   "mean_manhattan_error": 0.12916666666666668
+  },
+  "spatial_belief_full_history": {
+   "mean_accuracy": 0.9320833333333333,
+   "mean_manhattan_error": 0.06791666666666667,
+   "mean_brier_move": 0.05801666666666648
+  },
+  "spatial_belief_history_16": {
+   "mean_accuracy": 0.9320833333333333,
+   "mean_manhattan_error": 0.06791666666666667
+  },
+  "spatial_belief_history_8": {
+   "mean_accuracy": 0.9283333333333333,
+   "mean_manhattan_error": 0.07166666666666667
+  },
+  "spatial_belief_history_4": {
+   "mean_accuracy": 0.9179166666666667,
+   "mean_manhattan_error": 0.08208333333333333
+  },
+  "spatial_belief_history_2": {
+   "mean_accuracy": 0.9045833333333333,
+   "mean_manhattan_error": 0.09541666666666666
+  },
+  "privileged_full_map_oracle": {
+   "mean_accuracy": 1.0,
+   "mean_manhattan_error": 0.0
+  }
+ },
+ "per_seed": [
+  {
+   "seed": 2026,
+   "episodes": 24,
+   "transitions": 480,
+   "metrics": {
+    "movement_no_memory": {
+     "correct": 418,
+     "total": 480,
+     "accuracy": 0.8708333333333333,
+     "mean_manhattan_error": 0.12916666666666668,
+     "by_history_length": {
+      "0": {
+       "accuracy": 0.9166666666666666,
+       "total": 24
+      },
+      "1": {
+       "accuracy": 0.8333333333333334,
+       "total": 24
+      },
+      "16+": {
+       "accuracy": 0.9166666666666666,
+       "total": 96
+      },
+      "2-3": {
+       "accuracy": 0.8958333333333334,
+       "total": 48
+      },
+      "4-7": {
+       "accuracy": 0.8541666666666666,
+       "total": 96
+      },
+      "8-15": {
+       "accuracy": 0.8489583333333334,
+       "total": 192
+      }
+     },
+     "by_obstacle_density": {
+      "4": {
+       "accuracy": 0.8708333333333333,
+       "total": 480
+      }
+     }
+    },
+    "collision_frequency": {
+     "correct": 418,
+     "total": 480,
+     "accuracy": 0.8708333333333333,
+     "mean_manhattan_error": 0.12916666666666668,
+     "by_history_length": {
+      "0": {
+       "accuracy": 0.9166666666666666,
+       "total": 24
+      },
+      "1": {
+       "accuracy": 0.8333333333333334,
+       "total": 24
+      },
+      "16+": {
+       "accuracy": 0.9166666666666666,
+       "total": 96
+      },
+      "2-3": {
+       "accuracy": 0.8958333333333334,
+       "total": 48
+      },
+      "4-7": {
+       "accuracy": 0.8541666666666666,
+       "total": 96
+      },
+      "8-15": {
+       "accuracy": 0.8489583333333334,
+       "total": 192
+      }
+     },
+     "by_obstacle_density": {
+      "4": {
+       "accuracy": 0.8708333333333333,
+       "total": 480
+      }
+     }
+    },
+    "spatial_belief_full_history": {
+     "correct": 446,
+     "total": 480,
+     "accuracy": 0.9291666666666667,
+     "mean_manhattan_error": 0.07083333333333333,
+     "by_history_length": {
+      "0": {
+       "accuracy": 0.9166666666666666,
+       "total": 24
+      },
+      "1": {
+       "accuracy": 0.875,
+       "total": 24
+      },
+      "16+": {
+       "accuracy": 0.96875,
+       "total": 96
+      },
+      "2-3": {
+       "accuracy": 0.9166666666666666,
+       "total": 48
+      },
+      "4-7": {
+       "accuracy": 0.90625,
+       "total": 96
+      },
+      "8-15": {
+       "accuracy": 0.9322916666666666,
+       "total": 192
+      }
+     },
+     "by_obstacle_density": {
+      "4": {
+       "accuracy": 0.9291666666666667,
+       "total": 480
+      }
+     }
+    },
+    "spatial_belief_history_16": {
+     "correct": 446,
+     "total": 480,
+     "accuracy": 0.9291666666666667,
+     "mean_manhattan_error": 0.07083333333333333,
+     "by_history_length": {
+      "0": {
+       "accuracy": 0.9166666666666666,
+       "total": 24
+      },
+      "1": {
+       "accuracy": 0.875,
+       "total": 24
+      },
+      "16+": {
+       "accuracy": 0.96875,
+       "total": 96
+      },
+      "2-3": {
+       "accuracy": 0.9166666666666666,
+       "total": 48
+      },
+      "4-7": {
+       "accuracy": 0.90625,
+       "total": 96
+      },
+      "8-15": {
+       "accuracy": 0.9322916666666666,
+       "total": 192
+      }
+     },
+     "by_obstacle_density": {
+      "4": {
+       "accuracy": 0.9291666666666667,
+       "total": 480
+      }
+     }
+    },
+    "spatial_belief_history_8": {
+     "correct": 446,
+     "total": 480,
+     "accuracy": 0.9291666666666667,
+     "mean_manhattan_error": 0.07083333333333333,
+     "by_history_length": {
+      "0": {
+       "accuracy": 0.9166666666666666,
+       "total": 24
+      },
+      "1": {
+       "accuracy": 0.875,
+       "total": 24
+      },
+      "16+": {
+       "accuracy": 0.96875,
+       "total": 96
+      },
+      "2-3": {
+       "accuracy": 0.9166666666666666,
+       "total": 48
+      },
+      "4-7": {
+       "accuracy": 0.90625,
+       "total": 96
+      },
+      "8-15": {
+       "accuracy": 0.9322916666666666,
+       "total": 192
+      }
+     },
+     "by_obstacle_density": {
+      "4": {
+       "accuracy": 0.9291666666666667,
+       "total": 480
+      }
+     }
+    },
+    "spatial_belief_history_4": {
+     "correct": 439,
+     "total": 480,
+     "accuracy": 0.9145833333333333,
+     "mean_manhattan_error": 0.08541666666666667,
+     "by_history_length": {
+      "0": {
+       "accuracy": 0.9166666666666666,
+       "total": 24
+      },
+      "1": {
+       "accuracy": 0.875,
+       "total": 24
+      },
+      "16+": {
+       "accuracy": 0.9479166666666666,
+       "total": 96
+      },
+      "2-3": {
+       "accuracy": 0.9166666666666666,
+       "total": 48
+      },
+      "4-7": {
+       "accuracy": 0.90625,
+       "total": 96
+      },
+      "8-15": {
+       "accuracy": 0.90625,
+       "total": 192
+      }
+     },
+     "by_obstacle_density": {
+      "4": {
+       "accuracy": 0.9145833333333333,
+       "total": 480
+      }
+     }
+    },
+    "spatial_belief_history_2": {
+     "correct": 436,
+     "total": 480,
+     "accuracy": 0.9083333333333333,
+     "mean_manhattan_error": 0.09166666666666666,
+     "by_history_length": {
+      "0": {
+       "accuracy": 0.9166666666666666,
+       "total": 24
+      },
+      "1": {
+       "accuracy": 0.875,
+       "total": 24
+      },
+      "16+": {
+       "accuracy": 0.9375,
+       "total": 96
+      },
+      "2-3": {
+       "accuracy": 0.9166666666666666,
+       "total": 48
+      },
+      "4-7": {
+       "accuracy": 0.90625,
+       "total": 96
+      },
+      "8-15": {
+       "accuracy": 0.8958333333333334,
+       "total": 192
+      }
+     },
+     "by_obstacle_density": {
+      "4": {
+       "accuracy": 0.9083333333333333,
+       "total": 480
+      }
+     }
+    },
+    "privileged_full_map_oracle": {
+     "correct": 480,
+     "total": 480,
+     "accuracy": 1.0,
+     "mean_manhattan_error": 0.0,
+     "by_history_length": {
+      "0": {
+       "accuracy": 1.0,
+       "total": 24
+      },
+      "1": {
+       "accuracy": 1.0,
+       "total": 24
+      },
+      "16+": {
+       "accuracy": 1.0,
+       "total": 96
+      },
+      "2-3": {
+       "accuracy": 1.0,
+       "total": 48
+      },
+      "4-7": {
+       "accuracy": 1.0,
+       "total": 96
+      },
+      "8-15": {
+       "accuracy": 1.0,
+       "total": 192
+      }
+     },
+     "by_obstacle_density": {
+      "4": {
+       "accuracy": 1.0,
+       "total": 480
+      }
+     }
+    }
+   },
+   "spatial_belief_brier_move": 0.05858333333333318
+  },
+  {
+   "seed": 2027,
+   "episodes": 24,
+   "transitions": 480,
+   "metrics": {
+    "movement_no_memory": {
+     "correct": 414,
+     "total": 480,
+     "accuracy": 0.8625,
+     "mean_manhattan_error": 0.1375,
+     "by_history_length": {
+      "0": {
+       "accuracy": 0.7083333333333334,
+       "total": 24
+      },
+      "1": {
+       "accuracy": 0.9166666666666666,
+       "total": 24
+      },
+      "16+": {
+       "accuracy": 0.8645833333333334,
+       "total": 96
+      },
+      "2-3": {
+       "accuracy": 0.8125,
+       "total": 48
+      },
+      "4-7": {
+       "accuracy": 0.8854166666666666,
+       "total": 96
+      },
+      "8-15": {
+       "accuracy": 0.875,
+       "total": 192
+      }
+     },
+     "by_obstacle_density": {
+      "4": {
+       "accuracy": 0.8625,
+       "total": 480
+      }
+     }
+    },
+    "collision_frequency": {
+     "correct": 414,
+     "total": 480,
+     "accuracy": 0.8625,
+     "mean_manhattan_error": 0.1375,
+     "by_history_length": {
+      "0": {
+       "accuracy": 0.7083333333333334,
+       "total": 24
+      },
+      "1": {
+       "accuracy": 0.9166666666666666,
+       "total": 24
+      },
+      "16+": {
+       "accuracy": 0.8645833333333334,
+       "total": 96
+      },
+      "2-3": {
+       "accuracy": 0.8125,
+       "total": 48
+      },
+      "4-7": {
+       "accuracy": 0.8854166666666666,
+       "total": 96
+      },
+      "8-15": {
+       "accuracy": 0.875,
+       "total": 192
+      }
+     },
+     "by_obstacle_density": {
+      "4": {
+       "accuracy": 0.8625,
+       "total": 480
+      }
+     }
+    },
+    "spatial_belief_full_history": {
+     "correct": 446,
+     "total": 480,
+     "accuracy": 0.9291666666666667,
+     "mean_manhattan_error": 0.07083333333333333,
+     "by_history_length": {
+      "0": {
+       "accuracy": 0.7083333333333334,
+       "total": 24
+      },
+      "1": {
+       "accuracy": 0.9583333333333334,
+       "total": 24
+      },
+      "16+": {
+       "accuracy": 0.9479166666666666,
+       "total": 96
+      },
+      "2-3": {
+       "accuracy": 0.9375,
+       "total": 48
+      },
+      "4-7": {
+       "accuracy": 0.9375,
+       "total": 96
+      },
+      "8-15": {
+       "accuracy": 0.9375,
+       "total": 192
+      }
+     },
+     "by_obstacle_density": {
+      "4": {
+       "accuracy": 0.9291666666666667,
+       "total": 480
+      }
+     }
+    },
+    "spatial_belief_history_16": {
+     "correct": 446,
+     "total": 480,
+     "accuracy": 0.9291666666666667,
+     "mean_manhattan_error": 0.07083333333333333,
+     "by_history_length": {
+      "0": {
+       "accuracy": 0.7083333333333334,
+       "total": 24
+      },
+      "1": {
+       "accuracy": 0.9583333333333334,
+       "total": 24
+      },
+      "16+": {
+       "accuracy": 0.9479166666666666,
+       "total": 96
+      },
+      "2-3": {
+       "accuracy": 0.9375,
+       "total": 48
+      },
+      "4-7": {
+       "accuracy": 0.9375,
+       "total": 96
+      },
+      "8-15": {
+       "accuracy": 0.9375,
+       "total": 192
+      }
+     },
+     "by_obstacle_density": {
+      "4": {
+       "accuracy": 0.9291666666666667,
+       "total": 480
+      }
+     }
+    },
+    "spatial_belief_history_8": {
+     "correct": 443,
+     "total": 480,
+     "accuracy": 0.9229166666666667,
+     "mean_manhattan_error": 0.07708333333333334,
+     "by_history_length": {
+      "0": {
+       "accuracy": 0.7083333333333334,
+       "total": 24
+      },
+      "1": {
+       "accuracy": 0.9583333333333334,
+       "total": 24
+      },
+      "16+": {
+       "accuracy": 0.9479166666666666,
+       "total": 96
+      },
+      "2-3": {
+       "accuracy": 0.9375,
+       "total": 48
+      },
+      "4-7": {
+       "accuracy": 0.9375,
+       "total": 96
+      },
+      "8-15": {
+       "accuracy": 0.921875,
+       "total": 192
+      }
+     },
+     "by_obstacle_density": {
+      "4": {
+       "accuracy": 0.9229166666666667,
+       "total": 480
+      }
+     }
+    },
+    "spatial_belief_history_4": {
+     "correct": 438,
+     "total": 480,
+     "accuracy": 0.9125,
+     "mean_manhattan_error": 0.0875,
+     "by_history_length": {
+      "0": {
+       "accuracy": 0.7083333333333334,
+       "total": 24
+      },
+      "1": {
+       "accuracy": 0.9583333333333334,
+       "total": 24
+      },
+      "16+": {
+       "accuracy": 0.9270833333333334,
+       "total": 96
+      },
+      "2-3": {
+       "accuracy": 0.9375,
+       "total": 48
+      },
+      "4-7": {
+       "accuracy": 0.9270833333333334,
+       "total": 96
+      },
+      "8-15": {
+       "accuracy": 0.9114583333333334,
+       "total": 192
+      }
+     },
+     "by_obstacle_density": {
+      "4": {
+       "accuracy": 0.9125,
+       "total": 480
+      }
+     }
+    },
+    "spatial_belief_history_2": {
+     "correct": 427,
+     "total": 480,
+     "accuracy": 0.8895833333333333,
+     "mean_manhattan_error": 0.11041666666666666,
+     "by_history_length": {
+      "0": {
+       "accuracy": 0.7083333333333334,
+       "total": 24
+      },
+      "1": {
+       "accuracy": 0.9583333333333334,
+       "total": 24
+      },
+      "16+": {
+       "accuracy": 0.90625,
+       "total": 96
+      },
+      "2-3": {
+       "accuracy": 0.875,
+       "total": 48
+      },
+      "4-7": {
+       "accuracy": 0.8958333333333334,
+       "total": 96
+      },
+      "8-15": {
+       "accuracy": 0.8958333333333334,
+       "total": 192
+      }
+     },
+     "by_obstacle_density": {
+      "4": {
+       "accuracy": 0.8895833333333333,
+       "total": 480
+      }
+     }
+    },
+    "privileged_full_map_oracle": {
+     "correct": 480,
+     "total": 480,
+     "accuracy": 1.0,
+     "mean_manhattan_error": 0.0,
+     "by_history_length": {
+      "0": {
+       "accuracy": 1.0,
+       "total": 24
+      },
+      "1": {
+       "accuracy": 1.0,
+       "total": 24
+      },
+      "16+": {
+       "accuracy": 1.0,
+       "total": 96
+      },
+      "2-3": {
+       "accuracy": 1.0,
+       "total": 48
+      },
+      "4-7": {
+       "accuracy": 1.0,
+       "total": 96
+      },
+      "8-15": {
+       "accuracy": 1.0,
+       "total": 192
+      }
+     },
+     "by_obstacle_density": {
+      "4": {
+       "accuracy": 1.0,
+       "total": 480
+      }
+     }
+    }
+   },
+   "spatial_belief_brier_move": 0.05883333333333316
+  },
+  {
+   "seed": 2028,
+   "episodes": 24,
+   "transitions": 480,
+   "metrics": {
+    "movement_no_memory": {
+     "correct": 419,
+     "total": 480,
+     "accuracy": 0.8729166666666667,
+     "mean_manhattan_error": 0.12708333333333333,
+     "by_history_length": {
+      "0": {
+       "accuracy": 0.9166666666666666,
+       "total": 24
+      },
+      "1": {
+       "accuracy": 0.875,
+       "total": 24
+      },
+      "16+": {
+       "accuracy": 0.8854166666666666,
+       "total": 96
+      },
+      "2-3": {
+       "accuracy": 0.8333333333333334,
+       "total": 48
+      },
+      "4-7": {
+       "accuracy": 0.8020833333333334,
+       "total": 96
+      },
+      "8-15": {
+       "accuracy": 0.90625,
+       "total": 192
+      }
+     },
+     "by_obstacle_density": {
+      "4": {
+       "accuracy": 0.8729166666666667,
+       "total": 480
+      }
+     }
+    },
+    "collision_frequency": {
+     "correct": 419,
+     "total": 480,
+     "accuracy": 0.8729166666666667,
+     "mean_manhattan_error": 0.12708333333333333,
+     "by_history_length": {
+      "0": {
+       "accuracy": 0.9166666666666666,
+       "total": 24
+      },
+      "1": {
+       "accuracy": 0.875,
+       "total": 24
+      },
+      "16+": {
+       "accuracy": 0.8854166666666666,
+       "total": 96
+      },
+      "2-3": {
+       "accuracy": 0.8333333333333334,
+       "total": 48
+      },
+      "4-7": {
+       "accuracy": 0.8020833333333334,
+       "total": 96
+      },
+      "8-15": {
+       "accuracy": 0.90625,
+       "total": 192
+      }
+     },
+     "by_obstacle_density": {
+      "4": {
+       "accuracy": 0.8729166666666667,
+       "total": 480
+      }
+     }
+    },
+    "spatial_belief_full_history": {
+     "correct": 450,
+     "total": 480,
+     "accuracy": 0.9375,
+     "mean_manhattan_error": 0.0625,
+     "by_history_length": {
+      "0": {
+       "accuracy": 0.9166666666666666,
+       "total": 24
+      },
+      "1": {
+       "accuracy": 0.875,
+       "total": 24
+      },
+      "16+": {
+       "accuracy": 0.9479166666666666,
+       "total": 96
+      },
+      "2-3": {
+       "accuracy": 0.8958333333333334,
+       "total": 48
+      },
+      "4-7": {
+       "accuracy": 0.9270833333333334,
+       "total": 96
+      },
+      "8-15": {
+       "accuracy": 0.9583333333333334,
+       "total": 192
+      }
+     },
+     "by_obstacle_density": {
+      "4": {
+       "accuracy": 0.9375,
+       "total": 480
+      }
+     }
+    },
+    "spatial_belief_history_16": {
+     "correct": 450,
+     "total": 480,
+     "accuracy": 0.9375,
+     "mean_manhattan_error": 0.0625,
+     "by_history_length": {
+      "0": {
+       "accuracy": 0.9166666666666666,
+       "total": 24
+      },
+      "1": {
+       "accuracy": 0.875,
+       "total": 24
+      },
+      "16+": {
+       "accuracy": 0.9479166666666666,
+       "total": 96
+      },
+      "2-3": {
+       "accuracy": 0.8958333333333334,
+       "total": 48
+      },
+      "4-7": {
+       "accuracy": 0.9270833333333334,
+       "total": 96
+      },
+      "8-15": {
+       "accuracy": 0.9583333333333334,
+       "total": 192
+      }
+     },
+     "by_obstacle_density": {
+      "4": {
+       "accuracy": 0.9375,
+       "total": 480
+      }
+     }
+    },
+    "spatial_belief_history_8": {
+     "correct": 448,
+     "total": 480,
+     "accuracy": 0.9333333333333333,
+     "mean_manhattan_error": 0.06666666666666667,
+     "by_history_length": {
+      "0": {
+       "accuracy": 0.9166666666666666,
+       "total": 24
+      },
+      "1": {
+       "accuracy": 0.875,
+       "total": 24
+      },
+      "16+": {
+       "accuracy": 0.9375,
+       "total": 96
+      },
+      "2-3": {
+       "accuracy": 0.8958333333333334,
+       "total": 48
+      },
+      "4-7": {
+       "accuracy": 0.9270833333333334,
+       "total": 96
+      },
+      "8-15": {
+       "accuracy": 0.953125,
+       "total": 192
+      }
+     },
+     "by_obstacle_density": {
+      "4": {
+       "accuracy": 0.9333333333333333,
+       "total": 480
+      }
+     }
+    },
+    "spatial_belief_history_4": {
+     "correct": 444,
+     "total": 480,
+     "accuracy": 0.925,
+     "mean_manhattan_error": 0.075,
+     "by_history_length": {
+      "0": {
+       "accuracy": 0.9166666666666666,
+       "total": 24
+      },
+      "1": {
+       "accuracy": 0.875,
+       "total": 24
+      },
+      "16+": {
+       "accuracy": 0.9166666666666666,
+       "total": 96
+      },
+      "2-3": {
+       "accuracy": 0.8958333333333334,
+       "total": 48
+      },
+      "4-7": {
+       "accuracy": 0.9270833333333334,
+       "total": 96
+      },
+      "8-15": {
+       "accuracy": 0.9427083333333334,
+       "total": 192
+      }
+     },
+     "by_obstacle_density": {
+      "4": {
+       "accuracy": 0.925,
+       "total": 480
+      }
+     }
+    },
+    "spatial_belief_history_2": {
+     "correct": 438,
+     "total": 480,
+     "accuracy": 0.9125,
+     "mean_manhattan_error": 0.0875,
+     "by_history_length": {
+      "0": {
+       "accuracy": 0.9166666666666666,
+       "total": 24
+      },
+      "1": {
+       "accuracy": 0.875,
+       "total": 24
+      },
+      "16+": {
+       "accuracy": 0.90625,
+       "total": 96
+      },
+      "2-3": {
+       "accuracy": 0.875,
+       "total": 48
+      },
+      "4-7": {
+       "accuracy": 0.8958333333333334,
+       "total": 96
+      },
+      "8-15": {
+       "accuracy": 0.9375,
+       "total": 192
+      }
+     },
+     "by_obstacle_density": {
+      "4": {
+       "accuracy": 0.9125,
+       "total": 480
+      }
+     }
+    },
+    "privileged_full_map_oracle": {
+     "correct": 480,
+     "total": 480,
+     "accuracy": 1.0,
+     "mean_manhattan_error": 0.0,
+     "by_history_length": {
+      "0": {
+       "accuracy": 1.0,
+       "total": 24
+      },
+      "1": {
+       "accuracy": 1.0,
+       "total": 24
+      },
+      "16+": {
+       "accuracy": 1.0,
+       "total": 96
+      },
+      "2-3": {
+       "accuracy": 1.0,
+       "total": 48
+      },
+      "4-7": {
+       "accuracy": 1.0,
+       "total": 96
+      },
+      "8-15": {
+       "accuracy": 1.0,
+       "total": 192
+      }
+     },
+     "by_obstacle_density": {
+      "4": {
+       "accuracy": 1.0,
+       "total": 480
+      }
+     }
+    }
+   },
+   "spatial_belief_brier_move": 0.055666666666666455
+  },
+  {
+   "seed": 2029,
+   "episodes": 24,
+   "transitions": 480,
+   "metrics": {
+    "movement_no_memory": {
+     "correct": 416,
+     "total": 480,
+     "accuracy": 0.8666666666666667,
+     "mean_manhattan_error": 0.13333333333333333,
+     "by_history_length": {
+      "0": {
+       "accuracy": 0.875,
+       "total": 24
+      },
+      "1": {
+       "accuracy": 0.9583333333333334,
+       "total": 24
+      },
+      "16+": {
+       "accuracy": 0.8541666666666666,
+       "total": 96
+      },
+      "2-3": {
+       "accuracy": 0.9166666666666666,
+       "total": 48
+      },
+      "4-7": {
+       "accuracy": 0.8958333333333334,
+       "total": 96
+      },
+      "8-15": {
+       "accuracy": 0.8333333333333334,
+       "total": 192
+      }
+     },
+     "by_obstacle_density": {
+      "4": {
+       "accuracy": 0.8666666666666667,
+       "total": 480
+      }
+     }
+    },
+    "collision_frequency": {
+     "correct": 416,
+     "total": 480,
+     "accuracy": 0.8666666666666667,
+     "mean_manhattan_error": 0.13333333333333333,
+     "by_history_length": {
+      "0": {
+       "accuracy": 0.875,
+       "total": 24
+      },
+      "1": {
+       "accuracy": 0.9583333333333334,
+       "total": 24
+      },
+      "16+": {
+       "accuracy": 0.8541666666666666,
+       "total": 96
+      },
+      "2-3": {
+       "accuracy": 0.9166666666666666,
+       "total": 48
+      },
+      "4-7": {
+       "accuracy": 0.8958333333333334,
+       "total": 96
+      },
+      "8-15": {
+       "accuracy": 0.8333333333333334,
+       "total": 192
+      }
+     },
+     "by_obstacle_density": {
+      "4": {
+       "accuracy": 0.8666666666666667,
+       "total": 480
+      }
+     }
+    },
+    "spatial_belief_full_history": {
+     "correct": 445,
+     "total": 480,
+     "accuracy": 0.9270833333333334,
+     "mean_manhattan_error": 0.07291666666666667,
+     "by_history_length": {
+      "0": {
+       "accuracy": 0.875,
+       "total": 24
+      },
+      "1": {
+       "accuracy": 0.9583333333333334,
+       "total": 24
+      },
+      "16+": {
+       "accuracy": 0.9375,
+       "total": 96
+      },
+      "2-3": {
+       "accuracy": 0.9375,
+       "total": 48
+      },
+      "4-7": {
+       "accuracy": 0.9270833333333334,
+       "total": 96
+      },
+      "8-15": {
+       "accuracy": 0.921875,
+       "total": 192
+      }
+     },
+     "by_obstacle_density": {
+      "4": {
+       "accuracy": 0.9270833333333334,
+       "total": 480
+      }
+     }
+    },
+    "spatial_belief_history_16": {
+     "correct": 445,
+     "total": 480,
+     "accuracy": 0.9270833333333334,
+     "mean_manhattan_error": 0.07291666666666667,
+     "by_history_length": {
+      "0": {
+       "accuracy": 0.875,
+       "total": 24
+      },
+      "1": {
+       "accuracy": 0.9583333333333334,
+       "total": 24
+      },
+      "16+": {
+       "accuracy": 0.9375,
+       "total": 96
+      },
+      "2-3": {
+       "accuracy": 0.9375,
+       "total": 48
+      },
+      "4-7": {
+       "accuracy": 0.9270833333333334,
+       "total": 96
+      },
+      "8-15": {
+       "accuracy": 0.921875,
+       "total": 192
+      }
+     },
+     "by_obstacle_density": {
+      "4": {
+       "accuracy": 0.9270833333333334,
+       "total": 480
+      }
+     }
+    },
+    "spatial_belief_history_8": {
+     "correct": 443,
+     "total": 480,
+     "accuracy": 0.9229166666666667,
+     "mean_manhattan_error": 0.07708333333333334,
+     "by_history_length": {
+      "0": {
+       "accuracy": 0.875,
+       "total": 24
+      },
+      "1": {
+       "accuracy": 0.9583333333333334,
+       "total": 24
+      },
+      "16+": {
+       "accuracy": 0.9166666666666666,
+       "total": 96
+      },
+      "2-3": {
+       "accuracy": 0.9375,
+       "total": 48
+      },
+      "4-7": {
+       "accuracy": 0.9270833333333334,
+       "total": 96
+      },
+      "8-15": {
+       "accuracy": 0.921875,
+       "total": 192
+      }
+     },
+     "by_obstacle_density": {
+      "4": {
+       "accuracy": 0.9229166666666667,
+       "total": 480
+      }
+     }
+    },
+    "spatial_belief_history_4": {
+     "correct": 439,
+     "total": 480,
+     "accuracy": 0.9145833333333333,
+     "mean_manhattan_error": 0.08541666666666667,
+     "by_history_length": {
+      "0": {
+       "accuracy": 0.875,
+       "total": 24
+      },
+      "1": {
+       "accuracy": 0.9583333333333334,
+       "total": 24
+      },
+      "16+": {
+       "accuracy": 0.9166666666666666,
+       "total": 96
+      },
+      "2-3": {
+       "accuracy": 0.9375,
+       "total": 48
+      },
+      "4-7": {
+       "accuracy": 0.9270833333333334,
+       "total": 96
+      },
+      "8-15": {
+       "accuracy": 0.9010416666666666,
+       "total": 192
+      }
+     },
+     "by_obstacle_density": {
+      "4": {
+       "accuracy": 0.9145833333333333,
+       "total": 480
+      }
+     }
+    },
+    "spatial_belief_history_2": {
+     "correct": 435,
+     "total": 480,
+     "accuracy": 0.90625,
+     "mean_manhattan_error": 0.09375,
+     "by_history_length": {
+      "0": {
+       "accuracy": 0.875,
+       "total": 24
+      },
+      "1": {
+       "accuracy": 0.9583333333333334,
+       "total": 24
+      },
+      "16+": {
+       "accuracy": 0.90625,
+       "total": 96
+      },
+      "2-3": {
+       "accuracy": 0.9166666666666666,
+       "total": 48
+      },
+      "4-7": {
+       "accuracy": 0.9166666666666666,
+       "total": 96
+      },
+      "8-15": {
+       "accuracy": 0.8958333333333334,
+       "total": 192
+      }
+     },
+     "by_obstacle_density": {
+      "4": {
+       "accuracy": 0.90625,
+       "total": 480
+      }
+     }
+    },
+    "privileged_full_map_oracle": {
+     "correct": 480,
+     "total": 480,
+     "accuracy": 1.0,
+     "mean_manhattan_error": 0.0,
+     "by_history_length": {
+      "0": {
+       "accuracy": 1.0,
+       "total": 24
+      },
+      "1": {
+       "accuracy": 1.0,
+       "total": 24
+      },
+      "16+": {
+       "accuracy": 1.0,
+       "total": 96
+      },
+      "2-3": {
+       "accuracy": 1.0,
+       "total": 48
+      },
+      "4-7": {
+       "accuracy": 1.0,
+       "total": 96
+      },
+      "8-15": {
+       "accuracy": 1.0,
+       "total": 192
+      }
+     },
+     "by_obstacle_density": {
+      "4": {
+       "accuracy": 1.0,
+       "total": 480
+      }
+     }
+    }
+   },
+   "spatial_belief_brier_move": 0.06224999999999981
+  },
+  {
+   "seed": 2030,
+   "episodes": 24,
+   "transitions": 480,
+   "metrics": {
+    "movement_no_memory": {
+     "correct": 423,
+     "total": 480,
+     "accuracy": 0.88125,
+     "mean_manhattan_error": 0.11875,
+     "by_history_length": {
+      "0": {
+       "accuracy": 0.875,
+       "total": 24
+      },
+      "1": {
+       "accuracy": 0.8333333333333334,
+       "total": 24
+      },
+      "16+": {
+       "accuracy": 0.8645833333333334,
+       "total": 96
+      },
+      "2-3": {
+       "accuracy": 1.0,
+       "total": 48
+      },
+      "4-7": {
+       "accuracy": 0.8541666666666666,
+       "total": 96
+      },
+      "8-15": {
+       "accuracy": 0.8802083333333334,
+       "total": 192
+      }
+     },
+     "by_obstacle_density": {
+      "4": {
+       "accuracy": 0.88125,
+       "total": 480
+      }
+     }
+    },
+    "collision_frequency": {
+     "correct": 423,
+     "total": 480,
+     "accuracy": 0.88125,
+     "mean_manhattan_error": 0.11875,
+     "by_history_length": {
+      "0": {
+       "accuracy": 0.875,
+       "total": 24
+      },
+      "1": {
+       "accuracy": 0.8333333333333334,
+       "total": 24
+      },
+      "16+": {
+       "accuracy": 0.8645833333333334,
+       "total": 96
+      },
+      "2-3": {
+       "accuracy": 1.0,
+       "total": 48
+      },
+      "4-7": {
+       "accuracy": 0.8541666666666666,
+       "total": 96
+      },
+      "8-15": {
+       "accuracy": 0.8802083333333334,
+       "total": 192
+      }
+     },
+     "by_obstacle_density": {
+      "4": {
+       "accuracy": 0.88125,
+       "total": 480
+      }
+     }
+    },
+    "spatial_belief_full_history": {
+     "correct": 450,
+     "total": 480,
+     "accuracy": 0.9375,
+     "mean_manhattan_error": 0.0625,
+     "by_history_length": {
+      "0": {
+       "accuracy": 0.875,
+       "total": 24
+      },
+      "1": {
+       "accuracy": 0.8333333333333334,
+       "total": 24
+      },
+      "16+": {
+       "accuracy": 0.9166666666666666,
+       "total": 96
+      },
+      "2-3": {
+       "accuracy": 1.0,
+       "total": 48
+      },
+      "4-7": {
+       "accuracy": 0.9375,
+       "total": 96
+      },
+      "8-15": {
+       "accuracy": 0.953125,
+       "total": 192
+      }
+     },
+     "by_obstacle_density": {
+      "4": {
+       "accuracy": 0.9375,
+       "total": 480
+      }
+     }
+    },
+    "spatial_belief_history_16": {
+     "correct": 450,
+     "total": 480,
+     "accuracy": 0.9375,
+     "mean_manhattan_error": 0.0625,
+     "by_history_length": {
+      "0": {
+       "accuracy": 0.875,
+       "total": 24
+      },
+      "1": {
+       "accuracy": 0.8333333333333334,
+       "total": 24
+      },
+      "16+": {
+       "accuracy": 0.9166666666666666,
+       "total": 96
+      },
+      "2-3": {
+       "accuracy": 1.0,
+       "total": 48
+      },
+      "4-7": {
+       "accuracy": 0.9375,
+       "total": 96
+      },
+      "8-15": {
+       "accuracy": 0.953125,
+       "total": 192
+      }
+     },
+     "by_obstacle_density": {
+      "4": {
+       "accuracy": 0.9375,
+       "total": 480
+      }
+     }
+    },
+    "spatial_belief_history_8": {
+     "correct": 448,
+     "total": 480,
+     "accuracy": 0.9333333333333333,
+     "mean_manhattan_error": 0.06666666666666667,
+     "by_history_length": {
+      "0": {
+       "accuracy": 0.875,
+       "total": 24
+      },
+      "1": {
+       "accuracy": 0.8333333333333334,
+       "total": 24
+      },
+      "16+": {
+       "accuracy": 0.90625,
+       "total": 96
+      },
+      "2-3": {
+       "accuracy": 1.0,
+       "total": 48
+      },
+      "4-7": {
+       "accuracy": 0.9375,
+       "total": 96
+      },
+      "8-15": {
+       "accuracy": 0.9479166666666666,
+       "total": 192
+      }
+     },
+     "by_obstacle_density": {
+      "4": {
+       "accuracy": 0.9333333333333333,
+       "total": 480
+      }
+     }
+    },
+    "spatial_belief_history_4": {
+     "correct": 443,
+     "total": 480,
+     "accuracy": 0.9229166666666667,
+     "mean_manhattan_error": 0.07708333333333334,
+     "by_history_length": {
+      "0": {
+       "accuracy": 0.875,
+       "total": 24
+      },
+      "1": {
+       "accuracy": 0.8333333333333334,
+       "total": 24
+      },
+      "16+": {
+       "accuracy": 0.8958333333333334,
+       "total": 96
+      },
+      "2-3": {
+       "accuracy": 1.0,
+       "total": 48
+      },
+      "4-7": {
+       "accuracy": 0.9270833333333334,
+       "total": 96
+      },
+      "8-15": {
+       "accuracy": 0.9322916666666666,
+       "total": 192
+      }
+     },
+     "by_obstacle_density": {
+      "4": {
+       "accuracy": 0.9229166666666667,
+       "total": 480
+      }
+     }
+    },
+    "spatial_belief_history_2": {
+     "correct": 435,
+     "total": 480,
+     "accuracy": 0.90625,
+     "mean_manhattan_error": 0.09375,
+     "by_history_length": {
+      "0": {
+       "accuracy": 0.875,
+       "total": 24
+      },
+      "1": {
+       "accuracy": 0.8333333333333334,
+       "total": 24
+      },
+      "16+": {
+       "accuracy": 0.8958333333333334,
+       "total": 96
+      },
+      "2-3": {
+       "accuracy": 1.0,
+       "total": 48
+      },
+      "4-7": {
+       "accuracy": 0.8958333333333334,
+       "total": 96
+      },
+      "8-15": {
+       "accuracy": 0.90625,
+       "total": 192
+      }
+     },
+     "by_obstacle_density": {
+      "4": {
+       "accuracy": 0.90625,
+       "total": 480
+      }
+     }
+    },
+    "privileged_full_map_oracle": {
+     "correct": 480,
+     "total": 480,
+     "accuracy": 1.0,
+     "mean_manhattan_error": 0.0,
+     "by_history_length": {
+      "0": {
+       "accuracy": 1.0,
+       "total": 24
+      },
+      "1": {
+       "accuracy": 1.0,
+       "total": 24
+      },
+      "16+": {
+       "accuracy": 1.0,
+       "total": 96
+      },
+      "2-3": {
+       "accuracy": 1.0,
+       "total": 48
+      },
+      "4-7": {
+       "accuracy": 1.0,
+       "total": 96
+      },
+      "8-15": {
+       "accuracy": 1.0,
+       "total": 192
+      }
+     },
+     "by_obstacle_density": {
+      "4": {
+       "accuracy": 1.0,
+       "total": 480
+      }
+     }
+    }
+   },
+   "spatial_belief_brier_move": 0.05474999999999979
+  }
+ ],
+ "duration_seconds": 0.091,
+ "independent_verification": false,
+ "limitations": [
+  "tiny 5x5 hidden-obstacle environment",
+  "deterministic collision dynamics",
+  "no neural recurrent latent model yet; symbolic spatial belief tested",
+  "privileged oracle not deployable; upper bound only",
+  "calibration assessed only for binary stay/move belief predictions"
+ ],
+ "preserved_prior_results": [
+  "Stage 91 grid JEPA",
+  "Stage 92 unseen transition",
+  "Stage 93 observable evaluation",
+  "Stage 94 V3 hybrid",
+  "Stage 95 hidden-obstacle benchmark"
+ ]
+}
