@@ -5,7 +5,7 @@ contract; selection is based only on a validation split created from training da
 (never the held-out test set). V1/V2 remain unchanged.
 """
 from __future__ import annotations
-import json, math, os, random, time
+import json, math, os, random, tempfile, time
 from pathlib import Path
 from . import jepa as v1
 from . import jepa_v2 as v2
@@ -38,12 +38,53 @@ class PredictorContract:
                 "mean_manhattan_error": sum(errors) / n if n else 0.0}
     def explain_selection(self): return {"name": self.name, "assumptions": self.assumptions, "cost": self.computational_cost}
     def save_checkpoint(self, path):
-        Path(path).parent.mkdir(parents=True, exist_ok=True)
-        tmp = str(path) + ".tmp"; fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-        with os.fdopen(fd, "w") as f: json.dump(self.retrieve_provenance(), f, sort_keys=True)
-        os.replace(tmp, path); os.chmod(path, 0o600)
+        """Store the fitted predictor, not just its selection report."""
+        path = Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        model = self.selected if isinstance(self, HybridPredictor) else self
+        fields = _CHECKPOINT_FIELDS[type(model)]
+        state = {k: getattr(model, k) for k in fields}
+        data = dict(self.retrieve_provenance(), schema="genesis.predictor/v1",
+                    predictor=model.name, state=state)
+        with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as f:
+            try:
+                json.dump(data, f, sort_keys=True, allow_nan=False)
+                f.flush()
+                os.fsync(f.fileno())
+                f.close()
+                os.replace(f.name, path)
+            finally:
+                Path(f.name).unlink(missing_ok=True)
+
     def load_checkpoint(self, path):
-        self._loaded = json.loads(Path(path).read_text()); return self._loaded
+        data = json.loads(Path(path).read_text())
+        if data.get("schema") != "genesis.predictor/v1":
+            raise ValueError("Legacy metadata has no fitted state. Refit before saving.")
+        if (data.get("name"), data.get("version")) != (self.name, self.version):
+            raise ValueError("incompatible predictor")
+        cls = next((c for c in _CHECKPOINT_FIELDS if c.name == data["predictor"]), None)
+        if cls is None or set(data["state"]) != set(_CHECKPOINT_FIELDS[cls]):
+            raise ValueError("invalid predictor state")
+        model = cls()
+        for key, value in data["state"].items():
+            if key == "table":
+                value = {int(k): tuple(v) for k, v in value.items()}
+            if key == "codebook":
+                value = [dict(row, state=tuple(row["state"])) for row in value]
+            setattr(model, key, value)
+        model._fitted = True
+        if isinstance(self, HybridPredictor):
+            if data.get("selected") != model.name:
+                raise ValueError("inconsistent selection")
+            self.selection = data["selection"]["validation_candidates"]
+            self.selected, self.selected_name = model, model.name
+            self._fitted = True
+        elif cls is type(self):
+            self.__dict__.update(vars(model))
+        else:
+            raise ValueError("wrong predictor type")
+        return data
+
     def retrieve_provenance(self):
         return {"name": self.name, "version": self.version, "cost": self.computational_cost,
                 "assumptions": self.assumptions, "limitations": self.limitations, "expected_accuracy": self.expected_accuracy}
@@ -135,6 +176,14 @@ class HybridPredictor(PredictorContract):
     def retrieve_provenance(self):
         return {"name": self.name, "version": self.version, "selected": self.selected_name,
                 "selection": self.explain_selection(), "selected_provenance": self.selected.retrieve_provenance()}
+
+
+_CHECKPOINT_FIELDS = {
+    PersistencePredictor: (),
+    MovementRulePredictor: ("table",),
+    LinearObservationPredictor: ("seed", "epochs", "linear", "codebook"),
+    JepaV1Predictor: ("seed", "epochs", "params", "codebook"),
+}
 
 
 def run_hybrid_demonstration(seed=2026, out_path=None):
