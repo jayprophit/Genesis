@@ -33,6 +33,7 @@ jobs:
         run: |
           python3 scripts/run_observable_benchmark.py --seeds 2026-2045 --epochs 30 --out /tmp/stage93-observable-ci.json
           python3 scripts/run_jepa_v3_demo.py --seed 2026 --out /tmp/stage93-v3-hybrid-ci.json
+          python3 scripts/run_jepa_v3_benchmark.py --seeds 2026-2045 --out /tmp/stage94-v3-hybrid-ci.json
       - uses: actions/upload-artifact@v4
         with:
           name: jepa-prototype-evidence
@@ -42,3 +43,4 @@ jobs:
             /tmp/stage92-v2-ci.json
             /tmp/stage93-observable-ci.json
             /tmp/stage93-v3-hybrid-ci.json
+            /tmp/stage94-v3-hybrid-ci.json

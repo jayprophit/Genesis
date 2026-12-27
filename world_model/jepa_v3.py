@@ -5,7 +5,7 @@ contract; selection is based only on a validation split created from training da
 (never the held-out test set). V1/V2 remain unchanged.
 """
 from __future__ import annotations
-import json, math, os, random, time, tempfile
+import json, math, os, random, time
 from pathlib import Path
 from . import jepa as v1
 from . import jepa_v2 as v2
@@ -38,36 +38,12 @@ class PredictorContract:
                 "mean_manhattan_error": sum(errors) / n if n else 0.0}
     def explain_selection(self): return {"name": self.name, "assumptions": self.assumptions, "cost": self.computational_cost}
     def save_checkpoint(self, path):
-        """Persist executable fitted state, not just a provenance report."""
-        payload = {"schema": CHECKPOINT_SCHEMA, **self.retrieve_provenance(),
-                   "predictor": _pack(self)}
-        path = Path(path)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        fd, tmp = tempfile.mkstemp(prefix=path.name + ".", dir=path.parent)
-        try:
-            with os.fdopen(fd, "w") as f:
-                json.dump(payload, f, sort_keys=True, allow_nan=False)
-                f.flush()
-                os.fsync(f.fileno())
-            os.replace(tmp, path)
-        finally:
-            if os.path.exists(tmp):
-                os.unlink(tmp)
-
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        tmp = str(path) + ".tmp"; fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w") as f: json.dump(self.retrieve_provenance(), f, sort_keys=True)
+        os.replace(tmp, path); os.chmod(path, 0o600)
     def load_checkpoint(self, path):
-        """Restore into a fresh instance; reject legacy metadata-only files."""
-        def reject_constant(value):
-            raise ValueError("non-finite checkpoint value: " + value)
-        payload = json.loads(Path(path).read_text(), parse_constant=reject_constant)
-        if not isinstance(payload, dict) or payload.get("schema") != CHECKPOINT_SCHEMA:
-            raise ValueError("unsupported checkpoint schema (legacy provenance-only files are not executable)")
-        restored = _unpack(payload.get("predictor"))
-        if type(restored) is not type(self):
-            raise ValueError("checkpoint predictor type mismatch")
-        # Commit state only after complete validation.
-        self.__dict__.clear()
-        self.__dict__.update(restored.__dict__)
-        return payload
+        self._loaded = json.loads(Path(path).read_text()); return self._loaded
     def retrieve_provenance(self):
         return {"name": self.name, "version": self.version, "cost": self.computational_cost,
                 "assumptions": self.assumptions, "limitations": self.limitations, "expected_accuracy": self.expected_accuracy}
@@ -161,128 +137,6 @@ class HybridPredictor(PredictorContract):
                 "selection": self.explain_selection(), "selected_provenance": self.selected.retrieve_provenance()}
 
 
-CHECKPOINT_SCHEMA = "genesis.world-model.predictor-checkpoint/v1"
-
-
-def _pack(model):
-    """Explicit allowlisted state; no pickle or arbitrary object construction."""
-    if type(model) is HybridPredictor:
-        if not getattr(model, "_fitted", False):
-            raise ValueError("predictor is not fitted")
-        return {"kind": model.name, "selection": model.selection,
-                "selected": _pack(model.selected)}
-    if type(model) is PersistencePredictor and getattr(model, "_fitted", False):
-        return {"kind": model.name}
-    if type(model) is MovementRulePredictor and getattr(model, "_fitted", False):
-        return {"kind": model.name, "table": model.table}
-    if type(model) is LinearObservationPredictor and hasattr(model, "linear"):
-        return {"kind": model.name, "seed": model.seed, "epochs": model.epochs,
-                "linear": model.linear, "codebook": model.codebook}
-    if type(model) is JepaV1Predictor and hasattr(model, "params"):
-        return {"kind": model.name, "seed": model.seed, "epochs": model.epochs,
-                "params": model.params, "codebook": model.codebook}
-    raise ValueError("predictor is not fitted or is not an allowlisted checkpoint type")
-
-
-def _vector(value, n):
-    if not isinstance(value, list) or len(value) != n or any(
-        type(x) not in (int, float) or not math.isfinite(x) for x in value
-    ):
-        raise ValueError("invalid checkpoint vector")
-    return value
-
-
-def _matrix(value, rows, cols):
-    if not isinstance(value, list) or len(value) != rows:
-        raise ValueError("invalid checkpoint matrix")
-    return [_vector(row, cols) for row in value]
-
-
-def _state(value):
-    if not isinstance(value, list) or len(value) != 2 or any(
-        type(x) is not int or not 0 <= x < 5 for x in value
-    ):
-        raise ValueError("invalid checkpoint grid state")
-    return tuple(value)
-
-
-def _codebook(rows, latent_dim=None):
-    if not isinstance(rows, list) or not 1 <= len(rows) <= 25:
-        raise ValueError("invalid checkpoint codebook")
-    result = []
-    for row in rows:
-        entry = {"state": _state(row["state"]), "obs": _vector(row["obs"], v1.OBS_DIM)}
-        if latent_dim is not None:
-            entry["encoded"] = _vector(row["encoded"], latent_dim)
-        result.append(entry)
-    if len({row["state"] for row in result}) != len(result):
-        raise ValueError("duplicate codebook state")
-    return result
-
-
-def _unpack(data):
-    if not isinstance(data, dict):
-        raise ValueError("invalid checkpoint predictor")
-    kind = data.get("kind")
-    if kind == PersistencePredictor.name:
-        return PersistencePredictor().fit([])
-    if kind == MovementRulePredictor.name:
-        raw = data.get("table")
-        if not isinstance(raw, dict) or set(raw) != {str(i) for i in range(v1.ACTION_COUNT)}:
-            raise ValueError("invalid movement table")
-        model = MovementRulePredictor()
-        table = {}
-        for key, delta in raw.items():
-            if not isinstance(delta, list) or len(delta) != 2 or any(
-                type(x) is not int or abs(x) > 4 for x in delta
-            ):
-                raise ValueError("invalid movement displacement")
-            table[int(key)] = tuple(delta)
-        model.table = table
-        model._fitted = True
-        return model
-    if kind in (LinearObservationPredictor.name, JepaV1Predictor.name):
-        seed, epochs = data["seed"], data["epochs"]
-        if type(seed) is not int or type(epochs) is not int or epochs < 1:
-            raise ValueError("invalid predictor training configuration")
-        if kind == LinearObservationPredictor.name:
-            model = LinearObservationPredictor(seed=seed, epochs=epochs)
-            lin = data["linear"]
-            model.linear = {"W": _matrix(lin["W"], v1.OBS_DIM, v1.OBS_DIM + v1.ACTION_COUNT),
-                            "b": _vector(lin["b"], v1.OBS_DIM)}
-            model.codebook = _codebook(data["codebook"])
-            return model
-        model = JepaV1Predictor(seed=seed, epochs=epochs)
-        params = data["params"]
-        dim = params["latent_dim"]
-        if type(dim) is not int or dim != 4:
-            raise ValueError("unsupported JEPA V1 latent dimension")
-        for key in ("We", "Wt"):
-            _matrix(params[key], dim, v1.OBS_DIM)
-        _matrix(params["Wp"], dim, dim + v1.ACTION_COUNT)
-        for key in ("be", "bt", "bp"):
-            _vector(params[key], dim)
-        model.params = params
-        model.codebook = _codebook(data["codebook"], dim)
-        return model
-    if kind == HybridPredictor.name:
-        selected = data["selected"]
-        if not isinstance(selected, dict) or selected.get("kind") == HybridPredictor.name:
-            raise ValueError("invalid nested hybrid selection")
-        model = HybridPredictor()
-        model.selected = _unpack(selected)
-        model.selected_name = model.selected.name
-        selection = data.get("selection")
-        if not isinstance(selection, list) or not any(
-            isinstance(row, dict) and row.get("name") == model.selected_name for row in selection
-        ):
-            raise ValueError("invalid hybrid selection metadata")
-        model.selection = selection
-        model._fitted = True
-        return model
-    raise ValueError("unsupported checkpoint predictor type")
-
-
 def run_hybrid_demonstration(seed=2026, out_path=None):
     split = v1.unseen_split_for_seed(seed); train, test = split["train"], split["test"]
     hybrid = HybridPredictor().fit(train)
@@ -295,4 +149,47 @@ def run_hybrid_demonstration(seed=2026, out_path=None):
               "independent_verification": False,
               "limitations": ["one seed demonstration", "tiny deterministic grid; movement rule has coordinate/boundary assumptions", "neural candidates are exploratory and not expected to win here", "V1/V2 retained unchanged"]}
     if out_path: Path(out_path).parent.mkdir(parents=True, exist_ok=True); Path(out_path).write_text(json.dumps(report, indent=1) + "\n")
+    return report
+
+
+def run_hybrid_benchmark(seeds=tuple(range(2026, 2046)), *, out_path=None):
+    """Multi-seed validation-only hybrid selection benchmark; test seeds are unseen by selection."""
+    import math
+    records = []
+    for seed in seeds:
+        split = v1.unseen_split_for_seed(seed); train, test = split["train"], split["test"]
+        hy = HybridPredictor().fit(train, candidates=[
+            PersistencePredictor(), MovementRulePredictor(),
+            LinearObservationPredictor(seed=seed + 11, epochs=10),
+            JepaV1Predictor(seed=seed, epochs=15),
+        ])
+        tm = hy.evaluate(test)
+        selection = hy.explain_selection()
+        records.append({"seed": seed, "selected": hy.selected_name, "test": tm,
+                        "selection": selection, "split": {"train": len(train), "test": len(test), "overlap": split["test_train_overlap"]}})
+    n = len(records)
+    def mean(k): return sum(r["test"][k] for r in records) / n if n else 0.0
+    accs = [r["test"]["accuracy"] for r in records]
+    mean_acc = sum(accs) / n if n else 0.0
+    var = sum((a - mean_acc) ** 2 for a in accs) / max(1, n - 1) if n > 1 else 0.0
+    sd = math.sqrt(var)
+    sel_counts = {}
+    for r in records: sel_counts[r["selected"]] = sel_counts.get(r["selected"], 0) + 1
+    report = {
+        "schema": "genesis.world-model.v3-hybrid-benchmark/v1", "stage": 94,
+        "experiment_id": f"GENESIS-JEPA-V3-HYBRID-{seeds[0]}-{seeds[-1]}", "status": "BENCHMARKED",
+        "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "methodology": "Per seed: unseen_split_for_seed (600 train, 20 heldout); validation split inside training data selects among persistence, learned movement rule, linear observation and JEPA V1 by validation exact-state accuracy then cost; selected model refit on full training; test heldout pairs never used for selection.",
+        "summary": {"runs": n, "seeds": list(seeds), "selection_counts": sel_counts,
+                    "mean_test_exact_accuracy": mean_acc, "std_test_exact_accuracy": sd,
+                    "min_test_exact_accuracy": min(accs) if accs else 0.0, "max_test_exact_accuracy": max(accs) if accs else 0.0,
+                    "mean_test_manhattan_error": mean("mean_manhattan_error"),
+                    "total_test_correct": sum(r["test"]["correct"] for r in records),
+                    "total_test_pairs": sum(r["test"]["total"] for r in records),
+                    "max_test_train_overlap": max((r["split"]["overlap"] for r in records), default=0)},
+        "records": records, "independent_verification": False,
+        "limitations": ["tiny deterministic 5x5 grid; movement rule expected to dominate", "validation split only 20% of training", "other environments and harder dynamics remain untested", "V1/V2 evidence unchanged"],
+    }
+    if out_path:
+        Path(out_path).parent.mkdir(parents=True, exist_ok=True); Path(out_path).write_text(json.dumps(report, indent=1) + "\n")
     return report

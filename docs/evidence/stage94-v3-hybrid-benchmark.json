@@ -1,0 +1,1953 @@
+{
+ "schema": "genesis.world-model.v3-hybrid-benchmark/v1",
+ "stage": 94,
+ "experiment_id": "GENESIS-JEPA-V3-HYBRID-2026-2045",
+ "status": "BENCHMARKED",
+ "generated_at": "2026-12-27T16:53:06Z",
+ "methodology": "Per seed: unseen_split_for_seed (600 train, 20 heldout); validation split inside training data selects among persistence, learned movement rule, linear observation and JEPA V1 by validation exact-state accuracy then cost; selected model refit on full training; test heldout pairs never used for selection.",
+ "summary": {
+  "runs": 20,
+  "seeds": [
+   2026,
+   2027,
+   2028,
+   2029,
+   2030,
+   2031,
+   2032,
+   2033,
+   2034,
+   2035,
+   2036,
+   2037,
+   2038,
+   2039,
+   2040,
+   2041,
+   2042,
+   2043,
+   2044,
+   2045
+  ],
+  "selection_counts": {
+   "movement_rule": 20
+  },
+  "mean_test_exact_accuracy": 1.0,
+  "std_test_exact_accuracy": 0.0,
+  "min_test_exact_accuracy": 1.0,
+  "max_test_exact_accuracy": 1.0,
+  "mean_test_manhattan_error": 0.0,
+  "total_test_correct": 400,
+  "total_test_pairs": 400,
+  "max_test_train_overlap": 0
+ },
+ "records": [
+  {
+   "seed": 2026,
+   "selected": "movement_rule",
+   "test": {
+    "correct": 20,
+    "total": 20,
+    "accuracy": 1.0,
+    "mean_manhattan_error": 0.0
+   },
+   "selection": {
+    "selected": "movement_rule",
+    "selection_basis": "validation accuracy (training split only), then computational cost, then name",
+    "validation_candidates": [
+     {
+      "name": "persistence",
+      "validation": {
+       "correct": 12,
+       "total": 120,
+       "accuracy": 0.1,
+       "mean_manhattan_error": 0.9
+      },
+      "fit_seconds": 9.5367431640625e-07,
+      "computational_cost": 0.1,
+      "assumptions": [
+       "next state equals current observed state"
+      ],
+      "limitations": [
+       "cannot represent action effects"
+      ]
+     },
+     {
+      "name": "movement_rule",
+      "validation": {
+       "correct": 120,
+       "total": 120,
+       "accuracy": 1.0,
+       "mean_manhattan_error": 0.0
+      },
+      "fit_seconds": 0.0001468658447265625,
+      "computational_cost": 1.0,
+      "assumptions": [
+       "observations expose grid coordinates",
+       "most frequent training displacement applies per action",
+       "known grid boundaries clamp movement"
+      ],
+      "limitations": [
+       "domain-specific to grid coordinate observations",
+       "deterministic displacement only"
+      ]
+     },
+     {
+      "name": "linear_observation",
+      "validation": {
+       "correct": 35,
+       "total": 120,
+       "accuracy": 0.2916666666666667,
+       "mean_manhattan_error": 1.025
+      },
+      "fit_seconds": 0.17601680755615234,
+      "computational_cost": 2.0,
+      "assumptions": [
+       "linear action-conditioned observation dynamics",
+       "nearest training observation codebook"
+      ],
+      "limitations": [
+       "single linear layer",
+       "codebook decoding"
+      ]
+     },
+     {
+      "name": "jepa_v1",
+      "validation": {
+       "correct": 84,
+       "total": 120,
+       "accuracy": 0.7,
+       "mean_manhattan_error": 0.3
+      },
+      "fit_seconds": 0.25261425971984863,
+      "computational_cost": 5.0,
+      "assumptions": [
+       "latent EMA target encoder codebook decoding"
+      ],
+      "limitations": [
+       "low observable accuracy on held-out grid transitions; not universal"
+      ]
+     }
+    ],
+    "test_data_used_for_selection": false
+   },
+   "split": {
+    "train": 600,
+    "test": 20,
+    "overlap": 0
+   }
+  },
+  {
+   "seed": 2027,
+   "selected": "movement_rule",
+   "test": {
+    "correct": 20,
+    "total": 20,
+    "accuracy": 1.0,
+    "mean_manhattan_error": 0.0
+   },
+   "selection": {
+    "selected": "movement_rule",
+    "selection_basis": "validation accuracy (training split only), then computational cost, then name",
+    "validation_candidates": [
+     {
+      "name": "persistence",
+      "validation": {
+       "correct": 24,
+       "total": 120,
+       "accuracy": 0.2,
+       "mean_manhattan_error": 0.8
+      },
+      "fit_seconds": 0.0,
+      "computational_cost": 0.1,
+      "assumptions": [
+       "next state equals current observed state"
+      ],
+      "limitations": [
+       "cannot represent action effects"
+      ]
+     },
+     {
+      "name": "movement_rule",
+      "validation": {
+       "correct": 120,
+       "total": 120,
+       "accuracy": 1.0,
+       "mean_manhattan_error": 0.0
+      },
+      "fit_seconds": 0.00014591217041015625,
+      "computational_cost": 1.0,
+      "assumptions": [
+       "observations expose grid coordinates",
+       "most frequent training displacement applies per action",
+       "known grid boundaries clamp movement"
+      ],
+      "limitations": [
+       "domain-specific to grid coordinate observations",
+       "deterministic displacement only"
+      ]
+     },
+     {
+      "name": "linear_observation",
+      "validation": {
+       "correct": 49,
+       "total": 120,
+       "accuracy": 0.4083333333333333,
+       "mean_manhattan_error": 0.7333333333333333
+      },
+      "fit_seconds": 0.17469096183776855,
+      "computational_cost": 2.0,
+      "assumptions": [
+       "linear action-conditioned observation dynamics",
+       "nearest training observation codebook"
+      ],
+      "limitations": [
+       "single linear layer",
+       "codebook decoding"
+      ]
+     },
+     {
+      "name": "jepa_v1",
+      "validation": {
+       "correct": 94,
+       "total": 120,
+       "accuracy": 0.7833333333333333,
+       "mean_manhattan_error": 0.225
+      },
+      "fit_seconds": 0.25231194496154785,
+      "computational_cost": 5.0,
+      "assumptions": [
+       "latent EMA target encoder codebook decoding"
+      ],
+      "limitations": [
+       "low observable accuracy on held-out grid transitions; not universal"
+      ]
+     }
+    ],
+    "test_data_used_for_selection": false
+   },
+   "split": {
+    "train": 600,
+    "test": 20,
+    "overlap": 0
+   }
+  },
+  {
+   "seed": 2028,
+   "selected": "movement_rule",
+   "test": {
+    "correct": 20,
+    "total": 20,
+    "accuracy": 1.0,
+    "mean_manhattan_error": 0.0
+   },
+   "selection": {
+    "selected": "movement_rule",
+    "selection_basis": "validation accuracy (training split only), then computational cost, then name",
+    "validation_candidates": [
+     {
+      "name": "persistence",
+      "validation": {
+       "correct": 13,
+       "total": 120,
+       "accuracy": 0.10833333333333334,
+       "mean_manhattan_error": 0.8916666666666667
+      },
+      "fit_seconds": 9.5367431640625e-07,
+      "computational_cost": 0.1,
+      "assumptions": [
+       "next state equals current observed state"
+      ],
+      "limitations": [
+       "cannot represent action effects"
+      ]
+     },
+     {
+      "name": "movement_rule",
+      "validation": {
+       "correct": 120,
+       "total": 120,
+       "accuracy": 1.0,
+       "mean_manhattan_error": 0.0
+      },
+      "fit_seconds": 0.00014019012451171875,
+      "computational_cost": 1.0,
+      "assumptions": [
+       "observations expose grid coordinates",
+       "most frequent training displacement applies per action",
+       "known grid boundaries clamp movement"
+      ],
+      "limitations": [
+       "domain-specific to grid coordinate observations",
+       "deterministic displacement only"
+      ]
+     },
+     {
+      "name": "linear_observation",
+      "validation": {
+       "correct": 44,
+       "total": 120,
+       "accuracy": 0.36666666666666664,
+       "mean_manhattan_error": 0.8833333333333333
+      },
+      "fit_seconds": 0.17400813102722168,
+      "computational_cost": 2.0,
+      "assumptions": [
+       "linear action-conditioned observation dynamics",
+       "nearest training observation codebook"
+      ],
+      "limitations": [
+       "single linear layer",
+       "codebook decoding"
+      ]
+     },
+     {
+      "name": "jepa_v1",
+      "validation": {
+       "correct": 73,
+       "total": 120,
+       "accuracy": 0.6083333333333333,
+       "mean_manhattan_error": 0.4083333333333333
+      },
+      "fit_seconds": 0.2522571086883545,
+      "computational_cost": 5.0,
+      "assumptions": [
+       "latent EMA target encoder codebook decoding"
+      ],
+      "limitations": [
+       "low observable accuracy on held-out grid transitions; not universal"
+      ]
+     }
+    ],
+    "test_data_used_for_selection": false
+   },
+   "split": {
+    "train": 600,
+    "test": 20,
+    "overlap": 0
+   }
+  },
+  {
+   "seed": 2029,
+   "selected": "movement_rule",
+   "test": {
+    "correct": 20,
+    "total": 20,
+    "accuracy": 1.0,
+    "mean_manhattan_error": 0.0
+   },
+   "selection": {
+    "selected": "movement_rule",
+    "selection_basis": "validation accuracy (training split only), then computational cost, then name",
+    "validation_candidates": [
+     {
+      "name": "persistence",
+      "validation": {
+       "correct": 19,
+       "total": 120,
+       "accuracy": 0.15833333333333333,
+       "mean_manhattan_error": 0.8416666666666667
+      },
+      "fit_seconds": 9.5367431640625e-07,
+      "computational_cost": 0.1,
+      "assumptions": [
+       "next state equals current observed state"
+      ],
+      "limitations": [
+       "cannot represent action effects"
+      ]
+     },
+     {
+      "name": "movement_rule",
+      "validation": {
+       "correct": 120,
+       "total": 120,
+       "accuracy": 1.0,
+       "mean_manhattan_error": 0.0
+      },
+      "fit_seconds": 0.0001430511474609375,
+      "computational_cost": 1.0,
+      "assumptions": [
+       "observations expose grid coordinates",
+       "most frequent training displacement applies per action",
+       "known grid boundaries clamp movement"
+      ],
+      "limitations": [
+       "domain-specific to grid coordinate observations",
+       "deterministic displacement only"
+      ]
+     },
+     {
+      "name": "linear_observation",
+      "validation": {
+       "correct": 47,
+       "total": 120,
+       "accuracy": 0.39166666666666666,
+       "mean_manhattan_error": 0.8083333333333333
+      },
+      "fit_seconds": 0.17558026313781738,
+      "computational_cost": 2.0,
+      "assumptions": [
+       "linear action-conditioned observation dynamics",
+       "nearest training observation codebook"
+      ],
+      "limitations": [
+       "single linear layer",
+       "codebook decoding"
+      ]
+     },
+     {
+      "name": "jepa_v1",
+      "validation": {
+       "correct": 72,
+       "total": 120,
+       "accuracy": 0.6,
+       "mean_manhattan_error": 0.49166666666666664
+      },
+      "fit_seconds": 0.25365471839904785,
+      "computational_cost": 5.0,
+      "assumptions": [
+       "latent EMA target encoder codebook decoding"
+      ],
+      "limitations": [
+       "low observable accuracy on held-out grid transitions; not universal"
+      ]
+     }
+    ],
+    "test_data_used_for_selection": false
+   },
+   "split": {
+    "train": 600,
+    "test": 20,
+    "overlap": 0
+   }
+  },
+  {
+   "seed": 2030,
+   "selected": "movement_rule",
+   "test": {
+    "correct": 20,
+    "total": 20,
+    "accuracy": 1.0,
+    "mean_manhattan_error": 0.0
+   },
+   "selection": {
+    "selected": "movement_rule",
+    "selection_basis": "validation accuracy (training split only), then computational cost, then name",
+    "validation_candidates": [
+     {
+      "name": "persistence",
+      "validation": {
+       "correct": 28,
+       "total": 120,
+       "accuracy": 0.23333333333333334,
+       "mean_manhattan_error": 0.7666666666666667
+      },
+      "fit_seconds": 1.1920928955078125e-06,
+      "computational_cost": 0.1,
+      "assumptions": [
+       "next state equals current observed state"
+      ],
+      "limitations": [
+       "cannot represent action effects"
+      ]
+     },
+     {
+      "name": "movement_rule",
+      "validation": {
+       "correct": 120,
+       "total": 120,
+       "accuracy": 1.0,
+       "mean_manhattan_error": 0.0
+      },
+      "fit_seconds": 0.00018215179443359375,
+      "computational_cost": 1.0,
+      "assumptions": [
+       "observations expose grid coordinates",
+       "most frequent training displacement applies per action",
+       "known grid boundaries clamp movement"
+      ],
+      "limitations": [
+       "domain-specific to grid coordinate observations",
+       "deterministic displacement only"
+      ]
+     },
+     {
+      "name": "linear_observation",
+      "validation": {
+       "correct": 53,
+       "total": 120,
+       "accuracy": 0.44166666666666665,
+       "mean_manhattan_error": 0.6083333333333333
+      },
+      "fit_seconds": 0.17418408393859863,
+      "computational_cost": 2.0,
+      "assumptions": [
+       "linear action-conditioned observation dynamics",
+       "nearest training observation codebook"
+      ],
+      "limitations": [
+       "single linear layer",
+       "codebook decoding"
+      ]
+     },
+     {
+      "name": "jepa_v1",
+      "validation": {
+       "correct": 76,
+       "total": 120,
+       "accuracy": 0.6333333333333333,
+       "mean_manhattan_error": 0.36666666666666664
+      },
+      "fit_seconds": 0.2546560764312744,
+      "computational_cost": 5.0,
+      "assumptions": [
+       "latent EMA target encoder codebook decoding"
+      ],
+      "limitations": [
+       "low observable accuracy on held-out grid transitions; not universal"
+      ]
+     }
+    ],
+    "test_data_used_for_selection": false
+   },
+   "split": {
+    "train": 600,
+    "test": 20,
+    "overlap": 0
+   }
+  },
+  {
+   "seed": 2031,
+   "selected": "movement_rule",
+   "test": {
+    "correct": 20,
+    "total": 20,
+    "accuracy": 1.0,
+    "mean_manhattan_error": 0.0
+   },
+   "selection": {
+    "selected": "movement_rule",
+    "selection_basis": "validation accuracy (training split only), then computational cost, then name",
+    "validation_candidates": [
+     {
+      "name": "persistence",
+      "validation": {
+       "correct": 32,
+       "total": 120,
+       "accuracy": 0.26666666666666666,
+       "mean_manhattan_error": 0.7333333333333333
+      },
+      "fit_seconds": 9.5367431640625e-07,
+      "computational_cost": 0.1,
+      "assumptions": [
+       "next state equals current observed state"
+      ],
+      "limitations": [
+       "cannot represent action effects"
+      ]
+     },
+     {
+      "name": "movement_rule",
+      "validation": {
+       "correct": 120,
+       "total": 120,
+       "accuracy": 1.0,
+       "mean_manhattan_error": 0.0
+      },
+      "fit_seconds": 0.00014209747314453125,
+      "computational_cost": 1.0,
+      "assumptions": [
+       "observations expose grid coordinates",
+       "most frequent training displacement applies per action",
+       "known grid boundaries clamp movement"
+      ],
+      "limitations": [
+       "domain-specific to grid coordinate observations",
+       "deterministic displacement only"
+      ]
+     },
+     {
+      "name": "linear_observation",
+      "validation": {
+       "correct": 46,
+       "total": 120,
+       "accuracy": 0.38333333333333336,
+       "mean_manhattan_error": 0.8333333333333334
+      },
+      "fit_seconds": 0.17474031448364258,
+      "computational_cost": 2.0,
+      "assumptions": [
+       "linear action-conditioned observation dynamics",
+       "nearest training observation codebook"
+      ],
+      "limitations": [
+       "single linear layer",
+       "codebook decoding"
+      ]
+     },
+     {
+      "name": "jepa_v1",
+      "validation": {
+       "correct": 71,
+       "total": 120,
+       "accuracy": 0.5916666666666667,
+       "mean_manhattan_error": 0.4083333333333333
+      },
+      "fit_seconds": 0.2545042037963867,
+      "computational_cost": 5.0,
+      "assumptions": [
+       "latent EMA target encoder codebook decoding"
+      ],
+      "limitations": [
+       "low observable accuracy on held-out grid transitions; not universal"
+      ]
+     }
+    ],
+    "test_data_used_for_selection": false
+   },
+   "split": {
+    "train": 600,
+    "test": 20,
+    "overlap": 0
+   }
+  },
+  {
+   "seed": 2032,
+   "selected": "movement_rule",
+   "test": {
+    "correct": 20,
+    "total": 20,
+    "accuracy": 1.0,
+    "mean_manhattan_error": 0.0
+   },
+   "selection": {
+    "selected": "movement_rule",
+    "selection_basis": "validation accuracy (training split only), then computational cost, then name",
+    "validation_candidates": [
+     {
+      "name": "persistence",
+      "validation": {
+       "correct": 19,
+       "total": 120,
+       "accuracy": 0.15833333333333333,
+       "mean_manhattan_error": 0.8416666666666667
+      },
+      "fit_seconds": 9.5367431640625e-07,
+      "computational_cost": 0.1,
+      "assumptions": [
+       "next state equals current observed state"
+      ],
+      "limitations": [
+       "cannot represent action effects"
+      ]
+     },
+     {
+      "name": "movement_rule",
+      "validation": {
+       "correct": 120,
+       "total": 120,
+       "accuracy": 1.0,
+       "mean_manhattan_error": 0.0
+      },
+      "fit_seconds": 0.00015091896057128906,
+      "computational_cost": 1.0,
+      "assumptions": [
+       "observations expose grid coordinates",
+       "most frequent training displacement applies per action",
+       "known grid boundaries clamp movement"
+      ],
+      "limitations": [
+       "domain-specific to grid coordinate observations",
+       "deterministic displacement only"
+      ]
+     },
+     {
+      "name": "linear_observation",
+      "validation": {
+       "correct": 51,
+       "total": 120,
+       "accuracy": 0.425,
+       "mean_manhattan_error": 0.7333333333333333
+      },
+      "fit_seconds": 0.17574596405029297,
+      "computational_cost": 2.0,
+      "assumptions": [
+       "linear action-conditioned observation dynamics",
+       "nearest training observation codebook"
+      ],
+      "limitations": [
+       "single linear layer",
+       "codebook decoding"
+      ]
+     },
+     {
+      "name": "jepa_v1",
+      "validation": {
+       "correct": 84,
+       "total": 120,
+       "accuracy": 0.7,
+       "mean_manhattan_error": 0.3
+      },
+      "fit_seconds": 0.25399303436279297,
+      "computational_cost": 5.0,
+      "assumptions": [
+       "latent EMA target encoder codebook decoding"
+      ],
+      "limitations": [
+       "low observable accuracy on held-out grid transitions; not universal"
+      ]
+     }
+    ],
+    "test_data_used_for_selection": false
+   },
+   "split": {
+    "train": 600,
+    "test": 20,
+    "overlap": 0
+   }
+  },
+  {
+   "seed": 2033,
+   "selected": "movement_rule",
+   "test": {
+    "correct": 20,
+    "total": 20,
+    "accuracy": 1.0,
+    "mean_manhattan_error": 0.0
+   },
+   "selection": {
+    "selected": "movement_rule",
+    "selection_basis": "validation accuracy (training split only), then computational cost, then name",
+    "validation_candidates": [
+     {
+      "name": "persistence",
+      "validation": {
+       "correct": 19,
+       "total": 120,
+       "accuracy": 0.15833333333333333,
+       "mean_manhattan_error": 0.8416666666666667
+      },
+      "fit_seconds": 0.0,
+      "computational_cost": 0.1,
+      "assumptions": [
+       "next state equals current observed state"
+      ],
+      "limitations": [
+       "cannot represent action effects"
+      ]
+     },
+     {
+      "name": "movement_rule",
+      "validation": {
+       "correct": 120,
+       "total": 120,
+       "accuracy": 1.0,
+       "mean_manhattan_error": 0.0
+      },
+      "fit_seconds": 0.0001399517059326172,
+      "computational_cost": 1.0,
+      "assumptions": [
+       "observations expose grid coordinates",
+       "most frequent training displacement applies per action",
+       "known grid boundaries clamp movement"
+      ],
+      "limitations": [
+       "domain-specific to grid coordinate observations",
+       "deterministic displacement only"
+      ]
+     },
+     {
+      "name": "linear_observation",
+      "validation": {
+       "correct": 39,
+       "total": 120,
+       "accuracy": 0.325,
+       "mean_manhattan_error": 0.8
+      },
+      "fit_seconds": 0.17471003532409668,
+      "computational_cost": 2.0,
+      "assumptions": [
+       "linear action-conditioned observation dynamics",
+       "nearest training observation codebook"
+      ],
+      "limitations": [
+       "single linear layer",
+       "codebook decoding"
+      ]
+     },
+     {
+      "name": "jepa_v1",
+      "validation": {
+       "correct": 72,
+       "total": 120,
+       "accuracy": 0.6,
+       "mean_manhattan_error": 0.43333333333333335
+      },
+      "fit_seconds": 0.25241518020629883,
+      "computational_cost": 5.0,
+      "assumptions": [
+       "latent EMA target encoder codebook decoding"
+      ],
+      "limitations": [
+       "low observable accuracy on held-out grid transitions; not universal"
+      ]
+     }
+    ],
+    "test_data_used_for_selection": false
+   },
+   "split": {
+    "train": 600,
+    "test": 20,
+    "overlap": 0
+   }
+  },
+  {
+   "seed": 2034,
+   "selected": "movement_rule",
+   "test": {
+    "correct": 20,
+    "total": 20,
+    "accuracy": 1.0,
+    "mean_manhattan_error": 0.0
+   },
+   "selection": {
+    "selected": "movement_rule",
+    "selection_basis": "validation accuracy (training split only), then computational cost, then name",
+    "validation_candidates": [
+     {
+      "name": "persistence",
+      "validation": {
+       "correct": 21,
+       "total": 120,
+       "accuracy": 0.175,
+       "mean_manhattan_error": 0.825
+      },
+      "fit_seconds": 9.5367431640625e-07,
+      "computational_cost": 0.1,
+      "assumptions": [
+       "next state equals current observed state"
+      ],
+      "limitations": [
+       "cannot represent action effects"
+      ]
+     },
+     {
+      "name": "movement_rule",
+      "validation": {
+       "correct": 120,
+       "total": 120,
+       "accuracy": 1.0,
+       "mean_manhattan_error": 0.0
+      },
+      "fit_seconds": 0.0001399517059326172,
+      "computational_cost": 1.0,
+      "assumptions": [
+       "observations expose grid coordinates",
+       "most frequent training displacement applies per action",
+       "known grid boundaries clamp movement"
+      ],
+      "limitations": [
+       "domain-specific to grid coordinate observations",
+       "deterministic displacement only"
+      ]
+     },
+     {
+      "name": "linear_observation",
+      "validation": {
+       "correct": 52,
+       "total": 120,
+       "accuracy": 0.43333333333333335,
+       "mean_manhattan_error": 0.6
+      },
+      "fit_seconds": 0.17542386054992676,
+      "computational_cost": 2.0,
+      "assumptions": [
+       "linear action-conditioned observation dynamics",
+       "nearest training observation codebook"
+      ],
+      "limitations": [
+       "single linear layer",
+       "codebook decoding"
+      ]
+     },
+     {
+      "name": "jepa_v1",
+      "validation": {
+       "correct": 88,
+       "total": 120,
+       "accuracy": 0.7333333333333333,
+       "mean_manhattan_error": 0.2916666666666667
+      },
+      "fit_seconds": 0.2544081211090088,
+      "computational_cost": 5.0,
+      "assumptions": [
+       "latent EMA target encoder codebook decoding"
+      ],
+      "limitations": [
+       "low observable accuracy on held-out grid transitions; not universal"
+      ]
+     }
+    ],
+    "test_data_used_for_selection": false
+   },
+   "split": {
+    "train": 600,
+    "test": 20,
+    "overlap": 0
+   }
+  },
+  {
+   "seed": 2035,
+   "selected": "movement_rule",
+   "test": {
+    "correct": 20,
+    "total": 20,
+    "accuracy": 1.0,
+    "mean_manhattan_error": 0.0
+   },
+   "selection": {
+    "selected": "movement_rule",
+    "selection_basis": "validation accuracy (training split only), then computational cost, then name",
+    "validation_candidates": [
+     {
+      "name": "persistence",
+      "validation": {
+       "correct": 28,
+       "total": 120,
+       "accuracy": 0.23333333333333334,
+       "mean_manhattan_error": 0.7666666666666667
+      },
+      "fit_seconds": 0.0,
+      "computational_cost": 0.1,
+      "assumptions": [
+       "next state equals current observed state"
+      ],
+      "limitations": [
+       "cannot represent action effects"
+      ]
+     },
+     {
+      "name": "movement_rule",
+      "validation": {
+       "correct": 120,
+       "total": 120,
+       "accuracy": 1.0,
+       "mean_manhattan_error": 0.0
+      },
+      "fit_seconds": 0.00014066696166992188,
+      "computational_cost": 1.0,
+      "assumptions": [
+       "observations expose grid coordinates",
+       "most frequent training displacement applies per action",
+       "known grid boundaries clamp movement"
+      ],
+      "limitations": [
+       "domain-specific to grid coordinate observations",
+       "deterministic displacement only"
+      ]
+     },
+     {
+      "name": "linear_observation",
+      "validation": {
+       "correct": 41,
+       "total": 120,
+       "accuracy": 0.3416666666666667,
+       "mean_manhattan_error": 0.775
+      },
+      "fit_seconds": 0.17392206192016602,
+      "computational_cost": 2.0,
+      "assumptions": [
+       "linear action-conditioned observation dynamics",
+       "nearest training observation codebook"
+      ],
+      "limitations": [
+       "single linear layer",
+       "codebook decoding"
+      ]
+     },
+     {
+      "name": "jepa_v1",
+      "validation": {
+       "correct": 72,
+       "total": 120,
+       "accuracy": 0.6,
+       "mean_manhattan_error": 0.4
+      },
+      "fit_seconds": 0.2537801265716553,
+      "computational_cost": 5.0,
+      "assumptions": [
+       "latent EMA target encoder codebook decoding"
+      ],
+      "limitations": [
+       "low observable accuracy on held-out grid transitions; not universal"
+      ]
+     }
+    ],
+    "test_data_used_for_selection": false
+   },
+   "split": {
+    "train": 600,
+    "test": 20,
+    "overlap": 0
+   }
+  },
+  {
+   "seed": 2036,
+   "selected": "movement_rule",
+   "test": {
+    "correct": 20,
+    "total": 20,
+    "accuracy": 1.0,
+    "mean_manhattan_error": 0.0
+   },
+   "selection": {
+    "selected": "movement_rule",
+    "selection_basis": "validation accuracy (training split only), then computational cost, then name",
+    "validation_candidates": [
+     {
+      "name": "persistence",
+      "validation": {
+       "correct": 33,
+       "total": 120,
+       "accuracy": 0.275,
+       "mean_manhattan_error": 0.725
+      },
+      "fit_seconds": 3.0994415283203125e-06,
+      "computational_cost": 0.1,
+      "assumptions": [
+       "next state equals current observed state"
+      ],
+      "limitations": [
+       "cannot represent action effects"
+      ]
+     },
+     {
+      "name": "movement_rule",
+      "validation": {
+       "correct": 120,
+       "total": 120,
+       "accuracy": 1.0,
+       "mean_manhattan_error": 0.0
+      },
+      "fit_seconds": 0.00043201446533203125,
+      "computational_cost": 1.0,
+      "assumptions": [
+       "observations expose grid coordinates",
+       "most frequent training displacement applies per action",
+       "known grid boundaries clamp movement"
+      ],
+      "limitations": [
+       "domain-specific to grid coordinate observations",
+       "deterministic displacement only"
+      ]
+     },
+     {
+      "name": "linear_observation",
+      "validation": {
+       "correct": 44,
+       "total": 120,
+       "accuracy": 0.36666666666666664,
+       "mean_manhattan_error": 0.85
+      },
+      "fit_seconds": 0.17583823204040527,
+      "computational_cost": 2.0,
+      "assumptions": [
+       "linear action-conditioned observation dynamics",
+       "nearest training observation codebook"
+      ],
+      "limitations": [
+       "single linear layer",
+       "codebook decoding"
+      ]
+     },
+     {
+      "name": "jepa_v1",
+      "validation": {
+       "correct": 65,
+       "total": 120,
+       "accuracy": 0.5416666666666666,
+       "mean_manhattan_error": 0.475
+      },
+      "fit_seconds": 0.25539612770080566,
+      "computational_cost": 5.0,
+      "assumptions": [
+       "latent EMA target encoder codebook decoding"
+      ],
+      "limitations": [
+       "low observable accuracy on held-out grid transitions; not universal"
+      ]
+     }
+    ],
+    "test_data_used_for_selection": false
+   },
+   "split": {
+    "train": 600,
+    "test": 20,
+    "overlap": 0
+   }
+  },
+  {
+   "seed": 2037,
+   "selected": "movement_rule",
+   "test": {
+    "correct": 20,
+    "total": 20,
+    "accuracy": 1.0,
+    "mean_manhattan_error": 0.0
+   },
+   "selection": {
+    "selected": "movement_rule",
+    "selection_basis": "validation accuracy (training split only), then computational cost, then name",
+    "validation_candidates": [
+     {
+      "name": "persistence",
+      "validation": {
+       "correct": 36,
+       "total": 120,
+       "accuracy": 0.3,
+       "mean_manhattan_error": 0.7
+      },
+      "fit_seconds": 1.1920928955078125e-06,
+      "computational_cost": 0.1,
+      "assumptions": [
+       "next state equals current observed state"
+      ],
+      "limitations": [
+       "cannot represent action effects"
+      ]
+     },
+     {
+      "name": "movement_rule",
+      "validation": {
+       "correct": 120,
+       "total": 120,
+       "accuracy": 1.0,
+       "mean_manhattan_error": 0.0
+      },
+      "fit_seconds": 0.00014710426330566406,
+      "computational_cost": 1.0,
+      "assumptions": [
+       "observations expose grid coordinates",
+       "most frequent training displacement applies per action",
+       "known grid boundaries clamp movement"
+      ],
+      "limitations": [
+       "domain-specific to grid coordinate observations",
+       "deterministic displacement only"
+      ]
+     },
+     {
+      "name": "linear_observation",
+      "validation": {
+       "correct": 54,
+       "total": 120,
+       "accuracy": 0.45,
+       "mean_manhattan_error": 0.6166666666666667
+      },
+      "fit_seconds": 0.17464399337768555,
+      "computational_cost": 2.0,
+      "assumptions": [
+       "linear action-conditioned observation dynamics",
+       "nearest training observation codebook"
+      ],
+      "limitations": [
+       "single linear layer",
+       "codebook decoding"
+      ]
+     },
+     {
+      "name": "jepa_v1",
+      "validation": {
+       "correct": 70,
+       "total": 120,
+       "accuracy": 0.5833333333333334,
+       "mean_manhattan_error": 0.475
+      },
+      "fit_seconds": 0.2549319267272949,
+      "computational_cost": 5.0,
+      "assumptions": [
+       "latent EMA target encoder codebook decoding"
+      ],
+      "limitations": [
+       "low observable accuracy on held-out grid transitions; not universal"
+      ]
+     }
+    ],
+    "test_data_used_for_selection": false
+   },
+   "split": {
+    "train": 600,
+    "test": 20,
+    "overlap": 0
+   }
+  },
+  {
+   "seed": 2038,
+   "selected": "movement_rule",
+   "test": {
+    "correct": 20,
+    "total": 20,
+    "accuracy": 1.0,
+    "mean_manhattan_error": 0.0
+   },
+   "selection": {
+    "selected": "movement_rule",
+    "selection_basis": "validation accuracy (training split only), then computational cost, then name",
+    "validation_candidates": [
+     {
+      "name": "persistence",
+      "validation": {
+       "correct": 31,
+       "total": 120,
+       "accuracy": 0.25833333333333336,
+       "mean_manhattan_error": 0.7416666666666667
+      },
+      "fit_seconds": 7.152557373046875e-07,
+      "computational_cost": 0.1,
+      "assumptions": [
+       "next state equals current observed state"
+      ],
+      "limitations": [
+       "cannot represent action effects"
+      ]
+     },
+     {
+      "name": "movement_rule",
+      "validation": {
+       "correct": 120,
+       "total": 120,
+       "accuracy": 1.0,
+       "mean_manhattan_error": 0.0
+      },
+      "fit_seconds": 0.00014281272888183594,
+      "computational_cost": 1.0,
+      "assumptions": [
+       "observations expose grid coordinates",
+       "most frequent training displacement applies per action",
+       "known grid boundaries clamp movement"
+      ],
+      "limitations": [
+       "domain-specific to grid coordinate observations",
+       "deterministic displacement only"
+      ]
+     },
+     {
+      "name": "linear_observation",
+      "validation": {
+       "correct": 67,
+       "total": 120,
+       "accuracy": 0.5583333333333333,
+       "mean_manhattan_error": 0.49166666666666664
+      },
+      "fit_seconds": 0.1745469570159912,
+      "computational_cost": 2.0,
+      "assumptions": [
+       "linear action-conditioned observation dynamics",
+       "nearest training observation codebook"
+      ],
+      "limitations": [
+       "single linear layer",
+       "codebook decoding"
+      ]
+     },
+     {
+      "name": "jepa_v1",
+      "validation": {
+       "correct": 120,
+       "total": 120,
+       "accuracy": 1.0,
+       "mean_manhattan_error": 0.0
+      },
+      "fit_seconds": 0.25543665885925293,
+      "computational_cost": 5.0,
+      "assumptions": [
+       "latent EMA target encoder codebook decoding"
+      ],
+      "limitations": [
+       "low observable accuracy on held-out grid transitions; not universal"
+      ]
+     }
+    ],
+    "test_data_used_for_selection": false
+   },
+   "split": {
+    "train": 600,
+    "test": 20,
+    "overlap": 0
+   }
+  },
+  {
+   "seed": 2039,
+   "selected": "movement_rule",
+   "test": {
+    "correct": 20,
+    "total": 20,
+    "accuracy": 1.0,
+    "mean_manhattan_error": 0.0
+   },
+   "selection": {
+    "selected": "movement_rule",
+    "selection_basis": "validation accuracy (training split only), then computational cost, then name",
+    "validation_candidates": [
+     {
+      "name": "persistence",
+      "validation": {
+       "correct": 29,
+       "total": 120,
+       "accuracy": 0.24166666666666667,
+       "mean_manhattan_error": 0.7583333333333333
+      },
+      "fit_seconds": 0.0,
+      "computational_cost": 0.1,
+      "assumptions": [
+       "next state equals current observed state"
+      ],
+      "limitations": [
+       "cannot represent action effects"
+      ]
+     },
+     {
+      "name": "movement_rule",
+      "validation": {
+       "correct": 120,
+       "total": 120,
+       "accuracy": 1.0,
+       "mean_manhattan_error": 0.0
+      },
+      "fit_seconds": 0.00014209747314453125,
+      "computational_cost": 1.0,
+      "assumptions": [
+       "observations expose grid coordinates",
+       "most frequent training displacement applies per action",
+       "known grid boundaries clamp movement"
+      ],
+      "limitations": [
+       "domain-specific to grid coordinate observations",
+       "deterministic displacement only"
+      ]
+     },
+     {
+      "name": "linear_observation",
+      "validation": {
+       "correct": 54,
+       "total": 120,
+       "accuracy": 0.45,
+       "mean_manhattan_error": 0.625
+      },
+      "fit_seconds": 0.17580008506774902,
+      "computational_cost": 2.0,
+      "assumptions": [
+       "linear action-conditioned observation dynamics",
+       "nearest training observation codebook"
+      ],
+      "limitations": [
+       "single linear layer",
+       "codebook decoding"
+      ]
+     },
+     {
+      "name": "jepa_v1",
+      "validation": {
+       "correct": 74,
+       "total": 120,
+       "accuracy": 0.6166666666666667,
+       "mean_manhattan_error": 0.4
+      },
+      "fit_seconds": 0.2562599182128906,
+      "computational_cost": 5.0,
+      "assumptions": [
+       "latent EMA target encoder codebook decoding"
+      ],
+      "limitations": [
+       "low observable accuracy on held-out grid transitions; not universal"
+      ]
+     }
+    ],
+    "test_data_used_for_selection": false
+   },
+   "split": {
+    "train": 600,
+    "test": 20,
+    "overlap": 0
+   }
+  },
+  {
+   "seed": 2040,
+   "selected": "movement_rule",
+   "test": {
+    "correct": 20,
+    "total": 20,
+    "accuracy": 1.0,
+    "mean_manhattan_error": 0.0
+   },
+   "selection": {
+    "selected": "movement_rule",
+    "selection_basis": "validation accuracy (training split only), then computational cost, then name",
+    "validation_candidates": [
+     {
+      "name": "persistence",
+      "validation": {
+       "correct": 27,
+       "total": 120,
+       "accuracy": 0.225,
+       "mean_manhattan_error": 0.775
+      },
+      "fit_seconds": 0.0,
+      "computational_cost": 0.1,
+      "assumptions": [
+       "next state equals current observed state"
+      ],
+      "limitations": [
+       "cannot represent action effects"
+      ]
+     },
+     {
+      "name": "movement_rule",
+      "validation": {
+       "correct": 120,
+       "total": 120,
+       "accuracy": 1.0,
+       "mean_manhattan_error": 0.0
+      },
+      "fit_seconds": 0.00014209747314453125,
+      "computational_cost": 1.0,
+      "assumptions": [
+       "observations expose grid coordinates",
+       "most frequent training displacement applies per action",
+       "known grid boundaries clamp movement"
+      ],
+      "limitations": [
+       "domain-specific to grid coordinate observations",
+       "deterministic displacement only"
+      ]
+     },
+     {
+      "name": "linear_observation",
+      "validation": {
+       "correct": 46,
+       "total": 120,
+       "accuracy": 0.38333333333333336,
+       "mean_manhattan_error": 0.725
+      },
+      "fit_seconds": 0.17562270164489746,
+      "computational_cost": 2.0,
+      "assumptions": [
+       "linear action-conditioned observation dynamics",
+       "nearest training observation codebook"
+      ],
+      "limitations": [
+       "single linear layer",
+       "codebook decoding"
+      ]
+     },
+     {
+      "name": "jepa_v1",
+      "validation": {
+       "correct": 75,
+       "total": 120,
+       "accuracy": 0.625,
+       "mean_manhattan_error": 0.425
+      },
+      "fit_seconds": 0.2538008689880371,
+      "computational_cost": 5.0,
+      "assumptions": [
+       "latent EMA target encoder codebook decoding"
+      ],
+      "limitations": [
+       "low observable accuracy on held-out grid transitions; not universal"
+      ]
+     }
+    ],
+    "test_data_used_for_selection": false
+   },
+   "split": {
+    "train": 600,
+    "test": 20,
+    "overlap": 0
+   }
+  },
+  {
+   "seed": 2041,
+   "selected": "movement_rule",
+   "test": {
+    "correct": 20,
+    "total": 20,
+    "accuracy": 1.0,
+    "mean_manhattan_error": 0.0
+   },
+   "selection": {
+    "selected": "movement_rule",
+    "selection_basis": "validation accuracy (training split only), then computational cost, then name",
+    "validation_candidates": [
+     {
+      "name": "persistence",
+      "validation": {
+       "correct": 23,
+       "total": 120,
+       "accuracy": 0.19166666666666668,
+       "mean_manhattan_error": 0.8083333333333333
+      },
+      "fit_seconds": 9.5367431640625e-07,
+      "computational_cost": 0.1,
+      "assumptions": [
+       "next state equals current observed state"
+      ],
+      "limitations": [
+       "cannot represent action effects"
+      ]
+     },
+     {
+      "name": "movement_rule",
+      "validation": {
+       "correct": 120,
+       "total": 120,
+       "accuracy": 1.0,
+       "mean_manhattan_error": 0.0
+      },
+      "fit_seconds": 0.0001430511474609375,
+      "computational_cost": 1.0,
+      "assumptions": [
+       "observations expose grid coordinates",
+       "most frequent training displacement applies per action",
+       "known grid boundaries clamp movement"
+      ],
+      "limitations": [
+       "domain-specific to grid coordinate observations",
+       "deterministic displacement only"
+      ]
+     },
+     {
+      "name": "linear_observation",
+      "validation": {
+       "correct": 45,
+       "total": 120,
+       "accuracy": 0.375,
+       "mean_manhattan_error": 0.725
+      },
+      "fit_seconds": 0.17514801025390625,
+      "computational_cost": 2.0,
+      "assumptions": [
+       "linear action-conditioned observation dynamics",
+       "nearest training observation codebook"
+      ],
+      "limitations": [
+       "single linear layer",
+       "codebook decoding"
+      ]
+     },
+     {
+      "name": "jepa_v1",
+      "validation": {
+       "correct": 112,
+       "total": 120,
+       "accuracy": 0.9333333333333333,
+       "mean_manhattan_error": 0.09166666666666666
+      },
+      "fit_seconds": 0.25557875633239746,
+      "computational_cost": 5.0,
+      "assumptions": [
+       "latent EMA target encoder codebook decoding"
+      ],
+      "limitations": [
+       "low observable accuracy on held-out grid transitions; not universal"
+      ]
+     }
+    ],
+    "test_data_used_for_selection": false
+   },
+   "split": {
+    "train": 600,
+    "test": 20,
+    "overlap": 0
+   }
+  },
+  {
+   "seed": 2042,
+   "selected": "movement_rule",
+   "test": {
+    "correct": 20,
+    "total": 20,
+    "accuracy": 1.0,
+    "mean_manhattan_error": 0.0
+   },
+   "selection": {
+    "selected": "movement_rule",
+    "selection_basis": "validation accuracy (training split only), then computational cost, then name",
+    "validation_candidates": [
+     {
+      "name": "persistence",
+      "validation": {
+       "correct": 28,
+       "total": 120,
+       "accuracy": 0.23333333333333334,
+       "mean_manhattan_error": 0.7666666666666667
+      },
+      "fit_seconds": 0.0,
+      "computational_cost": 0.1,
+      "assumptions": [
+       "next state equals current observed state"
+      ],
+      "limitations": [
+       "cannot represent action effects"
+      ]
+     },
+     {
+      "name": "movement_rule",
+      "validation": {
+       "correct": 120,
+       "total": 120,
+       "accuracy": 1.0,
+       "mean_manhattan_error": 0.0
+      },
+      "fit_seconds": 0.0001399517059326172,
+      "computational_cost": 1.0,
+      "assumptions": [
+       "observations expose grid coordinates",
+       "most frequent training displacement applies per action",
+       "known grid boundaries clamp movement"
+      ],
+      "limitations": [
+       "domain-specific to grid coordinate observations",
+       "deterministic displacement only"
+      ]
+     },
+     {
+      "name": "linear_observation",
+      "validation": {
+       "correct": 46,
+       "total": 120,
+       "accuracy": 0.38333333333333336,
+       "mean_manhattan_error": 0.7
+      },
+      "fit_seconds": 0.17728710174560547,
+      "computational_cost": 2.0,
+      "assumptions": [
+       "linear action-conditioned observation dynamics",
+       "nearest training observation codebook"
+      ],
+      "limitations": [
+       "single linear layer",
+       "codebook decoding"
+      ]
+     },
+     {
+      "name": "jepa_v1",
+      "validation": {
+       "correct": 76,
+       "total": 120,
+       "accuracy": 0.6333333333333333,
+       "mean_manhattan_error": 0.38333333333333336
+      },
+      "fit_seconds": 0.25456881523132324,
+      "computational_cost": 5.0,
+      "assumptions": [
+       "latent EMA target encoder codebook decoding"
+      ],
+      "limitations": [
+       "low observable accuracy on held-out grid transitions; not universal"
+      ]
+     }
+    ],
+    "test_data_used_for_selection": false
+   },
+   "split": {
+    "train": 600,
+    "test": 20,
+    "overlap": 0
+   }
+  },
+  {
+   "seed": 2043,
+   "selected": "movement_rule",
+   "test": {
+    "correct": 20,
+    "total": 20,
+    "accuracy": 1.0,
+    "mean_manhattan_error": 0.0
+   },
+   "selection": {
+    "selected": "movement_rule",
+    "selection_basis": "validation accuracy (training split only), then computational cost, then name",
+    "validation_candidates": [
+     {
+      "name": "persistence",
+      "validation": {
+       "correct": 19,
+       "total": 120,
+       "accuracy": 0.15833333333333333,
+       "mean_manhattan_error": 0.8416666666666667
+      },
+      "fit_seconds": 0.0,
+      "computational_cost": 0.1,
+      "assumptions": [
+       "next state equals current observed state"
+      ],
+      "limitations": [
+       "cannot represent action effects"
+      ]
+     },
+     {
+      "name": "movement_rule",
+      "validation": {
+       "correct": 120,
+       "total": 120,
+       "accuracy": 1.0,
+       "mean_manhattan_error": 0.0
+      },
+      "fit_seconds": 0.0001430511474609375,
+      "computational_cost": 1.0,
+      "assumptions": [
+       "observations expose grid coordinates",
+       "most frequent training displacement applies per action",
+       "known grid boundaries clamp movement"
+      ],
+      "limitations": [
+       "domain-specific to grid coordinate observations",
+       "deterministic displacement only"
+      ]
+     },
+     {
+      "name": "linear_observation",
+      "validation": {
+       "correct": 65,
+       "total": 120,
+       "accuracy": 0.5416666666666666,
+       "mean_manhattan_error": 0.5333333333333333
+      },
+      "fit_seconds": 0.17568707466125488,
+      "computational_cost": 2.0,
+      "assumptions": [
+       "linear action-conditioned observation dynamics",
+       "nearest training observation codebook"
+      ],
+      "limitations": [
+       "single linear layer",
+       "codebook decoding"
+      ]
+     },
+     {
+      "name": "jepa_v1",
+      "validation": {
+       "correct": 66,
+       "total": 120,
+       "accuracy": 0.55,
+       "mean_manhattan_error": 0.48333333333333334
+      },
+      "fit_seconds": 0.2548651695251465,
+      "computational_cost": 5.0,
+      "assumptions": [
+       "latent EMA target encoder codebook decoding"
+      ],
+      "limitations": [
+       "low observable accuracy on held-out grid transitions; not universal"
+      ]
+     }
+    ],
+    "test_data_used_for_selection": false
+   },
+   "split": {
+    "train": 600,
+    "test": 20,
+    "overlap": 0
+   }
+  },
+  {
+   "seed": 2044,
+   "selected": "movement_rule",
+   "test": {
+    "correct": 20,
+    "total": 20,
+    "accuracy": 1.0,
+    "mean_manhattan_error": 0.0
+   },
+   "selection": {
+    "selected": "movement_rule",
+    "selection_basis": "validation accuracy (training split only), then computational cost, then name",
+    "validation_candidates": [
+     {
+      "name": "persistence",
+      "validation": {
+       "correct": 23,
+       "total": 120,
+       "accuracy": 0.19166666666666668,
+       "mean_manhattan_error": 0.8083333333333333
+      },
+      "fit_seconds": 1.1920928955078125e-06,
+      "computational_cost": 0.1,
+      "assumptions": [
+       "next state equals current observed state"
+      ],
+      "limitations": [
+       "cannot represent action effects"
+      ]
+     },
+     {
+      "name": "movement_rule",
+      "validation": {
+       "correct": 120,
+       "total": 120,
+       "accuracy": 1.0,
+       "mean_manhattan_error": 0.0
+      },
+      "fit_seconds": 0.000141143798828125,
+      "computational_cost": 1.0,
+      "assumptions": [
+       "observations expose grid coordinates",
+       "most frequent training displacement applies per action",
+       "known grid boundaries clamp movement"
+      ],
+      "limitations": [
+       "domain-specific to grid coordinate observations",
+       "deterministic displacement only"
+      ]
+     },
+     {
+      "name": "linear_observation",
+      "validation": {
+       "correct": 39,
+       "total": 120,
+       "accuracy": 0.325,
+       "mean_manhattan_error": 0.8416666666666667
+      },
+      "fit_seconds": 0.17528295516967773,
+      "computational_cost": 2.0,
+      "assumptions": [
+       "linear action-conditioned observation dynamics",
+       "nearest training observation codebook"
+      ],
+      "limitations": [
+       "single linear layer",
+       "codebook decoding"
+      ]
+     },
+     {
+      "name": "jepa_v1",
+      "validation": {
+       "correct": 57,
+       "total": 120,
+       "accuracy": 0.475,
+       "mean_manhattan_error": 0.55
+      },
+      "fit_seconds": 0.2551000118255615,
+      "computational_cost": 5.0,
+      "assumptions": [
+       "latent EMA target encoder codebook decoding"
+      ],
+      "limitations": [
+       "low observable accuracy on held-out grid transitions; not universal"
+      ]
+     }
+    ],
+    "test_data_used_for_selection": false
+   },
+   "split": {
+    "train": 600,
+    "test": 20,
+    "overlap": 0
+   }
+  },
+  {
+   "seed": 2045,
+   "selected": "movement_rule",
+   "test": {
+    "correct": 20,
+    "total": 20,
+    "accuracy": 1.0,
+    "mean_manhattan_error": 0.0
+   },
+   "selection": {
+    "selected": "movement_rule",
+    "selection_basis": "validation accuracy (training split only), then computational cost, then name",
+    "validation_candidates": [
+     {
+      "name": "persistence",
+      "validation": {
+       "correct": 10,
+       "total": 120,
+       "accuracy": 0.08333333333333333,
+       "mean_manhattan_error": 0.9166666666666666
+      },
+      "fit_seconds": 7.152557373046875e-07,
+      "computational_cost": 0.1,
+      "assumptions": [
+       "next state equals current observed state"
+      ],
+      "limitations": [
+       "cannot represent action effects"
+      ]
+     },
+     {
+      "name": "movement_rule",
+      "validation": {
+       "correct": 120,
+       "total": 120,
+       "accuracy": 1.0,
+       "mean_manhattan_error": 0.0
+      },
+      "fit_seconds": 0.0001442432403564453,
+      "computational_cost": 1.0,
+      "assumptions": [
+       "observations expose grid coordinates",
+       "most frequent training displacement applies per action",
+       "known grid boundaries clamp movement"
+      ],
+      "limitations": [
+       "domain-specific to grid coordinate observations",
+       "deterministic displacement only"
+      ]
+     },
+     {
+      "name": "linear_observation",
+      "validation": {
+       "correct": 48,
+       "total": 120,
+       "accuracy": 0.4,
+       "mean_manhattan_error": 0.7333333333333333
+      },
+      "fit_seconds": 0.17649221420288086,
+      "computational_cost": 2.0,
+      "assumptions": [
+       "linear action-conditioned observation dynamics",
+       "nearest training observation codebook"
+      ],
+      "limitations": [
+       "single linear layer",
+       "codebook decoding"
+      ]
+     },
+     {
+      "name": "jepa_v1",
+      "validation": {
+       "correct": 53,
+       "total": 120,
+       "accuracy": 0.44166666666666665,
+       "mean_manhattan_error": 0.7333333333333333
+      },
+      "fit_seconds": 0.25557494163513184,
+      "computational_cost": 5.0,
+      "assumptions": [
+       "latent EMA target encoder codebook decoding"
+      ],
+      "limitations": [
+       "low observable accuracy on held-out grid transitions; not universal"
+      ]
+     }
+    ],
+    "test_data_used_for_selection": false
+   },
+   "split": {
+    "train": 600,
+    "test": 20,
+    "overlap": 0
+   }
+  }
+ ],
+ "independent_verification": false,
+ "limitations": [
+  "tiny deterministic 5x5 grid; movement rule expected to dominate",
+  "validation split only 20% of training",
+  "other environments and harder dynamics remain untested",
+  "V1/V2 evidence unchanged"
+ ]
+}
