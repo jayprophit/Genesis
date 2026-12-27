@@ -43,4 +43,26 @@ class ObservableV3Tests(unittest.TestCase):
             self.assertEqual(hy.load_checkpoint(p)["selected"], "movement_rule")
             self.assertIn("selection", hy.retrieve_provenance())
 
+    def test_restore_fitted_predictors_without_retraining(self):
+        split = jepa_v3.v1.unseen_split_for_seed(2026)
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "predictor.json"
+            for cls in (jepa_v3.PersistencePredictor, jepa_v3.MovementRulePredictor,
+                        jepa_v3.LinearObservationPredictor, jepa_v3.JepaV1Predictor):
+                candidate = cls()
+                if hasattr(candidate, "epochs"):
+                    candidate.epochs = 2
+                hybrid = jepa_v3.HybridPredictor().fit(split["train"], candidates=[candidate])
+                for original in (candidate, hybrid):
+                    original.save_checkpoint(path)
+                    restored = type(original)()
+                    restored.load_checkpoint(path)
+                    for row in split["test"]:
+                        args = row["obs"], row["action"]
+                        self.assertEqual(restored.predict(*args), original.predict(*args))
+                        self.assertEqual(restored.predict_distribution(*args), original.predict_distribution(*args))
+            path.write_text('{"selected":"movement_rule"}')
+            with self.assertRaises(ValueError):
+                jepa_v3.HybridPredictor().load_checkpoint(path)
+
 if __name__ == "__main__": unittest.main()
