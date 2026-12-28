@@ -324,7 +324,7 @@ def main(argv: list[str] | None = None) -> int:
         print("batches: %d (%d complete)" % (cov["batches_total"], cov["batches_complete"]))
         print("verified implementation fraction: %s" % (cov["verified_implementation_fraction"],))
         print("actual implementation coverage: %s" % cov["actual_implementation_coverage"])
-        return 0
+    return 0
 
 
 if __name__ == "__main__":
