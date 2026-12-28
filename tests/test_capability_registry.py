@@ -5,7 +5,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from genesis_model.capability_registry import (CapabilityRegistry, RegistryError, LADDER, main)  # noqa: E402
+from genesis_model.capability_registry import (CapabilityRegistry, RegistryError, LADDER, main,  # noqa: E402
+                                               load_requirement_shards, validate_shard)
 
 REG_PATH = ROOT / "registry" / "CAPABILITY_REGISTRY.json"
 
@@ -15,7 +16,7 @@ def fixture():
             "conceptual_sections_reported": 378, "ladder": list(LADDER)}
     base.update({
         "parts": [{"id": "PART-III", "title": "Agency", "sections": "45-68", "status": "DRAFTED"},
-                   {"id": "PART-XII", "title": "Readiness", "sections": "355-378", "status": "DRAFTED"}],
+                  {"id": "PART-XII", "title": "Readiness", "sections": "355-378", "status": "DRAFTED"}],
         "engines": [{"id": "ENG-01", "responsibility": "State engine", "status": "PROPOSED"}],
         "streams": [{"id": "P0", "stream": "Registry"}],
         "batches": [{"id": "BATCH-01", "objective": "x", "state": "PUBLISHED"},
@@ -36,16 +37,22 @@ class CapabilityRegistryTests(unittest.TestCase):
         self.assertEqual(reg.part("PART-IV")["sections"], "69-97")
         self.assertEqual(reg.engines_by_status("PARTIAL"), [])
         self.assertEqual(reg.next_batch()["id"], "BATCH-03")
-        self.assertEqual(len(reg.batches_by_state("PUBLISHED")), 2)
+        self.assertEqual([b["id"] for b in reg.batches_by_state("PUBLISHED")], ["BATCH-02"])
+        self.assertEqual([b["id"] for b in reg.batches_by_state("COMPLETE")], ["BATCH-01"])
+        ids = [b["id"] for b in reg.queue]
+        self.assertIn("BATCH-02A", ids)
+        self.assertIn("BATCH-09", ids)
 
     def test_coverage_is_honest(self):
         cov = CapabilityRegistry.load(REG_PATH).coverage()
         self.assertEqual(cov["parts_drafted"], 12)
         self.assertEqual(cov["conceptual_drafted_fraction"], 1.0)
         self.assertEqual(cov["conceptual_sections_reported"], 378)
-        self.assertEqual(cov["implemented_fraction"], 0.0)
+        self.assertIsNone(cov["verified_implementation_fraction"])
+        self.assertEqual(cov["actual_implementation_coverage"], "UNKNOWN_UNAUDITED")
+        self.assertEqual(cov["parts_drafted"], 12)
         self.assertEqual(cov["engines_total"], 17)
-        self.assertIn("no entry has audited implementation evidence", cov["note"])
+        self.assertIn("0 verified does not mean 0 implemented", cov["note"])
 
     def test_find_and_link_to_crosswalk(self):
         reg = CapabilityRegistry.load(REG_PATH)
@@ -86,7 +93,7 @@ class CapabilityRegistryTests(unittest.TestCase):
             CapabilityRegistry.load(ROOT / "registry" / "missing.json")
 
     def test_cli(self):
-        for args, expect in ((["stats"], "implemented: 0.0%"), (["validate"], "valid: 12 parts"),
+        for args, expect in ((["stats"], "actual implementation coverage: UNKNOWN_UNAUDITED"), (["validate"], "valid: 12 parts"),
                              (["parts"], "PART-XI"), (["engines"], "ENG-17"),
                              (["streams"], "P9"), (["batches"], "BATCH-03"),
                              (["next"], "BATCH-03"), (["find", "acupuncture"], "hit(s)")):
@@ -98,6 +105,32 @@ class CapabilityRegistryTests(unittest.TestCase):
         buf = io.StringIO()
         with redirect_stdout(buf):
             self.assertEqual(main(["--registry", str(ROOT / "nope.json"), "stats"]), 2)
+
+    def test_shards_load_cross_validate_and_count(self):
+        reqs = load_requirement_shards()
+        self.assertGreaterEqual(len(reqs), 21)
+        ids = [r["req_id"] for r in reqs]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertTrue(all(r["acceptance"] for r in reqs))
+        reg = CapabilityRegistry.load(REG_PATH)
+        cov = reg.coverage(reqs)
+        self.assertEqual(cov["known_atomic_requirements"], len(reqs))
+        self.assertEqual(cov["verified_implementation_count"], 0)
+        self.assertIsNone(cov["verified_implementation_fraction"])
+        sec45 = [r for r in reqs if r["source_section"] == 45]
+        self.assertEqual(len(sec45), 21)
+        with self.assertRaises(RegistryError):
+            validate_shard({"schema": "genesis.requirement-shard/v1", "requirements": []})
+        with self.assertRaises(RegistryError):
+            validate_shard({"schema": "genesis.requirement-shard/v1",
+                            "requirements": [dict(reqs[0], acceptance="")]})
+        with self.assertRaises(RegistryError):
+            validate_shard({"schema": "genesis.requirement-shard/v1", "requirements": [reqs[0], reqs[0]]})
+        with self.assertRaises(RegistryError):
+            validate_shard({"schema": "genesis.requirement-shard/v1", "requirements": [reqs[0]]}, known_ids={reqs[0]["req_id"]})
+        with self.assertRaises(RegistryError):
+            validate_shard({"schema": "genesis.requirement-shard/v1",
+                            "requirements": [dict(reqs[0], ladder_state="DONE")]})
 
 
 if __name__ == "__main__":
