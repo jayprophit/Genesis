@@ -1,0 +1,92 @@
+{
+ "schema": "genesis.capability-registry/v1",
+ "status": "PROPOSAL_ONLY_NOT_IMPLEMENTATION_EVIDENCE",
+ "updated": "2026-12-28",
+ "conceptual_sections_reported": 378,
+ "source_conversation": {
+  "title": "Chinese Robotics Platforms",
+  "url": "https://chatgpt.com/c/6b321fad-46cc-83ed-903c-df4c6f937039",
+  "absorbed": "2026-12-28",
+  "handoff": "docs/GENESIS_CHINESE_ROBOTICS_PLATFORMS_HANDOFF.md",
+  "roadmap": "docs/GENESIS_NEUROCOGNITIVE_MODULE_ROADMAP_2026-12-28.md",
+  "deep_dive_index": "docs/GENESIS_CHINESE_ROBOTICS_PLATFORMS_CAPTURE_CATALOGUE_2026-12-28.md"
+ },
+ "links": {
+  "biological_crosswalk": "genesis_model/crosswalk.py (registry/NEUROCOGNITIVE_CROSSWALK.json, 341 entries, 24 layers)",
+  "evidence_scales": "E0-E9 evidence levels and L0-L10/L0-L12 fidelity scales live in the crosswalk registry",
+  "owner_projects": ["Genesis", "Aetherius OS", "Aetherius ONE", "Ergynth", "MAT", "Agent-Bridge", "Hive Mind"]
+ },
+ "parts": [
+  {"id": "PART-I", "title": "Multiscale intelligence and fundamental mechanisms", "sections": "1-44 (body not re-read verbatim)", "status": "DRAFTED", "implementation_status": "NOT_IMPLEMENTED", "crosswalk_layers": ["body.hierarchy"]},
+  {"id": "PART-II", "title": "Artificial existence, instincts and ecosystems", "sections": "not re-read verbatim", "status": "DRAFTED", "implementation_status": "NOT_IMPLEMENTED"},
+  {"id": "PART-III", "title": "Universal agency, embodiment, scientific intelligence and integration", "sections": "45-68", "status": "DRAFTED", "implementation_status": "NOT_IMPLEMENTED", "crosswalk_layers": ["cognitive.functions", "cognitive.memory", "affect.behaviour"]},
+  {"id": "PART-IV", "title": "Detailed neuronal, genetic, cellular and molecular mechanisms", "sections": "69-97", "status": "DRAFTED", "implementation_status": "NOT_IMPLEMENTED", "crosswalk_layers": ["brain.neuron", "brain.neural_models", "brain.plasticity", "brain.glia", "brain.neurochemistry"]},
+  {"id": "PART-V", "title": "Organ systems, anatomy and physiology", "sections": "not re-read verbatim", "status": "DRAFTED", "implementation_status": "NOT_IMPLEMENTED", "crosswalk_layers": ["body.organ_systems"]},
+  {"id": "PART-VI", "title": "Psychology, emotions and subjective experience", "sections": "partial (ends at 176)", "status": "DRAFTED", "implementation_status": "NOT_IMPLEMENTED", "crosswalk_layers": ["affect.behaviour", "brain.sleep_consciousness"]},
+  {"id": "PART-VII", "title": "Comparative biology, extraordinary nonhuman abilities and beyond-human intelligence", "sections": "177-211", "status": "DRAFTED", "implementation_status": "NOT_IMPLEMENTED", "crosswalk_layers": ["senses.human", "senses.eye", "senses.ear"]},
+  {"id": "PART-VIII", "title": "Ancient knowledge, spirituality, metaphysics, anomalous perception and extraordinary abilities", "sections": "212-251", "status": "DRAFTED", "implementation_status": "NOT_IMPLEMENTED"},
+  {"id": "PART-IX", "title": "AI architectures, computational substrates, learning mechanisms, acupuncture and energy-point mapping", "sections": "252-283", "status": "DRAFTED", "implementation_status": "NOT_IMPLEMENTED", "crosswalk_layers": ["brain.spinal_pns", "brain.cranial_nerves"]},
+  {"id": "PART-X", "title": "Robotics, synthetic materials, nanotechnology, frequency science and alternative physical models", "sections": "284-316", "status": "DRAFTED", "implementation_status": "NOT_IMPLEMENTED", "crosswalk_layers": ["body.hierarchy", "body.organ_systems"]},
+  {"id": "PART-XI", "title": "Consolidated implementation and independent qualification", "sections": "317-354", "status": "DRAFTED", "implementation_status": "NOT_IMPLEMENTED"},
+  {"id": "PART-XII", "title": "Final gap analysis, operational architecture and engineering readiness", "sections": "355-378", "status": "DRAFTED", "implementation_status": "NOT_IMPLEMENTED", "crosswalk_layers": ["brain.sleep_consciousness", "cognitive.memory"]}
+ ],
+ "engines": [
+  {"id": "ENG-01", "responsibility": "Universal State Engine - integrated internal-state management", "status": "PROPOSED", "source": "section 375"},
+  {"id": "ENG-02", "responsibility": "Universal Time Engine - scheduling and temporal reasoning", "status": "PROPOSED", "source": "section 375"},
+  {"id": "ENG-03", "responsibility": "Universal Communication Engine - internal and external communication", "status": "PROPOSED", "source": "section 375"},
+  {"id": "ENG-04", "responsibility": "Universal Resource Engine - energy, memory and compute management", "status": "PROPOSED", "source": "section 375"},
+  {"id": "ENG-05", "responsibility": "Universal Regulation Engine - homeostasis and adaptation", "status": "PROPOSED", "source": "section 375"},
+  {"id": "ENG-06", "responsibility": "Universal Reality Engine - observation versus simulation", "status": "PROPOSED", "source": "section 375"},
+  {"id": "ENG-07", "responsibility": "Universal Identity Engine - persistent individuality", "status": "PROPOSED", "source": "section 375"},
+  {"id": "ENG-08", "responsibility": "Universal Failure Engine - fault classification", "status": "PROPOSED", "source": "section 375"},
+  {"id": "ENG-09", "responsibility": "Universal Recovery Engine - qualified restoration", "status": "PROPOSED", "source": "section 375"},
+  {"id": "ENG-10", "responsibility": "Universal Environment Engine - environmental adaptation", "status": "PROPOSED", "source": "section 375"},
+  {"id": "ENG-11", "responsibility": "Universal Experiment Engine - controlled scientific research", "status": "PROPOSED", "source": "section 375"},
+  {"id": "ENG-12", "responsibility": "Universal Pattern Engine - mathematical and structural discovery", "status": "PROPOSED", "source": "section 375"},
+  {"id": "ENG-13", "responsibility": "Universal Development Engine - artificial lifecycle", "status": "PROPOSED", "source": "section 375"},
+  {"id": "ENG-14", "responsibility": "Universal Capability Engine - discovery and qualification", "status": "PROPOSED", "source": "section 375"},
+  {"id": "ENG-15", "responsibility": "Universal Knowledge Engine - structured knowledge integration", "status": "PROPOSED", "source": "section 375", "crosswalk_layers": ["cognitive.memory"]},
+  {"id": "ENG-16", "responsibility": "Universal Evidence Engine - provenance and verification", "status": "PROPOSED", "source": "section 375"},
+  {"id": "ENG-17", "responsibility": "Universal Unknown Mechanism Engine - continuous gap discovery", "status": "PROPOSED", "source": "sections 353, 375"}
+ ],
+ "streams": [
+  {"id": "P0", "stream": "Registry, identity, security, persistence and recovery"},
+  {"id": "P1", "stream": "Core cognition, memory, predictive intelligence and computational mechanisms"},
+  {"id": "P2", "stream": "Universal Compute, virtual hardware, Hive Mind and ecosystem integration"},
+  {"id": "P3", "stream": "Artificial cells, physiology, homeostasis and regulation"},
+  {"id": "P4", "stream": "Nanobrain, Nanobody and maintenance"},
+  {"id": "P5", "stream": "Virtual embodiment, perception and movement"},
+  {"id": "P6", "stream": "Continual learning, personality and emotional intelligence"},
+  {"id": "P7", "stream": "Scientific discovery and engineering intelligence"},
+  {"id": "P8", "stream": "Extended perception and beyond-human capabilities"},
+  {"id": "P9", "stream": "Physical robotics, advanced materials and alternative substrates"}
+ ],
+ "ladder": [
+  "DISCOVERED", "RESEARCHED", "MAPPED", "SPECIFIED", "BUILT", "CONNECTED", "SIMULATED",
+  "TESTED", "BENCHMARKED", "FINE-TUNED", "INDEPENDENTLY_VERIFIED", "PRODUCTION_QUALIFIED"
+ ],
+ "information_categories": [
+  "direct observation", "verified fact", "inference", "prediction", "simulation", "hypothesis",
+  "historical account", "religious belief", "anecdotal experience", "fiction",
+  "contradictory evidence", "unknown", "generated imagery", "false information"
+ ],
+ "batches": [
+  {"id": "BATCH-01", "objective": "Crosswalk registry module + tests (341 biological mappings, E0-E9, L0-L12 fidelity)", "state": "PUBLISHED", "evidence": "genesis_model/crosswalk.py; tests/test_crosswalk.py; commits e34b7d4, 7915a70"},
+  {"id": "BATCH-02", "objective": "Capability registry core: Parts I-XII index, 17 engine responsibilities, P0-P9 streams, 12-level ladder, batch queue, crosswalk link report", "state": "PUBLISHED", "evidence": "genesis_model/capability_registry.py; registry/CAPABILITY_REGISTRY.json; tests/test_capability_registry.py"},
+  {"id": "BATCH-03", "objective": "Atomic requirement extraction: Part III sections 45-68 (24 sections) into requirement records with permanent IDs, source section, engine, stream, ladder state", "state": "READY", "note": "one batch of 25-100 requirements; no requirement may be marked past MAPPED without audited evidence"},
+  {"id": "BATCH-04", "objective": "Atomic requirement extraction: Part IV sections 69-97", "state": "PENDING"},
+  {"id": "BATCH-05", "objective": "Atomic requirement extraction: Part VII-X sections 177-316 in batches of 10-25 sections", "state": "PENDING"},
+  {"id": "BATCH-06", "objective": "Source recovery: Parts I, II, V bodies and Part VI start (sections 1-44, 98-149, 150-166)", "state": "PENDING", "note": "not captured verbatim in the first pagination pass; re-read feed by section ranges"},
+  {"id": "BATCH-07", "objective": "Implementation audit: map extracted requirements to existing genesis_model/* symbols and evidence files; record MAPPED/PARTIAL with file+commit refs", "state": "PENDING"},
+  {"id": "BATCH-08", "objective": "Python CI workflow running stdlib unittests (test_crosswalk, test_capability_registry, test_advanced_sim) on push", "state": "PENDING", "note": "no CI executed from this session; GitHub Actions not run here"}
+ ],
+ "programme_state": {
+  "completed_batches": ["BATCH-01", "BATCH-02"],
+  "next_batch": "BATCH-03",
+  "extraction_counts": {"sections_indexed": 378, "sections_indexed_with_range": 8, "atomic_requirements": 0, "biological_mappings_preserved": 341},
+  "implementation_fraction": 0.0,
+  "independent_verification": "pending",
+  "additional_expenditure": "GBP 0",
+  "continuation": "Run scripts (stdlib) only: python3 -m unittest tests.test_capability_registry tests.test_crosswalk; then BATCH-03 extraction into registry/REQUIREMENTS.json; keep crosswalk IDs unchanged."
+ }
+}
