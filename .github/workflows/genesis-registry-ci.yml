@@ -9,6 +9,8 @@ on:
       - "genesis_model/capability_registry.py"
       - "tests/test_crosswalk.py"
       - "tests/test_capability_registry.py"
+      - "genesis_model/registry_server.py"
+      - "tests/test_registry_server.py"
       - ".github/workflows/genesis-registry-ci.yml"
   pull_request:
     paths:
@@ -17,6 +19,8 @@ on:
       - "genesis_model/capability_registry.py"
       - "tests/test_crosswalk.py"
       - "tests/test_capability_registry.py"
+      - "genesis_model/registry_server.py"
+      - "tests/test_registry_server.py"
 
 jobs:
   registry-tests:
@@ -27,7 +31,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Stdlib registry tests (no torch)
-        run: python -m unittest tests.test_crosswalk tests.test_capability_registry -v
+        run: python -m unittest tests.test_crosswalk tests.test_capability_registry tests.test_registry_server -v
       - name: Registry CLI smoke
         run: |
           python -m genesis_model.crosswalk --help >/dev/null

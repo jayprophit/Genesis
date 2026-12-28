@@ -83,6 +83,8 @@ class CapabilityRegistry:
                 merged[b["id"]] = dict(b)
         order = [b["id"] for b in base]
         order += [b["id"] for b in (revised or []) if b["id"] not in order]
+        for batch in merged.values():
+            batch.setdefault("objective", batch.get("note", ""))
         return [merged[i] for i in order]
 
     def _validate(self) -> None:
