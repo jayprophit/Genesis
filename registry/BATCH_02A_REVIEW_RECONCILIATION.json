@@ -1,0 +1,59 @@
+{
+ "record": "BATCH-02A review reconciliation (Kai BATCH-02 engineering review)",
+ "updated": "2026-12-28",
+ "decision": "PROVISIONALLY_ACCEPTED_INDEPENDENT_QUALIFICATION_OUTSTANDING",
+ "note": "Does not modify registry/CAPABILITY_REGISTRY.json; additive record. Tests for CAPABILITY_REGISTRY.json remain valid.",
+ "coverage_correction": {
+  "finding": "GEN-B02-F001",
+  "verified_implementation_fraction": 0.0,
+  "actual_implementation_coverage": "UNKNOWN_UNAUDITED",
+  "statement": "0% verified implementation is not 0% implemented. Implementation audit is BATCH-07."
+ },
+ "section_recovery": {
+  "finding": "GEN-B02-F002",
+  "expected_sections": 378,
+  "recovered_verbatim_parts": ["PART-III", "PART-IV", "PART-VII", "PART-VIII", "PART-IX", "PART-X", "PART-XI", "PART-XII"],
+  "recovered_partial_parts": ["PART-VI"],
+  "missing_parts": ["PART-I", "PART-II", "PART-V"],
+  "section_level_records": 0,
+  "next": "BATCH-06 creates per-section recovery records (id, part, title, recovery status, verbatim/summary, location, digest)"
+ },
+ "batch_queue_revised": [
+  {"id": "BATCH-01", "state": "COMPLETE", "note": "crosswalk registry module + tests"},
+  {"id": "BATCH-02", "state": "PUBLISHED", "note": "provisionally accepted"},
+  {"id": "BATCH-02A", "state": "IN_PROGRESS", "note": "this record + baseline CI workflow"},
+  {"id": "BATCH-03", "state": "READY", "note": "Part III sections 45-68 atomic extraction"},
+  {"id": "BATCH-04", "state": "PENDING", "note": "Part IV sections 69-97"},
+  {"id": "BATCH-05", "state": "PENDING", "note": "Parts VII-X slices (finding GEN-B02-F004)"},
+  {"id": "BATCH-05A", "state": "PENDING", "note": "Part XI sections 317-354"},
+  {"id": "BATCH-05B", "state": "PENDING", "note": "Part XII sections 355-378"},
+  {"id": "BATCH-06", "state": "PENDING", "note": "recover Parts I, II, V, VI"},
+  {"id": "BATCH-06A", "state": "PENDING", "note": "extract from recovered sections"},
+  {"id": "BATCH-06B", "state": "PENDING", "note": "reconcile earlier Genesis research (GEN-B02-F010)"},
+  {"id": "BATCH-07", "state": "PENDING", "note": "implementation/evidence mapping incl. LIF/STDP/JEPA (GEN-B02-F009)"},
+  {"id": "BATCH-08", "state": "PENDING", "note": "full registry tests, CI, independent qualification"},
+  {"id": "BATCH-09", "state": "PENDING", "note": "dependency-ordered functional development"}
+ ],
+ "provenance": {
+  "finding": "GEN-B02-F007",
+  "verified_by_api_responses": {
+   "51eecbcf90d887e069c607146eb70781d7697b9f": "registry/CAPABILITY_REGISTRY.json",
+   "1a917b81fb1f9d473ca09a1beafd2eab660671a3": "genesis_model/capability_registry.py",
+   "b963df3fa130b9bf6e3c24cc91959408d1664ff3": "tests/test_capability_registry.py"
+  },
+  "method": "GitHub contents API PUT responses (commit sha, tree sha, file sha, size) observed at write time; not an independent checkout"
+ },
+ "findings_status": {
+  "GEN-B02-F001": "ADDRESSED_IN_RECORD (coverage flags); module coverage() unchanged",
+  "GEN-B02-F002": "OPEN (BATCH-06)",
+  "GEN-B02-F003": "OPEN (BATCH-03 ready)",
+  "GEN-B02-F004": "ADDRESSED_IN_RECORD (BATCH-05A/05B added)",
+  "GEN-B02-F005": "ADDRESSED (.github/workflows/genesis-registry-ci.yml); CI run result not yet observed",
+  "GEN-B02-F006": "OPEN (verification package pending)",
+  "GEN-B02-F007": "PARTIAL (commit shas recorded from API responses)",
+  "GEN-B02-F008": "OPEN (lifecycle/migration/dependency/evidence tests pending)",
+  "GEN-B02-F009": "OPEN (BATCH-07; candidates: advanced_sim.py LIFConnectome/NeuromorphicSTDP, world_model/ + docs/evidence/stage9*.json)",
+  "GEN-B02-F010": "OPEN (BATCH-06B)"
+ },
+ "additional_expenditure": "GBP 0"
+}
