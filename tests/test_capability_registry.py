@@ -140,8 +140,16 @@ class CapabilityRegistryTests(unittest.TestCase):
         sec46 = [r for r in reqs if r["source_section"] == 46]
         self.assertEqual([r["req_id"] for r in sec46],
                          ["GEN-REQ-0046-%02d" % i for i in range(1, 10)])
-        self.assertTrue(all(r["impl_status"] == "UNKNOWN_UNAUDITED" and r["ladder_state"] == "MAPPED"
-                            and not r.get("audited") for r in sec46))
+        scoped = {"GEN-REQ-0046-%02d" % i for i in (1, 2, 3, 6)}
+        for r in sec46:
+            self.assertFalse(r.get("audited"))
+            if r["req_id"] in scoped:
+                self.assertEqual((r["impl_status"], r["ladder_state"]), ("PARTIAL", "TESTED"))
+                self.assertEqual(r["scoped_evidence"]["classification"], "BENIGN_VIRTUAL_CARD_FIXTURE_ONLY")
+                self.assertFalse(r["scoped_evidence"]["independent_acceptance"])
+                self.assertTrue(r["scoped_evidence"]["limitations"])
+            else:
+                self.assertEqual((r["impl_status"], r["ladder_state"]), ("UNKNOWN_UNAUDITED", "MAPPED"))
         ids = {r["req_id"] for r in reqs}
         self.assertTrue(all(d in ids and d != r["req_id"] for r in sec46 for d in r["dependencies"]))
         # More than presence: the whole dependency graph must be acyclic.

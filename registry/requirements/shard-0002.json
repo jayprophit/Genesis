@@ -11,7 +11,7 @@
     "content_digest": "sha256:ad7d43b3c3d494a8976121c242751278a673d028c8b6323c7ef7b27db0fbd9d9",
     "digest_note": "SHA-256 of complete recovered section slice, including heading and trailing separators, source message character offsets 2182–2799. Source transcript not republished."
   },
-  "note": "Derived requirements for virtual-only benign qualification, not implementation evidence. Acceptance criteria are proposed engineering interpretations; references to other IDs are proposed dependencies.",
+  "note": "Derived requirements for virtual-only benign qualification; acceptance criteria remain proposed engineering interpretations. Four partial scoped virtual-card test mappings are included; no full audit, independent acceptance or production claims.",
   "requirements": [
     {
       "req_id": "GEN-REQ-0046-01",
@@ -26,13 +26,23 @@
       "stream": "P5",
       "evidence_class": "functional analogue",
       "mapping_class": "Functional equivalent",
-      "ladder_state": "MAPPED",
-      "impl_status": "UNKNOWN_UNAUDITED",
+      "ladder_state": "TESTED",
+      "impl_status": "PARTIAL",
       "acceptance": "Each of at least ten deterministic simulated ticks records ordered observation, decision, action and feedback with a shared step identity.",
       "dependencies": [
         "GEN-REQ-0045-02",
         "GEN-REQ-0045-04"
-      ]
+      ],
+      "audited": false,
+      "scoped_evidence": {
+        "classification": "BENIGN_VIRTUAL_CARD_FIXTURE_ONLY",
+        "implementation": "genesis_model/virtual_card_cycle.py",
+        "tests": [
+          "tests/test_virtual_card_cycle.py:VirtualCardCycleTests.test_twelve_ordered_recurrent_ticks_and_replay"
+        ],
+        "limitations": "Twelve ordered toy-card ticks with immutable records and deterministic replay; learning and full runtime integration not established.",
+        "independent_acceptance": false
+      }
     },
     {
       "req_id": "GEN-REQ-0046-02",
@@ -47,12 +57,22 @@
       "stream": "P5",
       "evidence_class": "functional analogue",
       "mapping_class": "Functional equivalent",
-      "ladder_state": "MAPPED",
-      "impl_status": "UNKNOWN_UNAUDITED",
+      "ladder_state": "TESTED",
+      "impl_status": "PARTIAL",
       "acceptance": "The saved command is bound to step and body identity; replay distinguishes command from resulting observation.",
       "dependencies": [
         "GEN-REQ-0046-01"
-      ]
+      ],
+      "audited": false,
+      "scoped_evidence": {
+        "classification": "BENIGN_VIRTUAL_CARD_FIXTURE_ONLY",
+        "implementation": "genesis_model/virtual_card_cycle.py",
+        "tests": [
+          "tests/test_virtual_card_cycle.py:VirtualCardCycleTests.test_command_copy_frozen_and_distinct_from_observation"
+        ],
+        "limitations": "Immutable local approval-bound command copy with step/body IDs, distinct from resulting simulated observation; not native execution.",
+        "independent_acceptance": false
+      }
     },
     {
       "req_id": "GEN-REQ-0046-03",
@@ -67,13 +87,23 @@
       "stream": "P5",
       "evidence_class": "functional analogue",
       "mapping_class": "Functional equivalent",
-      "ladder_state": "MAPPED",
-      "impl_status": "UNKNOWN_UNAUDITED",
+      "ladder_state": "TESTED",
+      "impl_status": "PARTIAL",
       "acceptance": "A simulation records predicted self-generated sensory events separately from external observations; unexpected events remain visible.",
       "dependencies": [
         "GEN-REQ-0046-02",
         "GEN-REQ-0046-04"
-      ]
+      ],
+      "audited": false,
+      "scoped_evidence": {
+        "classification": "BENIGN_VIRTUAL_CARD_FIXTURE_ONLY",
+        "implementation": "genesis_model/virtual_card_cycle.py",
+        "tests": [
+          "tests/test_virtual_card_cycle.py:VirtualCardCycleTests.test_prediction_and_external_effect_separate"
+        ],
+        "limitations": "Predicted self-generated card effect and synthetic external fixture event separately recorded; no sensor or physical validation.",
+        "independent_acceptance": false
+      }
     },
     {
       "req_id": "GEN-REQ-0046-04",
@@ -129,13 +159,23 @@
       "stream": "P5",
       "evidence_class": "functional analogue",
       "mapping_class": "Functional equivalent",
-      "ladder_state": "MAPPED",
-      "impl_status": "UNKNOWN_UNAUDITED",
+      "ladder_state": "TESTED",
+      "impl_status": "PARTIAL",
       "acceptance": "A known perturbation produces the expected signed residual with units and matching step IDs; unmatched or missing observations are refused.",
       "dependencies": [
         "GEN-REQ-0046-03",
         "GEN-REQ-0046-04"
-      ]
+      ],
+      "audited": false,
+      "scoped_evidence": {
+        "classification": "BENIGN_VIRTUAL_CARD_FIXTURE_ONLY",
+        "implementation": "genesis_model/virtual_card_cycle.py",
+        "tests": [
+          "tests/test_virtual_card_cycle.py:VirtualCardCycleTests.test_reject_missing_stale_wrong_body_or_wrong_phase_feedback"
+        ],
+        "limitations": "Signed selected-card count residual with matching step/body IDs, missing/mismatched observations refused; not physical sensor error.",
+        "independent_acceptance": false
+      }
     },
     {
       "req_id": "GEN-REQ-0046-07",
