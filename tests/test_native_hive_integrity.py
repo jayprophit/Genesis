@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 from genesis_model.native_hive import (
     HiveError, NativeHiveMind, RoleRegistry, Role, Specialist, Task, TaskBoard,
+    Fact, SharedBlackboard, IdempotentActivityLog,
 )
 from genesis_model.runtime import GenesisRuntime
 
@@ -184,6 +185,85 @@ class NativeTaskIntegrityTests(unittest.TestCase):
             rt.close()
             with self.assertRaisesRegex(ValueError, "writer claim lost or already closed"):
                 rt.run_agent("local fixture", ["hello"])
+
+
+class NativeEvidenceIntegrityTests(unittest.TestCase):
+    def test_blackboard_provenance_and_fact_snapshots_detached(self):
+        board=SharedBlackboard()
+        first=Fact("key",{"nested":[1]},"source","worker","task","revision")
+        board.publish(first)
+        first.value["nested"].append(2)
+        board.current("key")[0].value["nested"].append(3)
+        board.facts[0].source="changed"
+        self.assertEqual(board.current("key")[0].value,{"nested":[1]})
+        self.assertEqual(board.current("key")[0].source,"source")
+        with self.assertRaises(HiveError):
+            board.publish(Fact("key",{"nested":[9]},"source","worker","task","revision"))
+        self.assertEqual(len(board.facts),1)
+
+    def test_blackboard_typed_disagreement_and_duplicate_provenance(self):
+        board=SharedBlackboard()
+        first=Fact("key",True,"first","worker","task","v1")
+        board.publish(first)
+        self.assertFalse(board.publish(first)["stored"])
+        outcome=board.publish(Fact("key",1,"second","critic","task","v2"))
+        self.assertEqual(len(board.facts),2)
+        disagreement=outcome["contradictions"][0]
+        self.assertFalse(disagreement["truth_verified"])
+        self.assertEqual(disagreement["sources"],["first","second"])
+        self.assertEqual(disagreement["revisions"],["v1","v2"])
+        disagreement["sources"].append("mutated")
+        self.assertEqual(board.contradictions[0]["sources"],["first","second"])
+
+    def test_blackboard_refuses_invalid_provenance_and_metadata(self):
+        board=SharedBlackboard()
+        for fact in (Fact("","value","s","a","t","r"), Fact("k","value","s","","t","r"),
+                     Fact("k",{"x":float("nan")},"s","a","t","r"),
+                     Fact("k",1,"s","a","t","r",True)):
+            with self.subTest(fact=fact),self.assertRaises(HiveError):
+                board.publish(fact)
+        self.assertEqual(board.facts,[])
+
+    def test_checkpoint_refuses_stale_fact_history_and_runtime_fact_is_detached(self):
+        hive=hive_fixture()
+        cp=hive.checkpoint("empty fixture", {})
+        hive.blackboard.publish(Fact("key",1,"source","worker","task","v1"))
+        with self.assertRaises(HiveError):
+            hive.resume(cp["id"])
+        with tempfile.TemporaryDirectory() as td:
+            rt=GenesisRuntime(td)
+            try:
+                outcome=rt.run_cycle("benign evidence fixture")
+                recorded=rt.hive.blackboard.current("last_goal")[0]
+                self.assertEqual(recorded.task_id,outcome["task_id"])
+                self.assertEqual(recorded.revision,rt.identity.current.hash)
+                recorded.source="changed"
+                self.assertEqual(rt.hive.blackboard.current("last_goal")[0].source,"runtime")
+            finally:
+                rt.close()
+
+    def test_activity_identity_and_terminal_outcome_are_not_rewriteable(self):
+        log=IdempotentActivityLog()
+        rec,created=log.start("req","worker","fixture")
+        self.assertTrue(created)
+        rec.actor="mutated"
+        with self.assertRaises(HiveError):
+            log.start("req","other","fixture")
+        with self.assertRaises(HiveError):
+            log.start("req","worker","other")
+        with self.assertRaises(HiveError):
+            log.finish("req","completed",{},actor="other")
+        with self.assertRaises(HiveError):
+            log.finish("req","running",{},actor="worker")
+        result={"nested":[1]}
+        receipt=log.finish("req","failed",result,actor="worker")
+        result["nested"].append(2)
+        receipt.result["nested"].append(3)
+        self.assertEqual(log.records["req"].result,{"nested":[1]})
+        with self.assertRaises(HiveError):
+            log.finish("req","completed",{},actor="worker")
+        self.assertEqual(log.finish("req","failed",{"nested":[1]},actor="worker").status,"failed")
+        self.assertFalse(log.start("req","worker","fixture")[1])
 
 
 if __name__ == "__main__":

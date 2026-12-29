@@ -10,7 +10,7 @@ Pure standard library; standalone and independent of Aetherius ONE runtime.
 """
 from dataclasses import dataclass, field
 from typing import Any, Callable
-import copy, json, uuid
+import copy, json, uuid, math, hashlib
 from functools import wraps
 from threading import RLock
 from .identity import canonical, IdentityError
@@ -42,6 +42,25 @@ def select_model_stack(profile: HardwareProfile, models: list[ModelOption], clou
     fallbacks = candidates[1:]
     return {"ok": True, "selected": selected.name, "provider": selected.provider, "fallbacks": [m.name for m in fallbacks], "degraded": not selected.tool_calling}
 
+def _named(value):
+    return isinstance(value, str) and bool(value.strip()) and value == value.strip()
+
+
+def _task_json(value):
+    try:
+        return canonical(value)
+    except IdentityError as exc:
+        raise HiveError("task state requires bounded typed JSON") from exc
+
+
+def _board_lock(method):
+    @wraps(method)
+    def wrapped(self, *args, **kwargs):
+        with self._lock:
+            return method(self, *args, **kwargs)
+    return wrapped
+
+
 @dataclass
 class ActivityRecord:
     request_id: str
@@ -51,21 +70,46 @@ class ActivityRecord:
     result: Any = None
 
 class IdempotentActivityLog:
-    def __init__(self): self.records: dict[str, ActivityRecord] = {}
+    """Local activity identity and terminal result integrity, not durable effects."""
+    def __init__(self):
+        self._records: dict[str, ActivityRecord] = {}
+        self._lock = RLock()
+
+    @property
+    @_board_lock
+    def records(self):
+        return copy.deepcopy(self._records)
+
+    @_board_lock
     def start(self, request_id: str, actor: str, action: str) -> tuple[ActivityRecord, bool]:
-        if not request_id: raise HiveError("request_id required")
-        if request_id in self.records: return self.records[request_id], False
+        if not all(_named(v) for v in (request_id, actor, action)):
+            raise HiveError("request, actor and action are required")
+        if request_id in self._records:
+            existing = self._records[request_id]
+            if (existing.actor, existing.action) != (actor, action):
+                raise HiveError("activity request identity conflict")
+            return copy.deepcopy(existing), False
         rec = ActivityRecord(request_id=request_id, actor=actor, action=action)
-        self.records[request_id] = rec
-        return rec, True
-    def finish(self, request_id: str, status: str, result: Any = None) -> ActivityRecord:
-        if request_id not in self.records: raise HiveError("unknown request_id")
-        rec = self.records[request_id]
-        if rec.status not in ("started", "failed"):
-            # idempotent finish: keep terminal result, do not duplicate side effects
-            return rec
-        rec.status = status; rec.result = result
-        return rec
+        self._records[request_id] = rec
+        return copy.deepcopy(rec), True
+
+    @_board_lock
+    def finish(self, request_id: str, status: str, result: Any = None, *, actor: str | None = None) -> ActivityRecord:
+        if not _named(request_id) or request_id not in self._records:
+            raise HiveError("unknown request_id")
+        rec = self._records[request_id]
+        if actor != rec.actor or not _named(actor):
+            raise HiveError("activity transition requires its actor")
+        if status not in ("completed", "failed"):
+            raise HiveError("terminal activity status required")
+        encoded = _task_json(result)
+        if rec.status != "started":
+            if rec.status == status and _task_json(rec.result) == encoded:
+                return copy.deepcopy(rec)
+            raise HiveError("terminal activity outcome cannot be rewritten")
+        rec.status = status
+        rec.result = copy.deepcopy(result)
+        return copy.deepcopy(rec)
 
 class Preflight:
     def __init__(self, required: list[str] | None = None, optional: list[str] | None = None):
@@ -86,20 +130,65 @@ class Fact:
     confidence: float = 0.5
 
 class SharedBlackboard:
-    def __init__(self): self.facts: list[Fact] = []; self.contradictions: list[dict[str, Any]] = []
+    """Local claimed-provenance board with detached facts, not truth verification."""
+    def __init__(self):
+        self._facts: list[Fact] = []
+        self._contradictions: list[dict[str, Any]] = []
+        self._lock = RLock()
+
+    @property
+    @_board_lock
+    def facts(self):
+        return copy.deepcopy(self._facts)
+
+    @property
+    @_board_lock
+    def contradictions(self):
+        return copy.deepcopy(self._contradictions)
+
+    @staticmethod
+    def _identity(fact):
+        return (fact.key, fact.source, fact.agent, fact.task_id, fact.revision)
+
+    @_board_lock
     def publish(self, fact: Fact) -> dict[str, Any]:
-        if not fact.source or not fact.task_id or not fact.revision:
-            raise HiveError("fact requires source, task_id and revision provenance")
-        if not 0.0 <= fact.confidence <= 1.0: raise HiveError("confidence must be 0..1")
-        prior = [f for f in self.facts if f.key == fact.key and f.value != fact.value]
-        self.facts.append(fact)
-        rec = {"stored": True, "key": fact.key, "contradictions": []}
-        for p in prior:
-            c = {"key": fact.key, "existing": p.value, "incoming": fact.value, "sources": [p.source, fact.source], "preserved": True}
-            self.contradictions.append(c); rec["contradictions"].append(c)
+        if not isinstance(fact, Fact) or not all(_named(v) for v in self._identity(fact)):
+            raise HiveError("fact requires key, source, agent, task and revision provenance")
+        if type(fact.confidence) not in (float, int) or not math.isfinite(fact.confidence) or not 0 <= fact.confidence <= 1:
+            raise HiveError("confidence must be finite in 0..1")
+        encoded = _task_json(fact.value)
+        rec = {"stored": True, "key": fact.key, "contradictions": [], "truth_verified": False}
+        for existing in self._facts:
+            if self._identity(existing) == self._identity(fact):
+                if _task_json(existing.value) != encoded or existing.confidence != fact.confidence:
+                    raise HiveError("fact revision identity conflict")
+                return dict(rec, stored=False)
+        retained = copy.deepcopy(fact)
+        for existing in self._facts:
+            if existing.key != fact.key or _task_json(existing.value) == encoded:
+                continue
+            disagreement = {"key": fact.key, "existing": copy.deepcopy(existing.value),
+                            "incoming": copy.deepcopy(retained.value),
+                            "sources": [existing.source, retained.source],
+                            "agents": [existing.agent, retained.agent],
+                            "tasks": [existing.task_id, retained.task_id],
+                            "revisions": [existing.revision, retained.revision],
+                            "preserved": True, "truth_verified": False}
+            self._contradictions.append(disagreement)
+            rec["contradictions"].append(copy.deepcopy(disagreement))
+        self._facts.append(retained)
         return rec
+
+    @_board_lock
+    def snapshot_digest(self):
+        encoded = _task_json([vars(fact) for fact in self._facts])
+        return "sha256:" + hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+
+    @_board_lock
     def current(self, key: str) -> list[Fact]:
-        return [f for f in self.facts if f.key == key]
+        if not _named(key):
+            raise HiveError("fact key required")
+        return copy.deepcopy([f for f in self._facts if f.key == key])
 
 class WorktreeLeases:
     def __init__(self): self.leases: dict[str, dict[str, Any]] = {}
@@ -124,23 +213,6 @@ class Task:
     assigned_to: str | None = None
     result: Any = None
 
-def _named(value):
-    return isinstance(value, str) and bool(value.strip()) and value == value.strip()
-
-
-def _task_json(value):
-    try:
-        return canonical(value)
-    except IdentityError as exc:
-        raise HiveError("task state requires bounded typed JSON") from exc
-
-
-def _board_lock(method):
-    @wraps(method)
-    def wrapped(self, *args, **kwargs):
-        with self._lock:
-            return method(self, *args, **kwargs)
-    return wrapped
 
 
 class TaskBoard:
@@ -327,7 +399,7 @@ class NativeHiveMind:
         _task_json(tasks)
         cp = {"id": "cp_%d" % (len(self._checkpoints) + 1), "label": label,
               "state": copy.deepcopy(state), "tasks": tasks,
-              "facts": len(self.blackboard.facts)}
+              "facts": len(self.blackboard.facts), "facts_digest": self.blackboard.snapshot_digest()}
         self._checkpoints.append(cp)
         return copy.deepcopy(cp)
 
@@ -336,6 +408,8 @@ class NativeHiveMind:
         if not cp:
             raise HiveError("unknown checkpoint")
         self.tasks.verify_resume(cp["tasks"])
+        if self.blackboard.snapshot_digest() != cp["facts_digest"]:
+            raise HiveError("checkpoint does not match current fact history")
         return {"resumed": True, "label": cp["label"], "state": copy.deepcopy(cp["state"]),
                 "task_count": len(cp["tasks"]), "scope": "matching_local_checkpoint_only"}
 
