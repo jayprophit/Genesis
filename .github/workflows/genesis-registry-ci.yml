@@ -14,6 +14,10 @@ on:
       - "tests/test_registry_server_http.py"
       - "genesis_model/agent_approval.py"
       - "tests/test_agent_approval.py"
+      - "genesis_model/qualification_evidence.py"
+      - "tests/test_model_qualification_evidence.py"
+      - "scripts/qualify_tiny_infer.py"
+      - ".github/workflows/genesis-model-qualification.yml"
       - ".github/workflows/genesis-registry-ci.yml"
   pull_request:
     paths:
@@ -27,6 +31,10 @@ on:
       - "tests/test_registry_server_http.py"
       - "genesis_model/agent_approval.py"
       - "tests/test_agent_approval.py"
+      - "genesis_model/qualification_evidence.py"
+      - "tests/test_model_qualification_evidence.py"
+      - "scripts/qualify_tiny_infer.py"
+      - ".github/workflows/genesis-model-qualification.yml"
       - ".github/workflows/genesis-registry-ci.yml"
 
 permissions:
@@ -41,7 +49,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Stdlib registry tests (no torch)
-        run: python -m unittest tests.test_crosswalk tests.test_capability_registry tests.test_registry_server tests.test_registry_server_http tests.test_agent_approval -v
+        run: python -m unittest tests.test_crosswalk tests.test_capability_registry tests.test_registry_server tests.test_registry_server_http tests.test_agent_approval tests.test_model_qualification_evidence -v
       - name: Registry CLI smoke
         run: |
           python -m genesis_model.crosswalk --help >/dev/null
