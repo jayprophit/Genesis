@@ -15,6 +15,9 @@ import argparse
 import hashlib
 import json
 import os
+import re
+import stat
+import tempfile
 from pathlib import Path
 import time
 from typing import Any
@@ -24,7 +27,7 @@ from .communication_bridge import LoopbackBus, make_envelope
 from .embodied_world import EmbodiedWorld
 from .ghost import Ghost
 from .hybrid_memory import HybridGraphMemory
-from .identity import PersistentIdentity
+from .identity import PersistentIdentity, IdentityError
 from .lowbit_codec import (
     BinaryCodec, FourBitCodec, PatternCodec, TernaryCodec, benchmark_synthetic,
 )
@@ -53,38 +56,105 @@ def _digest(value: Any) -> str:
     return "sha256:" + hashlib.sha256(_canonical(value).encode("utf-8")).hexdigest()
 
 
+def _state_file(path, *, absent_ok=False):
+    try:
+        st=path.lstat()
+    except FileNotFoundError:
+        if absent_ok:return None
+        raise RuntimeIntegrationError("runtime state file missing") from None
+    if not stat.S_ISREG(st.st_mode) or st.st_nlink!=1:
+        raise RuntimeIntegrationError("runtime state must be an unlinked regular file")
+    return st
+
+
+def _read_state(path):
+    before=_state_file(path)
+    if before.st_size>64*1024*1024:
+        raise RuntimeIntegrationError("runtime state file exceeds limit")
+    def unique(pairs):
+        out={}
+        for k,v in pairs:
+            if k in out:raise RuntimeIntegrationError("duplicate runtime state key")
+            out[k]=v
+        return out
+    try:
+        fd=os.open(path,os.O_RDONLY|getattr(os,"O_NOFOLLOW",0)|getattr(os,"O_NONBLOCK",0))
+        with os.fdopen(fd,"rb") as f:
+            actual=os.fstat(f.fileno())
+            if (actual.st_dev,actual.st_ino)!=(before.st_dev,before.st_ino) or not stat.S_ISREG(actual.st_mode) or actual.st_nlink!=1:
+                raise RuntimeIntegrationError("runtime state identity changed")
+            raw=f.read(64*1024*1024+1)
+        if len(raw)>64*1024*1024:
+            raise RuntimeIntegrationError("runtime state file exceeds limit")
+        return json.loads(raw.decode("utf-8"),object_pairs_hook=unique,
+                          parse_constant=lambda _:(_ for _ in ()).throw(RuntimeIntegrationError("non-finite runtime state")))
+    except (OSError,UnicodeError,ValueError) as exc:
+        if isinstance(exc,RuntimeIntegrationError):raise
+        raise RuntimeIntegrationError("runtime state unreadable") from None
+
+
+def _atomic_state(path,encoded):
+    # Single-file atomic replacement in a trusted local directory; not a
+    # cross-file transaction or hostile same-user filesystem isolation.
+    tmp=None
+    try:
+        with tempfile.NamedTemporaryFile(mode="wb",dir=path.parent,prefix=".genesis-state-",delete=False) as f:
+            tmp=Path(f.name);f.write(encoded);f.flush();os.fsync(f.fileno())
+        _state_file(path,absent_ok=True)
+        os.replace(tmp,path)
+    except OSError:
+        raise RuntimeIntegrationError("runtime state write failed") from None
+    finally:
+        if tmp is not None:tmp.unlink(missing_ok=True)
+
+
 class GenesisRuntime:
-    def __init__(self, root: str | os.PathLike[str], *, owner: str = "owner",
+    def __init__(self, root: str | os.PathLike[str], *, owner: str | None = None,
                  identity: PersistentIdentity | None = None, memory: LayeredMemoryStore | None = None):
         self.root = Path(root)
         self.root.mkdir(parents=True, exist_ok=True)
+        if self.root.is_symlink() or not self.root.is_dir():
+            raise RuntimeIntegrationError("trusted runtime root directory required")
         self.workspace = self.root / "workspace"
-        self.workspace.mkdir(exist_ok=True)
         self.identity_path = self.root / "identity.json"
         self.ghost_path = self.root / "ghost.json"
         self.graph_path = self.root / "graph_memory.json"
+        existing=None
+        if _state_file(self.identity_path,absent_ok=True) is not None:
+            try:existing=PersistentIdentity.load(_read_state(self.identity_path))
+            except IdentityError:raise RuntimeIntegrationError("stored identity integrity failed") from None
         if identity is not None:
-            self.identity = identity
-        elif self.identity_path.exists():
-            self.identity = PersistentIdentity.load(json.loads(self.identity_path.read_text(encoding="utf-8")))
+            if not isinstance(identity,PersistentIdentity) or not identity.verify():
+                raise RuntimeIntegrationError("verified supplied identity required")
+            if existing is not None and (existing.identity_id!=identity.identity_id or existing.owner!=identity.owner
+                                         or existing.current.hash!=identity.current.hash):
+                raise RuntimeIntegrationError("supplied identity conflicts with stored identity")
+            self.identity=PersistentIdentity.load(identity.export())
+        elif existing is not None:
+            self.identity=existing
         else:
-            self.identity = PersistentIdentity.create(owner, {
-                "runtime_schema": "genesis.runtime/1",
-                "protected_fields": ["core_values"],
-                "core_values": ["evidence-first", "preserve-provenance"],
-                "cycles": 0,
-            })
+            self.identity=PersistentIdentity.create("owner" if owner is None else owner,{
+                "runtime_schema":"genesis.runtime/1",
+                "protected_fields":["core_values"],
+                "core_values":["evidence-first","preserve-provenance"],"cycles":0})
+        if owner is not None and owner!=self.identity.owner:
+            raise RuntimeIntegrationError("explicit owner differs from stored identity")
+        self.workspace.mkdir(exist_ok=True)
+        if self.workspace.is_symlink() or not self.workspace.is_dir():
+            raise RuntimeIntegrationError("trusted runtime workspace required")
+        self.graph_counter = 0
+        self.graph = HybridGraphMemory()
+        if _state_file(self.graph_path,absent_ok=True) is not None:
+            self._load_graph(_read_state(self.graph_path))
+        if _state_file(self.ghost_path,absent_ok=True) is not None:
+            self.ghost = Ghost.restore(_read_state(self.ghost_path), self.identity)
+        else:
+            self.ghost = Ghost(self.identity)
         if memory is not None:
             self.memory = memory
         else:
+            _state_file(self.root / "memory.sqlite3",absent_ok=True)
             self.memory = LayeredMemoryStore(str(self.root / "memory.sqlite3"))
-        self.graph = HybridGraphMemory()
-        if self.graph_path.exists():
-            self._load_graph(json.loads(self.graph_path.read_text(encoding="utf-8")))
-        if self.ghost_path.exists():
-            self.ghost = Ghost.restore(json.loads(self.ghost_path.read_text(encoding="utf-8")), self.identity)
-        else:
-            self.ghost = Ghost(self.identity)
         self.roles = RoleRegistry()
         self.roles.register(Role("engineer-1", {"engineering"}, "engineer"))
         self.roles.register(Role("researcher-1", {"research"}, "researcher"))
@@ -103,7 +173,6 @@ class GenesisRuntime:
         self.connectome = LIFConnectome(n_neurons=4)
         self.reflections = ReflectionLog()
         self.event_bus = EventBus()
-        self.graph_counter = 0
 
     # ----- persistence helpers -----
     def _load_graph(self, data: dict[str, Any]) -> None:
@@ -113,7 +182,7 @@ class GenesisRuntime:
             self.graph.add(rec["id"], rec["text"], rec.get("tags"), rec.get("importance", 1.0))
         for link in data.get("links", []):
             self.graph.link(link["src"], link["dst"], link["relation"])
-        self.graph_counter = len(self.graph.records)
+        self.graph_counter=max((int(m.group(1)) for rid in self.graph.records if (m:=re.fullmatch(r"g-(\d{1,12})",rid))),default=0)
 
     def _graph_payload(self) -> dict[str, Any]:
         records = [{"id": r.id, "text": r.text, "tags": list(r.tags), "importance": r.importance}
@@ -124,22 +193,38 @@ class GenesisRuntime:
         return {"schema": "genesis.graph_memory/1", "records": records, "links": links}
 
     def _save(self) -> None:
-        self.identity_path.write_text(json.dumps(self.identity.export(), indent=2, sort_keys=True), encoding="utf-8")
-        self.graph_path.write_text(json.dumps(self._graph_payload(), indent=2, sort_keys=True), encoding="utf-8")
-        self.ghost_path.write_text(json.dumps(self.ghost.export(), indent=2, sort_keys=True), encoding="utf-8")
+        if not self.identity.verify() or not self.ghost.verify(self.identity):
+            raise RuntimeIntegrationError("runtime identity or ghost integrity failed")
+        payloads={self.identity_path:self.identity.export(),self.graph_path:self._graph_payload(),self.ghost_path:self.ghost.export()}
+        encoded={}
+        for path,value in payloads.items():
+            _state_file(path,absent_ok=True)
+            try:blob=json.dumps(value,indent=2,sort_keys=True,allow_nan=False).encode("utf-8")
+            except (TypeError,ValueError,UnicodeError):raise RuntimeIntegrationError("runtime state cannot be encoded") from None
+            if len(blob)>64*1024*1024:raise RuntimeIntegrationError("runtime state exceeds limit")
+            encoded[path]=blob
+        for path,blob in encoded.items():_atomic_state(path,blob)
 
     def close(self) -> None:
-        self._save()
-        self.memory.close()
+        try:self._save()
+        finally:self.memory.close()
 
     # ----- native runtime operations -----
     def ingest(self, content: str, *, source: str, kind: str = "claim",
                confidence: float = 0.5, tags: list[str] | None = None,
                evidence: list[str] | None = None, record_id: str | None = None) -> dict[str, Any]:
+        if record_id is not None and (not isinstance(record_id,str) or not record_id.strip() or record_id in self.graph.records):
+            raise RuntimeIntegrationError("graph record id must be nonempty and unique")
+        if record_id is None:
+            candidate=self.graph_counter+1
+            while "g-%04d"%candidate in self.graph.records:candidate+=1
+            gid="g-%04d"%candidate
+        else:
+            gid=record_id
+            m=re.fullmatch(r"g-(\d{1,12})",gid)
+            candidate=max(self.graph_counter,int(m.group(1))) if m else self.graph_counter
         item = self.memory.add(content, source=source, layer="L0", kind=kind,
                                confidence=confidence, evidence=evidence)
-        self.graph_counter += 1
-        gid = record_id or "g-%04d" % self.graph_counter
         rec = self.graph.add(gid, content, tags=tags or [], importance=max(0.1, confidence * 10.0))
         return {"memory_id": item.id, "memory_layer": item.layer, "graph_id": rec.id,
                 "source": item.source, "source_hash": item.source_hash}
