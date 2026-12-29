@@ -222,9 +222,13 @@
           "tests/test_hybrid_memory.py:RuntimeGraphBoundaryTests.test_invalid_graph_metadata_does_not_insert_layered_record",
           "tests/test_hybrid_memory.py:RuntimeGraphBoundaryTests.test_generated_ids_advance_and_graph_confidence_matches_durable_record",
           "tests/test_hybrid_memory.py:RuntimeGraphBoundaryTests.test_graph_sequence_survives_reopen_after_deleted_latest_id",
-          "tests/test_hybrid_memory.py:RuntimeGraphBoundaryTests.test_legacy_graph_restores_and_malformed_highwater_refuses"
+          "tests/test_hybrid_memory.py:RuntimeGraphBoundaryTests.test_legacy_graph_restores_and_malformed_highwater_refuses",
+          "tests/test_identity_continuity.py:IdentityContinuityTests.test_single_runtime_claim_prevents_same_root_snapshot_loss",
+          "tests/test_identity_continuity.py:IdentityContinuityTests.test_runtime_claim_refuses_a_second_process",
+          "tests/test_identity_continuity.py:IdentityContinuityTests.test_runtime_abandoned_claim_refuses_open_and_failed_init_releases",
+          "tests/test_identity_continuity.py:IdentityContinuityTests.test_runtime_refuses_lost_claim_before_any_new_durable_ingest"
         ],
-        "limitations": "Local close/reopen, strict state reads, graph highwater persistence and atomic single-file replacements. Legacy graph snapshots infer highwater from existing IDs only. No cross-file transaction, remote backup, hostile filesystem or host-loss recovery claim.",
+        "limitations": "Local close/reopen, strict state reads, graph highwater persistence, cooperating single-root writer claims and atomic single-file replacements. Orphan writer claims fail closed and need explicit recovery. Legacy graph snapshots infer highwater from existing IDs only. No cross-file transaction, remote backup, hostile filesystem or host-loss recovery claim.",
         "independent_acceptance": false
       }
     },
