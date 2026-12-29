@@ -135,6 +135,31 @@ class CapabilityRegistryTests(unittest.TestCase):
         with redirect_stdout(buf):
             self.assertEqual(main(["--registry", str(ROOT / "nope.json"), "stats"]), 2)
 
+    def test_section46_recovered_requirements_are_proposals_with_valid_dependencies(self):
+        reqs = load_requirement_shards()
+        sec46 = [r for r in reqs if r["source_section"] == 46]
+        self.assertEqual([r["req_id"] for r in sec46],
+                         ["GEN-REQ-0046-%02d" % i for i in range(1, 10)])
+        self.assertTrue(all(r["impl_status"] == "UNKNOWN_UNAUDITED" and r["ladder_state"] == "MAPPED"
+                            and not r.get("audited") for r in sec46))
+        ids = {r["req_id"] for r in reqs}
+        self.assertTrue(all(d in ids and d != r["req_id"] for r in sec46 for d in r["dependencies"]))
+        # More than presence: the whole dependency graph must be acyclic.
+        graph = {r["req_id"]: r["dependencies"] for r in reqs}
+        visited, active = set(), set()
+        def visit(rid):
+            self.assertNotIn(rid, active)
+            if rid in visited:
+                return
+            active.add(rid)
+            for dep in graph[rid]:
+                visit(dep)
+            active.remove(rid)
+            visited.add(rid)
+        for rid in graph:
+            visit(rid)
+        self.assertEqual(CapabilityRegistry.load(REG_PATH).coverage(sec46)["verified_implementation_count"], 0)
+
     def test_shards_load_cross_validate_and_count(self):
         reqs = load_requirement_shards()
         self.assertGreaterEqual(len(reqs), 21)
