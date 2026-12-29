@@ -1,18 +1,23 @@
-"""Genesis Ghost: a deterministic operational self-model and audit overlay.
+"""Genesis Ghost: deterministic operational self-model and local audit overlay.
 
-The Ghost records what the persistent organism currently is, what it senses and
-which identity/memory state it observed. It is an engineering self-model with a
-hash-chained trace, not a claim of consciousness, sentience or legal identity.
+Trace hashes and identity-head membership validate local chronology, not
+consciousness, observational truth, external identity authentication or immutable
+custody. A caller who replaces both state and its trusted external pin is not
+contained by this local hash chain.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from typing import Any
+import copy
 import hashlib
 import json
+import re
 import time
 
-from .identity import PersistentIdentity
+from .identity import PersistentIdentity, IdentityError, _timestamp
+
+_DIGEST=re.compile(r"sha256:[0-9a-f]{64}")
 
 
 class GhostError(ValueError):
@@ -20,10 +25,13 @@ class GhostError(ValueError):
 
 
 def _canonical(value: Any) -> str:
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    try:
+        return json.dumps(value, sort_keys=True, separators=(",",":"), ensure_ascii=False,allow_nan=False)
+    except (TypeError,ValueError,RecursionError,UnicodeError) as exc:
+        raise GhostError("finite JSON observation required") from exc
 
 
-@dataclass
+@dataclass(frozen=True)
 class GhostTrace:
     sequence: int
     observed_at: str
@@ -36,93 +44,105 @@ class GhostTrace:
     trace_hash: str
 
     def body(self) -> dict[str, Any]:
-        return {
-            "sequence": self.sequence, "observed_at": self.observed_at,
-            "identity_head": self.identity_head, "memory_digest": self.memory_digest,
-            "interoception_digest": self.interoception_digest,
-            "world_digest": self.world_digest, "extra_digest": self.extra_digest,
-            "previous_hash": self.previous_hash,
-        }
+        return {"sequence":self.sequence,"observed_at":self.observed_at,"identity_head":self.identity_head,
+                "memory_digest":self.memory_digest,"interoception_digest":self.interoception_digest,
+                "world_digest":self.world_digest,"extra_digest":self.extra_digest,"previous_hash":self.previous_hash}
 
-    def to_dict(self) -> dict[str, Any]:
-        out = self.body()
-        out["trace_hash"] = self.trace_hash
-        return out
+    def to_dict(self):
+        return dict(self.body(),trace_hash=self.trace_hash)
 
 
 class Ghost:
-    GENESIS_HASH = "0" * 64
+    GENESIS_HASH="0"*64
 
-    def __init__(self, identity: PersistentIdentity, traces: list[GhostTrace] | None = None):
-        if not isinstance(identity, PersistentIdentity):
-            raise GhostError("PersistentIdentity required")
-        if not identity.verify():
-            raise GhostError("identity integrity failed")
-        self.identity_id = identity.identity_id
-        self.traces: list[GhostTrace] = list(traces or [])
-        if self.traces and not self.verify(identity):
+    def __init__(self,identity: PersistentIdentity,traces: list[GhostTrace] | None=None):
+        if not isinstance(identity,PersistentIdentity) or not identity.verify():
+            raise GhostError("verified PersistentIdentity required")
+        self._identity_id=identity.identity_id
+        if traces is not None and (not isinstance(traces,list) or not all(isinstance(t,GhostTrace) for t in traces)):
+            raise GhostError("malformed ghost trace list")
+        self._traces=copy.deepcopy(traces or [])
+        if not self.verify(identity):
             raise GhostError("ghost trace chain invalid")
 
-    def _digest(self, value: Any) -> str:
-        return "sha256:" + hashlib.sha256(_canonical(value).encode("utf-8")).hexdigest()
+    @property
+    def identity_id(self):
+        return self._identity_id
 
-    def observe(self, identity: PersistentIdentity, *, memory_state: dict[str, Any],
-                interoception: dict[str, Any], world_state: dict[str, Any],
-                extra: dict[str, Any] | None = None) -> GhostTrace:
-        if identity.identity_id != self.identity_id or not identity.verify():
-            raise GhostError("identity mismatch or invalid")
-        previous = self.traces[-1].trace_hash if self.traces else self.GENESIS_HASH
-        seq = len(self.traces) + 1
-        ts = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-        body = {
-            "sequence": seq, "observed_at": ts,
-            "identity_head": identity.current.hash,
-            "memory_digest": self._digest(memory_state),
-            "interoception_digest": self._digest(interoception),
-            "world_digest": self._digest(world_state),
-            "extra_digest": self._digest(extra or {}),
-            "previous_hash": previous,
-        }
-        trace = GhostTrace(sequence=seq, observed_at=ts, identity_head=identity.current.hash,
-                           memory_digest=body["memory_digest"],
-                           interoception_digest=body["interoception_digest"],
-                           world_digest=body["world_digest"],
-                           extra_digest=body["extra_digest"], previous_hash=previous,
-                           trace_hash="sha256:" + hashlib.sha256(_canonical(body).encode()).hexdigest())
-        self.traces.append(trace)
+    @property
+    def traces(self):
+        return tuple(self._traces)
+
+    def _digest(self,value):
+        try:
+            return "sha256:"+hashlib.sha256(_canonical(value).encode("utf-8")).hexdigest()
+        except UnicodeError as exc:
+            raise GhostError("observation encoding invalid") from exc
+
+    def observe(self,identity: PersistentIdentity,*,memory_state: dict,interoception: dict,world_state: dict,extra: dict|None=None):
+        if not isinstance(identity,PersistentIdentity) or not self.verify(identity):
+            raise GhostError("identity mismatch or ghost chain invalid")
+        if not all(isinstance(x,dict) for x in (memory_state,interoception,world_state)) or (extra is not None and not isinstance(extra,dict)):
+            raise GhostError("observation structures must be objects")
+        previous=self._traces[-1].trace_hash if self._traces else self.GENESIS_HASH
+        ts=time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime())
+        try:_timestamp(ts)
+        except IdentityError as exc:raise GhostError("invalid observation timestamp") from exc
+        if ts<identity.current.timestamp or (self._traces and ts<self._traces[-1].observed_at):
+            raise GhostError("observation clock regressed")
+        body={"sequence":len(self._traces)+1,"observed_at":ts,"identity_head":identity.current.hash,
+              "memory_digest":self._digest(memory_state),"interoception_digest":self._digest(interoception),
+              "world_digest":self._digest(world_state),"extra_digest":self._digest(extra or {}),"previous_hash":previous}
+        trace=GhostTrace(**body,trace_hash=self._digest(body))
+        self._traces.append(trace)
         return trace
 
-    def verify(self, identity: PersistentIdentity | None = None) -> bool:
+    def verify(self,identity: PersistentIdentity|None=None):
+        heads=None
         if identity is not None:
-            if identity.identity_id != self.identity_id or not identity.verify():
+            if not isinstance(identity,PersistentIdentity) or identity.identity_id!=self.identity_id or not identity.verify():
                 return False
-        previous = self.GENESIS_HASH
-        for i, trace in enumerate(self.traces, 1):
-            if trace.sequence != i or trace.previous_hash != previous:
-                return False
-            expected = "sha256:" + hashlib.sha256(_canonical(trace.body()).encode()).hexdigest()
-            if trace.trace_hash != expected:
-                return False
-            previous = trace.trace_hash
-        return True
+            heads={v.hash:(v.version,v.timestamp) for v in identity.versions}
+        previous=self.GENESIS_HASH;last_ts=None;last_version=0
+        try:
+            for i,t in enumerate(self._traces,1):
+                if type(t.sequence) is not int or t.sequence!=i or t.previous_hash!=previous:
+                    return False
+                ts=_timestamp(t.observed_at)
+                if last_ts is not None and ts<last_ts:return False
+                if not isinstance(t.identity_head,str) or not re.fullmatch(r"[0-9a-f]{64}",t.identity_head):return False
+                if any(not isinstance(v,str) or not _DIGEST.fullmatch(v) for v in
+                       (t.memory_digest,t.interoception_digest,t.world_digest,t.extra_digest,t.trace_hash)):
+                    return False
+                if heads is not None:
+                    bound=heads.get(t.identity_head)
+                    if not bound or bound[0]<last_version or ts<bound[1]:return False
+                    last_version=bound[0]
+                if t.trace_hash!=self._digest(t.body()):return False
+                previous=t.trace_hash;last_ts=ts
+            return True
+        except (IdentityError,GhostError,TypeError,ValueError):
+            return False
 
-    def export(self) -> dict[str, Any]:
-        return {"schema": "genesis.ghost/1", "identity_id": self.identity_id,
-                "traces": [t.to_dict() for t in self.traces],
-                "head_hash": self.traces[-1].trace_hash if self.traces else self.GENESIS_HASH}
+    def export(self):
+        if not self.verify():raise GhostError("ghost trace integrity failed")
+        return {"schema":"genesis.ghost/1","identity_id":self.identity_id,
+                "traces":[t.to_dict() for t in self._traces],
+                "head_hash":self._traces[-1].trace_hash if self._traces else self.GENESIS_HASH}
 
     @classmethod
-    def restore(cls, data: dict[str, Any], identity: PersistentIdentity) -> "Ghost":
-        if not isinstance(data, dict) or data.get("schema") != "genesis.ghost/1":
+    def restore(cls,data,identity: PersistentIdentity):
+        if type(data) is not dict or set(data)!={"schema","identity_id","traces","head_hash"} or data["schema"]!="genesis.ghost/1":
             raise GhostError("unsupported ghost schema")
-        if data.get("identity_id") != identity.identity_id:
+        if not isinstance(identity,PersistentIdentity) or data["identity_id"]!=identity.identity_id:
             raise GhostError("ghost identity mismatch")
-        traces = [GhostTrace(**row) for row in data.get("traces", [])]
-        ghost = cls(identity, traces)
-        expected_head = ghost.traces[-1].trace_hash if ghost.traces else ghost.GENESIS_HASH
-        if data.get("head_hash") != expected_head:
-            raise GhostError("ghost head mismatch")
+        names={f.name for f in fields(GhostTrace)}
+        if type(data["traces"]) is not list or any(type(row) is not dict or set(row)!=names for row in data["traces"]):
+            raise GhostError("malformed ghost traces")
+        ghost=cls(identity,[GhostTrace(**row) for row in data["traces"]])
+        expected=ghost._traces[-1].trace_hash if ghost._traces else ghost.GENESIS_HASH
+        if data["head_hash"]!=expected:raise GhostError("ghost head mismatch")
         return ghost
 
 
-__all__ = ["Ghost", "GhostTrace", "GhostError"]
+__all__=["Ghost","GhostTrace","GhostError"]

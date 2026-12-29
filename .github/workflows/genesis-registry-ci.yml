@@ -28,6 +28,14 @@ on:
       - "tests/test_cognitive_integrity.py"
       - "tests/test_cognitive_registry.py"
       - "scripts/qualify_cognitive_integrity.py"
+      - "genesis_model/identity.py"
+      - "genesis_model/ghost.py"
+      - "genesis_model/runtime.py"
+      - "tests/test_identity.py"
+      - "tests/test_identity_continuity.py"
+      - "tests/test_identity_registry.py"
+      - "tests/test_runtime_integration.py"
+      - "scripts/qualify_identity_continuity.py"
       - "genesis_model/qualification_evidence.py"
       - "tests/test_model_qualification_evidence.py"
       - "scripts/qualify_tiny_infer.py"
@@ -59,6 +67,14 @@ on:
       - "tests/test_cognitive_integrity.py"
       - "tests/test_cognitive_registry.py"
       - "scripts/qualify_cognitive_integrity.py"
+      - "genesis_model/identity.py"
+      - "genesis_model/ghost.py"
+      - "genesis_model/runtime.py"
+      - "tests/test_identity.py"
+      - "tests/test_identity_continuity.py"
+      - "tests/test_identity_registry.py"
+      - "tests/test_runtime_integration.py"
+      - "scripts/qualify_identity_continuity.py"
       - "genesis_model/qualification_evidence.py"
       - "tests/test_model_qualification_evidence.py"
       - "scripts/qualify_tiny_infer.py"
@@ -77,7 +93,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Stdlib registry tests (no torch)
-        run: python -m unittest tests.test_crosswalk tests.test_capability_registry tests.test_registry_server tests.test_registry_server_http tests.test_agent_approval tests.test_model_qualification_evidence tests.test_virtual_card_cycle tests.test_cognitive_registry tests.test_cognitive_integrity tests.test_coordination tests.test_memory_layers tests.test_metacognition tests.test_hybrid_memory tests.test_hive_knowledge -v
+        run: python -m unittest tests.test_crosswalk tests.test_capability_registry tests.test_registry_server tests.test_registry_server_http tests.test_agent_approval tests.test_model_qualification_evidence tests.test_virtual_card_cycle tests.test_cognitive_registry tests.test_cognitive_integrity tests.test_coordination tests.test_memory_layers tests.test_metacognition tests.test_hybrid_memory tests.test_hive_knowledge tests.test_identity tests.test_identity_continuity tests.test_identity_registry -v
       - name: Registry CLI smoke
         run: |
           python -m genesis_model.crosswalk --help >/dev/null
@@ -97,4 +113,11 @@ jobs:
         with:
           name: genesis-cognitive-integrity-qualification
           path: cognitive-integrity-qualification.json
+          if-no-files-found: error
+      - name: Execute exact identity and temporal continuity citations
+        run: python scripts/qualify_identity_continuity.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: genesis-identity-continuity-qualification
+          path: identity-continuity-qualification.json
           if-no-files-found: error
