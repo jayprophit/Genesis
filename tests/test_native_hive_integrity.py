@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from genesis_model.native_hive import (
     HiveError, NativeHiveMind, RoleRegistry, Role, Specialist, Task, TaskBoard,
-    Fact, SharedBlackboard, IdempotentActivityLog,
+    Fact, SharedBlackboard, IdempotentActivityLog, WorktreeLeases,
 )
 from genesis_model.runtime import GenesisRuntime
 
@@ -19,6 +19,82 @@ def hive_fixture():
     hive.register_specialist(Specialist("worker", "engineering", "local", {"engineering"}, {"workspace"}))
     hive.register_specialist(Specialist("critic", "review", "local", {"review"}, {"review"}))
     return hive
+
+
+class WorktreeLeaseIntegrityTests(unittest.TestCase):
+    def test_same_agent_cannot_replace_or_release_newer_grant(self):
+        board=WorktreeLeases()
+        first=board.acquire("workspace/cycle","worker","lease-1")
+        self.assertEqual(board.acquire("workspace/cycle","worker","lease-1"),first)
+        with self.assertRaises(HiveError):
+            board.acquire("workspace/cycle","worker","lease-2")
+        view=board.leases
+        view["workspace/cycle"]["agent"]="other"
+        first["lease_id"]="forged"
+        self.assertEqual(board.leases["workspace/cycle"]["lease_id"],"lease-1")
+        board.release("workspace/cycle","worker","lease-1")
+        current=board.acquire("workspace/cycle","worker","lease-2")
+        with self.assertRaises(HiveError):
+            board.release("workspace/cycle","worker","lease-1")
+        with self.assertRaises(HiveError):
+            board.acquire("workspace/other","worker","lease-1")
+        self.assertEqual(board.leases["workspace/cycle"],current)
+        board.release("workspace/cycle","worker","lease-2")
+        self.assertEqual(board.leases,{})
+
+    def test_expired_grant_remains_conflict_and_retry_does_not_extend_deadline(self):
+        now=[100.0]
+        board=WorktreeLeases(clock=lambda:now[0])
+        first=board.acquire("work/tree","worker","lease-1",ttl=2)
+        now[0]=101.0
+        self.assertEqual(board.acquire("work/tree","worker","lease-1",ttl=2),first)
+        now[0]=102.0
+        self.assertTrue(board.leases["work/tree"]["expired"])
+        for args in (("work/tree","worker","lease-1",2),("work/tree","other","lease-2",2),
+                     ("work","other","lease-3",2),("work/tree/child","other","lease-4",2)):
+            with self.assertRaises(HiveError):
+                board.acquire(*args)
+        board.release("work/tree","worker","lease-1")
+        self.assertFalse(board.acquire("work/tree","other","lease-2",ttl=2)["expired"])
+
+    def test_concurrent_overlapping_grants_and_invalid_path_aliases(self):
+        board=WorktreeLeases()
+        def take(i):
+            try:
+                return board.acquire("workspace/tree","worker-%d"%i,"lease-%d"%i)
+            except HiveError:
+                return None
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            results=list(pool.map(take,range(16)))
+        self.assertEqual(len([x for x in results if x is not None]),1)
+        for bad in ("/workspace/tree","workspace//tree","workspace/./tree","workspace/x/../tree",
+                    "workspace\\tree","workspace/tree/",""):
+            with self.assertRaises(HiveError):
+                board.acquire(bad,"worker","invalid")
+        for ttl in (True,0,-1,1.5,86401):
+            with self.assertRaises(HiveError):
+                board.acquire("workspace/other","worker","invalid",ttl=ttl)
+        self.assertEqual(len(board.leases),1)
+        self.assertIsNotNone(board.acquire("workspace/tree-neighbor","worker","neighbor"))
+
+    def test_runtime_releases_exact_grant_on_actual_cycle_review_failure(self):
+        with tempfile.TemporaryDirectory() as td:
+            rt=GenesisRuntime(td)
+            try:
+                with patch.object(rt.smart_mesh,"release",wraps=rt.smart_mesh.release) as release:
+                    with patch.object(rt.hive,"independent_review",side_effect=OSError("fixture review unavailable")):
+                        with self.assertRaises(OSError):
+                            rt.run_cycle("benign coordination fixture")
+                    release.assert_called_once_with("workspace/cycle","engineer-1","lease-1")
+                self.assertEqual(rt.smart_mesh.leases,{})
+                self.assertEqual(rt.hive.tasks.tasks["cycle-1"].status,"interrupted")
+                rt.abandon_recovery_task("cycle-1","explicit fixture no replay",owner="owner")
+                outcome=rt.run_cycle("benign new coordination fixture")
+                self.assertEqual(outcome["lease"]["lease_id"],"lease-2")
+                self.assertFalse(outcome["lease"]["expired"])
+                self.assertEqual(rt.smart_mesh.leases,{})
+            finally:
+                rt.close()
 
 
 class NativeTaskIntegrityTests(unittest.TestCase):
