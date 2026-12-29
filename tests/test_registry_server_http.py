@@ -1,0 +1,82 @@
+import http.client, json, sys, threading, unittest
+from http.server import HTTPServer
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from genesis_model import registry_server as srv  # noqa: E402
+
+
+class RegistryHttpTests(unittest.TestCase):
+    """Real HTTP round trips against an ephemeral loopback server (GEN-DASH-F006)."""
+
+    @classmethod
+    def setUpClass(cls):
+        srv._cache.clear()
+        srv.Handler.allow_remote = False
+        cls.httpd = HTTPServer(("127.0.0.1", 0), srv.Handler)
+        cls.port = cls.httpd.server_address[1]
+        cls.thread = threading.Thread(target=cls.httpd.serve_forever, daemon=True)
+        cls.thread.start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.httpd.shutdown()
+        cls.httpd.server_close()
+
+    def get(self, path):
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        c.request("GET", path)
+        r = c.getresponse()
+        body = r.read()
+        headers = dict(r.getheaders())
+        c.close()
+        return r.status, headers, body
+
+    def test_index_html_and_security_headers(self):
+        code, h, body = self.get("/")
+        self.assertEqual(code, 200)
+        self.assertIn("text/html", h["Content-Type"])
+        self.assertEqual(h["X-Content-Type-Options"], "nosniff")
+        self.assertEqual(h["X-Frame-Options"], "DENY")
+        self.assertIn("default-src", h["Content-Security-Policy"])
+        html = body.decode()
+        self.assertIn("textContent", html)
+        self.assertNotIn("innerHTML", html)
+        self.assertNotIn("http://", html)
+
+    def test_coverage_route(self):
+        code, h, body = self.get("/api/coverage")
+        self.assertEqual(code, 200)
+        self.assertIn("application/json", h["Content-Type"])
+        cov = json.loads(body)
+        self.assertEqual(cov["parts_total"], 12)
+        self.assertIn("verified_implementation_fraction", cov)
+
+    def test_requirements_pagination_and_bad_query(self):
+        code, _, body = self.get("/api/requirements?limit=5")
+        self.assertEqual(code, 200)
+        rows = json.loads(body)
+        self.assertLessEqual(len(rows), 5)
+        code, _, _ = self.get("/api/requirements?limit=abc")
+        self.assertEqual(code, 400)
+        code, _, body = self.get("/api/requirements?limit=9999")
+        self.assertEqual(code, 200)
+        self.assertLessEqual(len(json.loads(body)), 500)
+
+    def test_unknown_route_404_and_generic_errors(self):
+        code, _, body = self.get("/api/does-not-exist")
+        self.assertEqual(code, 404)
+        self.assertEqual(json.loads(body), {"error": "not found"})
+        self.assertEqual(srv.Handler.allow_remote, False)
+
+    def test_response_size_cap(self):
+        code, h, body = self.get("/api/registry")
+        self.assertEqual(code, 200)
+        self.assertLessEqual(len(body), srv.MAX_BODY)
+        self.assertEqual(int(h["Content-Length"]), len(body))
+
+
+if __name__ == "__main__":
+    unittest.main()
