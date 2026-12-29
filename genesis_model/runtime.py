@@ -124,6 +124,51 @@ class GenesisRuntime:
         self.root.mkdir(parents=True, exist_ok=True)
         if self.root.is_symlink() or not self.root.is_dir():
             raise RuntimeIntegrationError("trusted runtime root directory required")
+        # A runtime owns its in-memory identity/graph/ghost snapshots until
+        # close. A second writer would otherwise overwrite a newer snapshot.
+        self._claim_path = self.root / ".genesis-runtime-writer"
+        self._closed = False
+        try:
+            self._claim_path.mkdir()
+            claim = self._claim_path.lstat()
+        except OSError as exc:
+            raise RuntimeIntegrationError("runtime root already claimed or claim unavailable") from exc
+        if not stat.S_ISDIR(claim.st_mode):
+            raise RuntimeIntegrationError("runtime writer claim is not a directory")
+        self._claim_identity = (claim.st_dev, claim.st_ino)
+        try:
+            self._initialize(owner, identity, memory)
+        except BaseException:
+            try:
+                if memory is None and hasattr(self, "memory"):
+                    self.memory.close()
+            finally:
+                self._closed = True
+                self._release_claim()
+            raise
+
+    def _claim_matches(self):
+        try:
+            current = self._claim_path.lstat()
+        except OSError:
+            return False
+        return stat.S_ISDIR(current.st_mode) and (current.st_dev, current.st_ino) == self._claim_identity
+
+    def _assert_claim(self):
+        if self._closed or not self._claim_matches():
+            raise RuntimeIntegrationError("runtime writer claim lost or already closed")
+
+    def _release_claim(self):
+        # Never remove another writer's replacement marker. Orphan claims
+        # after process loss require explicit recovery once writers are stopped.
+        if not self._claim_matches():
+            raise RuntimeIntegrationError("runtime writer claim lost; manual recovery required")
+        try:
+            self._claim_path.rmdir()
+        except OSError as exc:
+            raise RuntimeIntegrationError("runtime writer claim could not be released") from exc
+
+    def _initialize(self, owner, identity, memory):
         self.workspace = self.root / "workspace"
         self.identity_path = self.root / "identity.json"
         self.ghost_path = self.root / "ghost.json"
@@ -216,6 +261,7 @@ class GenesisRuntime:
                 "highwater": highwater}
 
     def _save(self) -> None:
+        self._assert_claim()
         if not self.identity.verify() or not self.ghost.verify(self.identity):
             raise RuntimeIntegrationError("runtime identity or ghost integrity failed")
         payloads={self.identity_path:self.identity.export(),self.graph_path:self._graph_payload(),self.ghost_path:self.ghost.export()}
@@ -229,13 +275,22 @@ class GenesisRuntime:
         for path,blob in encoded.items():_atomic_state(path,blob)
 
     def close(self) -> None:
-        try:self._save()
-        finally:self.memory.close()
+        if self._closed:
+            return
+        try:
+            self._save()
+        finally:
+            try:
+                self.memory.close()
+            finally:
+                self._closed = True
+                self._release_claim()
 
     # ----- native runtime operations -----
     def ingest(self, content: str, *, source: str, kind: str = "claim",
                confidence: float = 0.5, tags: list[str] | None = None,
                evidence: list[str] | None = None, record_id: str | None = None) -> dict[str, Any]:
+        self._assert_claim()
         if record_id is not None and (not isinstance(record_id,str) or not record_id.strip() or record_id in self.graph):
             raise RuntimeIntegrationError("graph record id must be nonempty and unique")
         current = max(self.graph_counter, _graph_highwater(self.graph.record_ids()))
@@ -275,6 +330,7 @@ class GenesisRuntime:
                 "source": item.source, "source_hash": item.source_hash}
 
     def link_memory(self, src: str, dst: str, relation: str = "related") -> dict[str, Any]:
+        self._assert_claim()
         self.graph.link(src, dst, relation)
         return {"src": src, "dst": dst, "relation": relation, "edges": self.graph.stats()["edges"]}
 
@@ -296,6 +352,7 @@ class GenesisRuntime:
         return detect_contradictions(claims)
 
     def execute_tool(self, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+        self._assert_claim()
         registry = default_registry()
         result = registry.call(name, arguments, ToolContext(workspace=self.workspace, allow_network=False))
         return result.to_dict()
@@ -336,6 +393,7 @@ class GenesisRuntime:
                 "message_id": env["message_id"], "content_hash": env["content_hash"]}
 
     def observe_ghost(self, extra: dict[str, Any] | None = None) -> dict[str, Any]:
+        self._assert_claim()
         snapshot = {
             "identity_head": self.identity.current.hash,
             "memory": self.memory.stats(),
@@ -359,6 +417,7 @@ class GenesisRuntime:
 
     def run_cycle(self, goal: str, *, confidence: float = 0.9, correct: bool = True,
                   actuator_force: tuple[float, float] = (0.5, 0.0)) -> dict[str, Any]:
+        self._assert_claim()
         cycle = int(self.identity.current.state.get("cycles", 0)) + 1
         available = self.hive.preflight_check({"local_model": True, "workspace": True})
         if not available.get("ok"):

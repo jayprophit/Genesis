@@ -2,6 +2,8 @@
 import copy
 import hashlib
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -72,6 +74,88 @@ class IdentityContinuityTests(unittest.TestCase):
         ident=PersistentIdentity.create("fixture",{"x":1},timestamp=T0)
         with self.assertRaises(AttributeError):ident.owner="different"
         with self.assertRaises(AttributeError):ident.identity_id="other"
+
+    def test_single_runtime_claim_prevents_same_root_snapshot_loss(self):
+        with tempfile.TemporaryDirectory() as td:
+            first=GenesisRuntime(td,owner="fixture")
+            try:
+                a=first.ingest("first observation",source="fixture")
+                with self.assertRaises(RuntimeIntegrationError):
+                    GenesisRuntime(td)
+                b=first.ingest("second observation",source="fixture")
+                self.assertNotEqual(a["graph_id"],b["graph_id"])
+            finally:
+                first.close()
+            second=GenesisRuntime(td)
+            try:
+                self.assertEqual(second.graph.stats()["records"],2)
+                self.assertEqual(second.memory.stats(),{"L0":2})
+                second.ingest("third observation",source="fixture")
+                # A previously closed runtime may not overwrite this writer.
+                first.close()
+            finally:
+                second.close()
+            final=GenesisRuntime(td)
+            try:
+                self.assertEqual(final.graph.stats()["records"],3)
+            finally:
+                final.close()
+
+    def test_runtime_claim_refuses_a_second_process(self):
+        code = """
+import sys
+from genesis_model.runtime import GenesisRuntime, RuntimeIntegrationError
+try:
+    other = GenesisRuntime(sys.argv[1])
+except RuntimeIntegrationError:
+    raise SystemExit(17)
+else:
+    other.close()
+    raise SystemExit(0)
+"""
+        with tempfile.TemporaryDirectory() as td:
+            owner=GenesisRuntime(td)
+            try:
+                result=subprocess.run([sys.executable,"-c",code,td],capture_output=True,text=True,timeout=15)
+                self.assertEqual(result.returncode,17,result.stderr)
+            finally:
+                owner.close()
+            result=subprocess.run([sys.executable,"-c",code,td],capture_output=True,text=True,timeout=15)
+            self.assertEqual(result.returncode,0,result.stderr)
+
+    def test_runtime_abandoned_claim_refuses_open_and_failed_init_releases(self):
+        with tempfile.TemporaryDirectory() as td:
+            marker=Path(td)/".genesis-runtime-writer"
+            marker.mkdir()
+            with self.assertRaises(RuntimeIntegrationError):
+                GenesisRuntime(td)
+            self.assertTrue(marker.is_dir())
+            marker.rmdir()
+            original=GenesisRuntime(td,owner="fixture")
+            original.close()
+            self.assertFalse(marker.exists())
+            with self.assertRaises(RuntimeIntegrationError):
+                GenesisRuntime(td,owner="wrong")
+            self.assertFalse(marker.exists())
+            reopened=GenesisRuntime(td)
+            reopened.close()
+
+    def test_runtime_refuses_lost_claim_before_any_new_durable_ingest(self):
+        with tempfile.TemporaryDirectory() as td:
+            runtime=GenesisRuntime(td)
+            marker=Path(td)/".genesis-runtime-writer"
+            self.assertTrue(marker.is_dir())
+            old=Path(td)/"old-claim"
+            marker.rename(old)
+            marker.mkdir()
+            before=runtime.memory.stats()
+            with self.assertRaises(RuntimeIntegrationError):
+                runtime.ingest("must not write",source="fixture")
+            self.assertEqual(runtime.memory.stats(),before)
+            with self.assertRaises(RuntimeIntegrationError):
+                runtime.close()
+            self.assertTrue(marker.is_dir())
+            self.assertFalse((Path(td)/"identity.json").exists())
 
     def test_runtime_explicit_owner_and_identity_mismatch_refused(self):
         with tempfile.TemporaryDirectory() as td:
