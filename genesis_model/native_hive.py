@@ -11,6 +11,9 @@ Pure standard library; standalone and independent of Aetherius ONE runtime.
 from dataclasses import dataclass, field
 from typing import Any, Callable
 import copy, json, uuid
+from functools import wraps
+from threading import RLock
+from .identity import canonical, IdentityError
 
 class HiveError(ValueError): pass
 
@@ -121,24 +124,112 @@ class Task:
     assigned_to: str | None = None
     result: Any = None
 
+def _named(value):
+    return isinstance(value, str) and bool(value.strip()) and value == value.strip()
+
+
+def _task_json(value):
+    try:
+        return canonical(value)
+    except IdentityError as exc:
+        raise HiveError("task state requires bounded typed JSON") from exc
+
+
+def _board_lock(method):
+    @wraps(method)
+    def wrapped(self, *args, **kwargs):
+        with self._lock:
+            return method(self, *args, **kwargs)
+    return wrapped
+
+
 class TaskBoard:
-    def __init__(self): self.tasks: dict[str, Task] = {}
+    """Trusted-local task lifecycle, not external worker authentication."""
+    def __init__(self, eligible: Callable[[str, str], bool] | None = None):
+        self._tasks: dict[str, Task] = {}
+        self._eligible = eligible
+        self._lock = RLock()
+
+    @property
+    @_board_lock
+    def tasks(self):
+        return copy.deepcopy(self._tasks)
+
+    def _get(self, task_id):
+        if not _named(task_id) or task_id not in self._tasks:
+            raise HiveError("unknown task")
+        return self._tasks[task_id]
+
+    @_board_lock
     def add(self, task: Task) -> Task:
-        if task.task_id in self.tasks: raise HiveError("duplicate task")
+        if not isinstance(task, Task) or not all(_named(v) for v in (task.task_id, task.title, task.capability)):
+            raise HiveError("valid task identity, title and capability required")
+        if task.task_id in self._tasks:
+            raise HiveError("duplicate task")
+        if task.status != "pending" or task.assigned_to is not None or task.result is not None:
+            raise HiveError("new task must be unassigned and pending")
+        if (not isinstance(task.dependencies, list) or not all(_named(d) for d in task.dependencies)
+                or len(set(task.dependencies)) != len(task.dependencies)):
+            raise HiveError("dependencies must be unique task identifiers")
         for dep in task.dependencies:
-            if dep not in self.tasks: raise HiveError("unknown dependency " + dep)
-        self.tasks[task.task_id] = task; return task
+            if dep not in self._tasks:
+                raise HiveError("unknown dependency " + dep)
+        self._tasks[task.task_id] = copy.deepcopy(task)
+        return copy.deepcopy(self._tasks[task.task_id])
+
+    @_board_lock
     def ready(self) -> list[Task]:
-        return [t for t in self.tasks.values() if t.status == "pending" and all(self.tasks[d].status == "completed" for d in t.dependencies)]
+        return copy.deepcopy([t for t in self._tasks.values() if t.status == "pending"
+                              and all(self._tasks[d].status == "completed" for d in t.dependencies)])
+
+    @_board_lock
     def claim(self, task_id: str, agent: str) -> Task:
-        t = self.tasks[task_id]
-        if t.status != "pending": raise HiveError("task not pending")
-        if not all(self.tasks[d].status == "completed" for d in t.dependencies): raise HiveError("dependencies incomplete")
-        t.status = "running"; t.assigned_to = agent; return t
-    def complete(self, task_id: str, result: Any = None) -> Task:
-        t = self.tasks[task_id]; t.status = "completed"; t.result = result; return t
-    def fail(self, task_id: str, reason: str) -> Task:
-        t = self.tasks[task_id]; t.status = "failed"; t.result = {"error": reason}; return t
+        t = self._get(task_id)
+        if t.status != "pending":
+            raise HiveError("task not pending")
+        if not _named(agent) or (self._eligible is not None and self._eligible(agent, t.capability) is not True):
+            raise HiveError("agent lacks declared task capability")
+        if not all(self._tasks[d].status == "completed" for d in t.dependencies):
+            raise HiveError("dependencies incomplete")
+        t.status = "running"
+        t.assigned_to = agent
+        return copy.deepcopy(t)
+
+    def _finish(self, task_id, status, result, agent):
+        t = self._get(task_id)
+        if not _named(agent) or t.assigned_to != agent:
+            raise HiveError("task transition requires its claimant")
+        proposed = _task_json(result)
+        if t.status in ("completed", "failed"):
+            if t.status == status and _task_json(t.result) == proposed:
+                return copy.deepcopy(t)
+            raise HiveError("terminal task outcome cannot be rewritten")
+        if t.status != "running":
+            raise HiveError("task is not running")
+        t.status = status
+        t.result = copy.deepcopy(result)
+        return copy.deepcopy(t)
+
+    @_board_lock
+    def complete(self, task_id: str, result: Any = None, *, agent: str | None = None) -> Task:
+        return self._finish(task_id, "completed", result, agent)
+
+    @_board_lock
+    def fail(self, task_id: str, reason: str, *, agent: str | None = None) -> Task:
+        if not _named(reason):
+            raise HiveError("task failure reason required")
+        return self._finish(task_id, "failed", {"error": reason}, agent)
+
+    @_board_lock
+    def snapshot(self):
+        return copy.deepcopy({k: vars(v) for k, v in self._tasks.items()})
+
+    @_board_lock
+    def verify_resume(self, expected):
+        # This in-memory checkpoint is not a rollback or replay authority.
+        # Refuse different histories instead of resurrecting completed work.
+        if _task_json(self.snapshot()) != _task_json(expected):
+            raise HiveError("checkpoint does not match current task history")
 
 @dataclass
 class Role:
@@ -147,22 +238,32 @@ class Role:
     kind: str = "specialist"  # supervisor/researcher/engineer/critic/reviewer
 
 class RoleRegistry:
-    def __init__(self): self.roles: dict[str, Role] = {}
+    def __init__(self):
+        self._roles: dict[str, Role] = {}
+
+    @property
+    def roles(self):
+        return copy.deepcopy(self._roles)
+
     def register(self, role: Role) -> None:
-        if role.role_id in self.roles: raise HiveError("duplicate role")
-        self.roles[role.role_id] = role
+        if (not isinstance(role, Role) or not _named(role.role_id) or not _named(role.kind)
+                or not isinstance(role.capabilities, set) or not all(_named(v) for v in role.capabilities)):
+            raise HiveError("valid role identity and capability set required")
+        if role.role_id in self._roles:
+            raise HiveError("duplicate role")
+        self._roles[role.role_id] = copy.deepcopy(role)
     def assemble(self, needed: list[str]) -> dict[str, Any]:
         """Automatically select a collaborative team; never return only a single picker menu."""
         team = []
         for cap in needed:
-            matches = [r for r in self.roles.values() if cap in r.capabilities]
+            matches = [r for r in self._roles.values() if cap in r.capabilities]
             if not matches: raise HiveError("no specialist for " + cap)
             # deterministic priority: engineer/researcher before fallback
             matches.sort(key=lambda r: (r.kind not in ("engineer", "researcher", "supervisor"), r.role_id))
             team.append({"capability": cap, "role_id": matches[0].role_id, "kind": matches[0].kind})
         # ensure independent reviewer/critic if any engineering work
         if any(x["kind"] in ("engineer", "researcher") for x in team):
-            independents = [r for r in self.roles.values() if r.kind in ("critic", "reviewer")]
+            independents = [r for r in self._roles.values() if r.kind in ("critic", "reviewer") and "review" in r.capabilities]
             if not independents: raise HiveError("no independent critic/reviewer available")
             critic = sorted(independents, key=lambda r: r.role_id)[0]
             team.append({"capability": "review", "role_id": critic.role_id, "kind": critic.kind})
@@ -182,29 +283,62 @@ class NativeHiveMind:
         self.roles = roles or RoleRegistry()
         self.preflight = preflight or Preflight(required=["local_model"])
         self.blackboard = SharedBlackboard()
-        self.tasks = TaskBoard()
+        self._specialists: dict[str, Specialist] = {}
+        self.tasks = TaskBoard(self._eligible_for_task)
         self.activity = IdempotentActivityLog()
         self.leases = WorktreeLeases()
-        self.specialists: dict[str, Specialist] = {}
-        self.checkpoints: list[dict[str, Any]] = []
+        self._checkpoints: list[dict[str, Any]] = []
         self.minority_opinions: list[dict[str, Any]] = []
+    @property
+    def specialists(self):
+        return copy.deepcopy(self._specialists)
+
+    @property
+    def checkpoints(self):
+        return copy.deepcopy(self._checkpoints)
+
     def register_specialist(self, s: Specialist) -> None:
-        if s.agent_id in self.specialists: raise HiveError("duplicate specialist")
-        self.specialists[s.agent_id] = s
+        if not isinstance(s, Specialist) or not all(_named(v) for v in (s.agent_id, s.role_id, s.provider)):
+            raise HiveError("valid specialist identity required")
+        if s.agent_id in self._specialists:
+            raise HiveError("duplicate specialist")
+        role = self.roles.roles.get(s.role_id)
+        if (role is None or not isinstance(s.capabilities, set) or not isinstance(s.permissions, set)
+                or not all(_named(v) for v in s.capabilities | s.permissions)
+                or not s.capabilities <= role.capabilities):
+            raise HiveError("specialist capability must match registered role")
+        self._specialists[s.agent_id] = copy.deepcopy(s)
+
+    def _eligible_for_task(self, agent_id, capability):
+        specialist = self._specialists.get(agent_id)
+        if specialist is None:
+            return False
+        role = self.roles.roles.get(specialist.role_id)
+        return role is not None and capability in specialist.capabilities and capability in role.capabilities
+
     def preflight_check(self, available: dict[str, bool]) -> dict[str, Any]:
         return self.preflight.run(available)
+
     def checkpoint(self, label: str, state: dict[str, Any]) -> dict[str, Any]:
-        cp = {"id": "cp_%d" % (len(self.checkpoints) + 1), "label": label, "state": copy.deepcopy(state), "tasks": copy.deepcopy({k: vars(v) for k, v in self.tasks.tasks.items()}), "facts": len(self.blackboard.facts)}
-        self.checkpoints.append(cp); return cp
+        if not _named(label) or not isinstance(state, dict):
+            raise HiveError("checkpoint needs label and state object")
+        _task_json(state)
+        tasks = self.tasks.snapshot()
+        _task_json(tasks)
+        cp = {"id": "cp_%d" % (len(self._checkpoints) + 1), "label": label,
+              "state": copy.deepcopy(state), "tasks": tasks,
+              "facts": len(self.blackboard.facts)}
+        self._checkpoints.append(cp)
+        return copy.deepcopy(cp)
+
     def resume(self, checkpoint_id: str) -> dict[str, Any]:
-        cp = next((c for c in self.checkpoints if c["id"] == checkpoint_id), None)
-        if not cp: raise HiveError("unknown checkpoint")
-        for tid, td in cp["tasks"].items():
-            if tid not in self.tasks.tasks:
-                self.tasks.tasks[tid] = Task(**td)
-            else:
-                self.tasks.tasks[tid] = Task(**td)
-        return {"resumed": True, "label": cp["label"], "state": copy.deepcopy(cp["state"]), "task_count": len(cp["tasks"])}
+        cp = next((c for c in self._checkpoints if c["id"] == checkpoint_id), None)
+        if not cp:
+            raise HiveError("unknown checkpoint")
+        self.tasks.verify_resume(cp["tasks"])
+        return {"resumed": True, "label": cp["label"], "state": copy.deepcopy(cp["state"]),
+                "task_count": len(cp["tasks"]), "scope": "matching_local_checkpoint_only"}
+
     def consensus(self, proposals: dict[str, dict[str, Any]]) -> dict[str, Any]:
         """Evidence-based vote; preserves minority opinions rather than deleting them."""
         if not proposals: return {"decision": None, "status": "no_proposals", "minority": []}
@@ -219,9 +353,18 @@ class NativeHiveMind:
             return {"decision": best, "status": "consensus", "share": share, "minority": minority, "evidence": proposals[best].get("evidence")}
         return {"decision": None, "status": "unresolved_disagreement", "minority": minority}
     def independent_review(self, implementer_id: str, reviewer_id: str, artifact: Any) -> dict[str, Any]:
-        if implementer_id == reviewer_id: raise HiveError("independent reviewer must differ from implementer")
-        if reviewer_id not in self.specialists: raise HiveError("unknown reviewer")
-        return {"independent": True, "implementer": implementer_id, "reviewer": reviewer_id, "artifact_present": artifact is not None}
+        if implementer_id == reviewer_id:
+            raise HiveError("independent reviewer must differ from implementer")
+        if implementer_id not in self._specialists or reviewer_id not in self._specialists:
+            raise HiveError("unknown implementer or reviewer")
+        reviewer = self._specialists[reviewer_id]
+        role = self.roles.roles.get(reviewer.role_id)
+        if (role is None or role.kind not in ("critic", "reviewer")
+                or not self._eligible_for_task(reviewer_id, "review") or "review" not in reviewer.permissions):
+            raise HiveError("eligible review role and permission required")
+        return {"independent": True, "implementer": implementer_id, "reviewer": reviewer_id,
+                "artifact_present": artifact is not None, "review_status": "assigned_not_performed",
+                "independent_acceptance": False}
 
 # Alias names from the original architecture
 SingularMind = NativeHiveMind

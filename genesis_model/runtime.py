@@ -425,29 +425,37 @@ class GenesisRuntime:
         task_id = "cycle-%d" % cycle
         self.hive.tasks.add(Task(task_id, goal, "engineering"))
         self.hive.tasks.claim(task_id, "engineer-1")
-        self.identity.update({"cycles": cycle}, "runtime cycle %d" % cycle)
-        self.hive.tasks.complete(task_id, {"goal": goal, "identity_head": self.identity.current.hash})
-        self.hive.blackboard.publish(Fact(
-            key="last_goal", value=goal, source="runtime", agent="engineer-1",
-            task_id=task_id, revision=self.identity.current.hash, confidence=confidence))
-        lease = self.smart_mesh.acquire("workspace/cycle", "engineer-1", "lease-%d" % cycle, ttl=60)
-        review = self.hive.independent_review("engineer-1", "critic-1", {"task": task_id})
-        self.smart_mesh.release("workspace/cycle", "engineer-1")
-        ingest = self.ingest("cycle %d goal: %s" % (cycle, goal), source="runtime/cycle",
-                             kind="event", confidence=confidence,
-                             tags=["cycle"], evidence=[task_id, self.identity.current.hash])
-        reflection = self.reflect(goal, confidence, correct, "runtime cycle %d" % cycle)
-        organism = self.organism.step(compute_load=0.5)
-        world = self.world.step({"genesis": "east" if cycle % 2 else "west"})
-        embodied = self.embodied.step({"probe": actuator_force})
-        sensors = self.embodied.read_sensors(max_range_m=5.0)
-        spikes = self.connectome.step([1.0] + [0.0] * (self.connectome.n_neurons - 1))
-        self.event_bus.publish("runtime.cycle", {"cycle": cycle, "goal": goal}, sender="genesis")
-        ghost = self.observe_ghost({"cycle": cycle, "task_id": task_id})
-        self._save()
+        try:
+            self.identity.update({"cycles": cycle}, "runtime cycle %d" % cycle)
+            self.hive.blackboard.publish(Fact(
+                key="last_goal", value=goal, source="runtime", agent="engineer-1",
+                task_id=task_id, revision=self.identity.current.hash, confidence=confidence))
+            lease = self.smart_mesh.acquire("workspace/cycle", "engineer-1", "lease-%d" % cycle, ttl=60)
+            try:
+                review = self.hive.independent_review("engineer-1", "critic-1", {"task": task_id})
+            finally:
+                self.smart_mesh.release("workspace/cycle", "engineer-1")
+            ingest = self.ingest("cycle %d goal: %s" % (cycle, goal), source="runtime/cycle",
+                                 kind="event", confidence=confidence,
+                                 tags=["cycle"], evidence=[task_id, self.identity.current.hash])
+            reflection = self.reflect(goal, confidence, correct, "runtime cycle %d" % cycle)
+            organism = self.organism.step(compute_load=0.5)
+            world = self.world.step({"genesis": "east" if cycle % 2 else "west"})
+            embodied = self.embodied.step({"probe": actuator_force})
+            sensors = self.embodied.read_sensors(max_range_m=5.0)
+            spikes = self.connectome.step([1.0] + [0.0] * (self.connectome.n_neurons - 1))
+            self.event_bus.publish("runtime.cycle", {"cycle": cycle, "goal": goal}, sender="genesis")
+            ghost = self.observe_ghost({"cycle": cycle, "task_id": task_id})
+            self._save()
+            self.hive.tasks.complete(task_id, {"goal": goal, "identity_head": self.identity.current.hash},
+                                     agent="engineer-1")
+        except Exception as exc:
+            self.hive.tasks.fail(task_id, "runtime cycle failed: " + type(exc).__name__, agent="engineer-1")
+            raise
         return {
             "schema": "genesis.runtime-cycle/1", "cycle": cycle, "goal": goal,
-            "preflight": available, "task_id": task_id, "lease": lease, "review": review,
+            "preflight": available, "task_id": task_id, "task_status": "completed",
+            "lease": lease, "review": review,
             "ingest": ingest, "reflection": reflection, "organism": organism,
             "world": world, "embodied": {"tick": self.embodied.tick, "events": embodied["events"],
                 "sensors_provenance": sensors["provenance"],
@@ -458,6 +466,7 @@ class GenesisRuntime:
 
     def run_agent(self, goal: str, responses: list[str]) -> dict[str, Any]:
         """Run the existing torch-backed GenesisAgent control loop when available."""
+        self._assert_claim()
         try:
             from .agent import GenesisAgent, ScriptedBackend
         except Exception as exc:  # torch unavailable on a stdlib-only worker
