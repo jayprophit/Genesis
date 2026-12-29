@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import sqlite3
 import time
 from dataclasses import asdict, dataclass
@@ -60,6 +61,30 @@ def _sha(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+def _confidence(value: Any) -> float:
+    if type(value) not in (int, float) or not math.isfinite(value) or not 0 <= value <= 1:
+        raise MemoryError("confidence must be a finite number in 0..1")
+    return float(value)
+
+
+def _evidence(value: Any) -> list[str]:
+    if value is None:
+        return []
+    if not isinstance(value, list) or not all(isinstance(x, str) and x.strip() for x in value):
+        raise MemoryError("evidence must be a list of nonempty reference strings")
+    return list(dict.fromkeys(value))
+
+
+def _text_required(value: Any, label: str) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise MemoryError(label + " required")
+    return value.strip()
+
+
+def _optional_text(value: Any, label: str) -> str | None:
+    return None if value is None else _text_required(value, label)
+
+
 class LayeredMemoryStore:
     """Durable SQLite memory store with provenance, audit and gated transitions."""
 
@@ -92,7 +117,13 @@ class LayeredMemoryStore:
     @staticmethod
     def _row(row: sqlite3.Row) -> MemoryItem:
         d = dict(row)
-        d["evidence"] = json.loads(d["evidence"] or "[]")
+        if not isinstance(d["content"], str) or _sha(d["content"]) != d["source_hash"]:
+            raise MemoryError("stored content hash mismatch; explicit recovery required")
+        _confidence(d["confidence"])
+        try:
+            d["evidence"] = _evidence(json.loads(d["evidence"] or "[]"))
+        except (ValueError, TypeError) as exc:
+            raise MemoryError("invalid stored evidence references") from exc
         return MemoryItem(**d)
 
     def add(self, content: str, *, source: str, layer: str = "L0", kind: str = "claim",
@@ -101,19 +132,29 @@ class LayeredMemoryStore:
             valid_from: str | None = None, valid_to: str | None = None) -> MemoryItem:
         if layer not in LAYERS:
             raise MemoryError("unknown memory layer")
-        if not content.strip() or not source.strip():
-            raise MemoryError("content and source required")
-        if not 0.0 <= confidence <= 1.0:
-            raise MemoryError("confidence must be 0..1")
+        if layer in ("L4", "L5", "L6", "L7"):
+            raise MemoryError("promoted layer requires an explicit gated transition")
+        content, source = _text_required(content, "content"), _text_required(source, "source")
+        kind, key = _text_required(kind, "kind"), _optional_text(key, "key")
+        confidence = _confidence(confidence)
+        ev = _evidence(evidence)
+        valid_from = _optional_text(valid_from, "valid_from")
+        valid_to = _optional_text(valid_to, "valid_to")
+        if valid_from is not None and valid_to is not None and valid_from >= valid_to:
+            raise MemoryError("valid_from must precede valid_to")
         existing = self.conn.execute(
-            "SELECT * FROM memory_items WHERE source=? AND content=? AND superseded_by IS NULL",
-            (source.strip(), content.strip())).fetchone()
+            "SELECT * FROM memory_items WHERE source=? AND content=? AND layer=? AND kind=? AND key IS ? AND superseded_by IS NULL",
+            (source, content, layer, kind, key)).fetchone()
         if existing:
-            self._audit(existing["id"], "duplicate_ignored", "semantic dedupe")
+            item = self._row(existing)
+            if item_id is not None and item_id != item.id:
+                raise MemoryError("explicit memory id conflicts with existing claim identity")
+            self._audit(existing["id"], "duplicate_ignored", "same source/content/layer/kind/key")
             self.conn.commit()
-            return self._row(existing)
-        iid = item_id or "mem-" + hashlib.sha256((source + "\0" + content + "\0" + str(time.time_ns())).encode()).hexdigest()[:16]
-        ev = list(evidence or [])
+            return item
+        iid = _optional_text(item_id, "item_id") or "mem-" + hashlib.sha256((source + "\0" + content + "\0" + str(time.time_ns())).encode()).hexdigest()[:16]
+        if self.conn.execute("SELECT 1 FROM memory_items WHERE id=?", (iid,)).fetchone():
+            raise MemoryError("duplicate memory id")
         self.conn.execute(
             "INSERT INTO memory_items(id,layer,content,source,source_hash,kind,confidence,created_at,valid_from,valid_to,evidence,key,superseded_by,version) "
             "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,1)",
@@ -131,16 +172,34 @@ class LayeredMemoryStore:
 
     def update_fields(self, item_id: str, **fields: Any) -> MemoryItem:
         item = self.get(item_id)
-        allowed = {"content", "confidence", "evidence", "kind", "key", "valid_from", "valid_to"}
-        if set(fields) - allowed:
-            raise MemoryError("unsupported update field")
+        # A content change needs a new sourced record, never silently
+        # replaces the evidence. Promoted and superseded records are
+        # immutable through this metadata edit API.
+        allowed = {"confidence", "evidence", "kind", "key", "valid_from", "valid_to"}
+        if set(fields) - allowed or item.layer in ("L4", "L5", "L6", "L7") or item.superseded_by:
+            raise MemoryError("unsupported update field or protected memory record")
+        if not fields:
+            return item
+        normalized = {}
         for k, v in fields.items():
             if k == "evidence":
-                v = json.dumps(list(v))
-            self.conn.execute(f"UPDATE memory_items SET {k}=? WHERE id=?", (v, item_id))
-        self.conn.execute("UPDATE memory_items SET version=version+1 WHERE id=?", (item_id,))
-        self._audit(item_id, "updated", ",".join(sorted(fields)))
-        self.conn.commit()
+                v = json.dumps(_evidence(v))
+            elif k == "confidence":
+                v = _confidence(v)
+            elif k == "kind":
+                v = _text_required(v, "kind")
+            else:
+                v = _optional_text(v, k)
+            normalized[k] = v
+        start = normalized.get("valid_from", item.valid_from)
+        end = normalized.get("valid_to", item.valid_to)
+        if start is not None and end is not None and start >= end:
+            raise MemoryError("valid_from must precede valid_to")
+        assignments = ",".join(k + "=?" for k in normalized)
+        with self.conn:
+            self.conn.execute("UPDATE memory_items SET " + assignments + ",version=version+1 WHERE id=?",
+                              (*normalized.values(), item_id))
+            self._audit(item_id, "updated", ",".join(sorted(fields)))
         return self.get(item_id)
 
     def promote(self, item_id: str, target_layer: str, *, evidence: list[str] | None = None,
@@ -148,14 +207,14 @@ class LayeredMemoryStore:
         item = self.get(item_id)
         if target_layer not in LAYERS:
             raise MemoryError("unknown target layer")
+        if item.superseded_by or type(tested) is not bool or type(approved) is not bool:
+            raise MemoryError("superseded memory or invalid boolean transition gate")
         if target_layer not in TRANSITIONS.get(item.layer, set()):
             raise MemoryError(f"transition {item.layer}->{target_layer} not permitted")
-        ev = list(dict.fromkeys(item.evidence + list(evidence or [])))
+        ev = list(dict.fromkeys(item.evidence + _evidence(evidence)))
         if target_layer == "L4":
             if not ev:
                 raise MemoryError("semantic promotion requires evidence/source proof")
-            if item.confidence < 0.5 and not ev:
-                raise MemoryError("semantic promotion needs adequate confidence or evidence")
         if target_layer == "L5" and not tested:
             raise MemoryError("procedural memory requires tested=True")
         if target_layer == "L6" and not approved:
@@ -201,10 +260,10 @@ class LayeredMemoryStore:
 
     def resolve_conflict(self, key: str, winner_id: str) -> list[str]:
         rows = self.conflicts(key)
+        if winner_id not in {r.id for r in rows}:
+            raise MemoryError("winner must be one of the active conflicting items")
         if len(rows) < 2:
             return []
-        if winner_id not in {r.id for r in rows}:
-            raise MemoryError("winner must be one of the conflicting items")
         losers = [r.id for r in rows if r.id != winner_id]
         for lid in losers:
             self.conn.execute("UPDATE memory_items SET superseded_by=?, version=version+1 WHERE id=?", (winner_id, lid))

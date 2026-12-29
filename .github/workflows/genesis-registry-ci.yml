@@ -17,6 +17,17 @@ on:
       - "tests/test_virtual_card_cycle.py"
       - "scripts/qualify_virtual_card_cycle.py"
       - "tests/test_agent_approval.py"
+      - "genesis_model/coordination.py"
+      - "genesis_model/memory_layers.py"
+      - "genesis_model/metacognition.py"
+      - "genesis_model/hybrid_memory.py"
+      - "tests/test_coordination.py"
+      - "tests/test_memory_layers.py"
+      - "tests/test_metacognition.py"
+      - "tests/test_hybrid_memory.py"
+      - "tests/test_cognitive_integrity.py"
+      - "tests/test_cognitive_registry.py"
+      - "scripts/qualify_cognitive_integrity.py"
       - "genesis_model/qualification_evidence.py"
       - "tests/test_model_qualification_evidence.py"
       - "scripts/qualify_tiny_infer.py"
@@ -37,6 +48,17 @@ on:
       - "tests/test_virtual_card_cycle.py"
       - "scripts/qualify_virtual_card_cycle.py"
       - "tests/test_agent_approval.py"
+      - "genesis_model/coordination.py"
+      - "genesis_model/memory_layers.py"
+      - "genesis_model/metacognition.py"
+      - "genesis_model/hybrid_memory.py"
+      - "tests/test_coordination.py"
+      - "tests/test_memory_layers.py"
+      - "tests/test_metacognition.py"
+      - "tests/test_hybrid_memory.py"
+      - "tests/test_cognitive_integrity.py"
+      - "tests/test_cognitive_registry.py"
+      - "scripts/qualify_cognitive_integrity.py"
       - "genesis_model/qualification_evidence.py"
       - "tests/test_model_qualification_evidence.py"
       - "scripts/qualify_tiny_infer.py"
@@ -55,7 +77,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Stdlib registry tests (no torch)
-        run: python -m unittest tests.test_crosswalk tests.test_capability_registry tests.test_registry_server tests.test_registry_server_http tests.test_agent_approval tests.test_model_qualification_evidence tests.test_virtual_card_cycle -v
+        run: python -m unittest tests.test_crosswalk tests.test_capability_registry tests.test_registry_server tests.test_registry_server_http tests.test_agent_approval tests.test_model_qualification_evidence tests.test_virtual_card_cycle tests.test_cognitive_registry tests.test_cognitive_integrity tests.test_coordination tests.test_memory_layers tests.test_metacognition tests.test_hybrid_memory tests.test_hive_knowledge -v
       - name: Registry CLI smoke
         run: |
           python -m genesis_model.crosswalk --help >/dev/null
@@ -68,4 +90,11 @@ jobs:
         with:
           name: genesis-virtual-card-qualification
           path: virtual-card-qualification.json
+          if-no-files-found: error
+      - name: Execute exact cognitive integrity citations
+        run: python scripts/qualify_cognitive_integrity.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: genesis-cognitive-integrity-qualification
+          path: cognitive-integrity-qualification.json
           if-no-files-found: error

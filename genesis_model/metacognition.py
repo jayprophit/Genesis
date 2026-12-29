@@ -2,20 +2,39 @@
 active-learning prioritisation and reflection logs (stdlib only)."""
 from __future__ import annotations
 
+import json
+import math
 import time
 from dataclasses import dataclass, field
 from typing import Any
 
 
-def brier_score(predictions: list[tuple[float, bool]]) -> float:
-    if not predictions:
+def _prob(value: Any) -> float:
+    if type(value) not in (int, float) or not math.isfinite(value) or not 0 <= value <= 1:
+        raise ValueError("confidence must be a finite numeric probability")
+    return float(value)
+
+
+def _predictions(values):
+    if not isinstance(values, list) or not values:
         raise ValueError("predictions required")
+    out = []
+    for pair in values:
+        if not isinstance(pair, (list, tuple)) or len(pair) != 2 or type(pair[1]) is not bool:
+            raise ValueError("prediction requires explicit boolean outcome")
+        out.append((_prob(pair[0]), pair[1]))
+    return out
+
+
+def brier_score(predictions: list[tuple[float, bool]]) -> float:
+    predictions = _predictions(predictions)
     return sum((p - (1.0 if y else 0.0)) ** 2 for p, y in predictions) / len(predictions)
 
 
 def expected_calibration_error(predictions: list[tuple[float, bool]], bins: int = 5) -> float:
-    if not predictions or bins < 1:
-        raise ValueError("predictions and bins required")
+    predictions = _predictions(predictions)
+    if type(bins) is not int or not 1 <= bins <= 1000:
+        raise ValueError("bins must be an integer in 1..1000")
     buckets: list[list[tuple[float, bool]]] = [[] for _ in range(bins)]
     for p, y in predictions:
         if not 0.0 <= p <= 1.0:
@@ -34,37 +53,47 @@ def expected_calibration_error(predictions: list[tuple[float, bool]], bins: int 
 
 
 def should_abstain(confidence: float, threshold: float = 0.7) -> bool:
-    if not 0.0 <= confidence <= 1.0 or not 0.0 <= threshold <= 1.0:
-        raise ValueError("confidence/threshold must be 0..1")
-    return confidence < threshold
+    return _prob(confidence) < _prob(threshold)
 
 
 def select_active_learning(items: list[dict[str, Any]], k: int = 1) -> list[str]:
     """Pick items closest to 0.5 confidence (highest uncertainty); deterministic id tie-break."""
-    if k <= 0:
-        raise ValueError("k must be positive")
-    ranked = sorted(items, key=lambda x: (abs(0.5 - float(x["confidence"])), str(x["id"])))
-    return [str(x["id"]) for x in ranked[:k]]
+    if type(k) is not int or k <= 0 or not isinstance(items, list):
+        raise ValueError("k must be positive and items a list")
+    seen, ranked = set(), []
+    for x in items:
+        if (not isinstance(x, dict) or not isinstance(x.get("id"), str) or not x["id"]
+                or x["id"] in seen):
+            raise ValueError("unique item id required")
+        seen.add(x["id"])
+        ranked.append((abs(0.5 - _prob(x.get("confidence"))), x["id"]))
+    return [item_id for _, item_id in sorted(ranked)[:k]]
 
 
 def detect_contradictions(claims: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Find same (subject, predicate) with different value."""
-    grouped: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    grouped: dict[tuple[str, str], list[tuple[dict[str, Any], str]]] = {}
+    if not isinstance(claims, list):
+        raise ValueError("claims must be a list")
     for c in claims:
-        for key in ("subject", "predicate", "value"):
-            if key not in c:
-                raise ValueError("claim missing " + key)
-        grouped.setdefault((str(c["subject"]), str(c["predicate"])), []).append(c)
+        if (not isinstance(c, dict) or "value" not in c
+                or not all(isinstance(c.get(key), str) and c[key].strip() for key in ("subject", "predicate"))):
+            raise ValueError("claim requires subject, predicate and value")
+        try:
+            canonical = json.dumps(c["value"], sort_keys=True, separators=(",", ":"), allow_nan=False)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("claim value must be finite JSON") from exc
+        grouped.setdefault((c["subject"], c["predicate"]), []).append((c, canonical))
     out = []
     for (s, p), rows in sorted(grouped.items()):
-        values = sorted({str(r["value"]) for r in rows})
+        values = [json.loads(v) for v in sorted({canonical for _, canonical in rows})]
         if len(values) > 1:
             out.append({"subject": s, "predicate": p, "values": values,
-                        "claim_ids": [r.get("id") for r in rows]})
+                        "claim_ids": [r.get("id") for r, _ in rows], "truth_verified": False})
     return out
 
 
-@dataclass
+@dataclass(frozen=True)
 class Reflection:
     decision: str
     predicted_confidence: float
@@ -78,9 +107,9 @@ class ReflectionLog:
         self.entries: list[Reflection] = []
 
     def add(self, decision: str, predicted_confidence: float, outcome_correct: bool, notes: str = "") -> Reflection:
-        if not 0.0 <= predicted_confidence <= 1.0:
-            raise ValueError("confidence must be 0..1")
-        r = Reflection(decision, float(predicted_confidence), bool(outcome_correct), notes)
+        if not isinstance(decision, str) or not decision.strip() or type(outcome_correct) is not bool or not isinstance(notes, str):
+            raise ValueError("decision, explicit boolean outcome and notes required")
+        r = Reflection(decision, _prob(predicted_confidence), outcome_correct, notes)
         self.entries.append(r)
         return r
 
