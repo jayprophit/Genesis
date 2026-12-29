@@ -10,11 +10,15 @@ in the estate, so the adapter is spec-gated and refuses to claim conformance.
 from __future__ import annotations
 
 import hashlib
-import json
+import copy
+from datetime import datetime
+import re
+from collections import OrderedDict
 import time
 import uuid
 from dataclasses import dataclass, field
 from typing import Any, Callable
+from .identity import canonical, IdentityError
 
 SCHEMA = "aetherius.at-sm/1"
 LANGUAGES = (
@@ -36,7 +40,10 @@ class GobbleSpecMissing(EnvelopeError):
 
 
 def canonical_json(value: Any) -> str:
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    try:
+        return canonical(value)
+    except IdentityError as exc:
+        raise EnvelopeError("finite typed bounded JSON required") from exc
 
 
 def content_hash(payload: Any) -> str:
@@ -67,32 +74,48 @@ def make_envelope(
     logical_clock: int = 0,
 ) -> dict[str, Any]:
     def party(value: str | dict[str, Any]) -> dict[str, Any]:
-        return {"agent_id": value, "project": "", "role": ""} if isinstance(value, str) else dict(value)
+        if isinstance(value, str):
+            return {"agent_id": value, "project": "", "role": ""}
+        if not isinstance(value, dict):
+            raise EnvelopeError("party must be a string or object")
+        return copy.deepcopy(value)
 
     payload = {} if payload is None else payload
+    # Validate before copying, without normalizing invalid falsey values.
+    if not isinstance(payload, dict):
+        raise EnvelopeError("payload must be an object")
+    canonical_json(payload)
+    evidence_refs = [] if evidence_refs is None else evidence_refs
+    permissions_requested = [] if permissions_requested is None else permissions_requested
+    if not isinstance(evidence_refs, list) or not isinstance(permissions_requested, list):
+        raise EnvelopeError("reference and permission collections must be lists")
     env = {
         "schema": SCHEMA,
-        "message_id": message_id or _new_id(),
-        "conversation_id": conversation_id or _new_id(),
+        "message_id": _new_id() if message_id is None else message_id,
+        "conversation_id": _new_id() if conversation_id is None else conversation_id,
         "reply_to": reply_to,
         "sender": party(sender),
         "receiver": party(receiver),
         "language": language,
         "performative": performative,
         "capability": capability,
-        "payload": payload,
-        "evidence_refs": list(evidence_refs or []),
-        "permissions_requested": list(permissions_requested or []),
+        "payload": copy.deepcopy(payload),
+        "evidence_refs": list(evidence_refs),
+        "permissions_requested": list(permissions_requested),
         "approval": {"required": bool(permissions_requested), "decision": None},
         "status": status,
-        "timestamp": timestamp or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "logical_clock": int(logical_clock),
-        "trace_id": trace_id or _new_id(),
+        "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()) if timestamp is None else timestamp,
+        "logical_clock": logical_clock,
+        "trace_id": _new_id() if trace_id is None else trace_id,
         "content_hash": content_hash(payload),
         "signature": None,
     }
     validate_envelope(env)
     return env
+
+
+def _identifier(value):
+    return isinstance(value, str) and bool(value.strip()) and value == value.strip()
 
 
 def validate_envelope(env: Any) -> dict[str, Any]:
@@ -107,6 +130,24 @@ def validate_envelope(env: Any) -> dict[str, Any]:
     missing = [k for k in required if k not in env]
     if missing:
         raise EnvelopeError("missing fields: " + ", ".join(missing))
+    canonical_json(env)
+    for key in ("message_id", "conversation_id", "trace_id"):
+        if not _identifier(env[key]):
+            raise EnvelopeError(key + " must be a nonempty identifier")
+    for key in ("reply_to", "capability"):
+        if env.get(key) is not None and not _identifier(env[key]):
+            raise EnvelopeError(key + " must be a nonempty identifier or null")
+    if type(env["logical_clock"]) is not int or env["logical_clock"] < 0:
+        raise EnvelopeError("logical_clock must be a nonnegative integer")
+    timestamp = env["timestamp"]
+    if not isinstance(timestamp, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", timestamp):
+        raise EnvelopeError("timestamp must be a canonical UTC instant")
+    try:
+        datetime.strptime(timestamp, "%Y-%m-%dT%H:%M:%SZ")
+    except ValueError as exc:
+        raise EnvelopeError("invalid UTC instant") from exc
+    if env["status"] not in ("proposed", "sent", "queued", "done", "failed", "rejected"):
+        raise EnvelopeError("unknown message status")
     if env["schema"] != SCHEMA:
         raise EnvelopeError("unsupported schema: " + str(env["schema"]))
     if env["language"] not in LANGUAGES:
@@ -117,19 +158,23 @@ def validate_envelope(env: Any) -> dict[str, Any]:
         raise EnvelopeError("payload must be an object")
     for side in ("sender", "receiver"):
         party = env[side]
-        if not isinstance(party, dict) or not party.get("agent_id"):
+        if not isinstance(party, dict) or not _identifier(party.get("agent_id")):
             raise EnvelopeError(side + " must contain agent_id")
-    if not isinstance(env["permissions_requested"], list):
-        raise EnvelopeError("permissions_requested must be a list")
-    if not isinstance(env["evidence_refs"], list):
-        raise EnvelopeError("evidence_refs must be a list")
+    for key in ("permissions_requested", "evidence_refs"):
+        if not isinstance(env[key], list) or not all(_identifier(v) for v in env[key]):
+            raise EnvelopeError(key + " must be a list of nonempty strings")
     expected = content_hash(env["payload"])
     if env["content_hash"] != expected:
         raise EnvelopeError("content_hash mismatch")
-    if env["approval"].get("required") != bool(env["permissions_requested"]):
+    approval = env["approval"]
+    if not isinstance(approval, dict) or type(approval.get("required")) is not bool:
+        raise EnvelopeError("approval must contain an explicit boolean required flag")
+    if approval["required"] != bool(env["permissions_requested"]):
         raise EnvelopeError("approval.required must match permissions_requested")
-    if env["permissions_requested"] and env["approval"].get("decision") not in ("approved", None):
-        raise EnvelopeError("approval decision must be approved/None")
+    if approval.get("decision") not in ("approved", "rejected", None):
+        raise EnvelopeError("unknown approval decision")
+    if approval.get("decision") == "rejected" and env["status"] != "rejected":
+        raise EnvelopeError("rejected decision requires rejected status")
     return env
 
 
@@ -323,75 +368,120 @@ class AuditEvent:
 
 
 class LoopbackBus:
-    """Deterministic in-process bus with dedupe, offline queue and audit trail."""
+    """Trusted-local, single-thread bus fixture; no authenticated transport."""
 
     def __init__(self, policy_gate: Callable[[dict[str, Any]], Any] | None = None,
-                 dedupe_limit: int = 1024):
-        self.policy_gate = policy_gate or (lambda env: DefaultPolicyGate().authorize(env))
+                 dedupe_limit: int = 1024, queue_limit: int = 1024):
+        if type(dedupe_limit) is not int or dedupe_limit <= 0:
+            raise ValueError("dedupe_limit must be a positive integer")
+        if type(queue_limit) is not int or queue_limit <= 0:
+            raise ValueError("queue_limit must be a positive integer")
+        self.policy_gate = policy_gate if policy_gate is not None else DefaultPolicyGate().authorize
         self.dedupe_limit = dedupe_limit
+        self.queue_limit = queue_limit
         self.handlers: dict[str, Callable[[dict[str, Any]], Any]] = {}
-        self.seen_ids: list[str] = []
-        self.outbox: list[dict[str, Any]] = []
+        self._completed = OrderedDict()
+        self._pending: dict[str, str] = {}
+        self._outbox: list[dict[str, Any]] = []
+        self._queued_count = 0
         self.audit: list[AuditEvent] = []
 
+    @property
+    def outbox(self):
+        return copy.deepcopy(self._outbox)
+
+    @property
+    def seen_ids(self):
+        return list(self._completed) + list(self._pending)
+
     def register(self, agent_id: str, handler: Callable[[dict[str, Any]], Any]) -> None:
+        if not _identifier(agent_id) or not callable(handler):
+            raise ValueError("valid agent identifier and handler required")
         self.handlers[agent_id] = handler
 
-    def _remember(self, message_id: str) -> bool:
-        if message_id in self.seen_ids:
-            return False
-        self.seen_ids.append(message_id)
-        if len(self.seen_ids) > self.dedupe_limit:
-            self.seen_ids.pop(0)
-        return True
+    def _authorize(self, msg):
+        try:
+            decision = self.policy_gate(copy.deepcopy(msg))
+        except Exception:
+            return PolicyDecision(False, "policy gate failure")
+        if type(decision) is bool:
+            return PolicyDecision(decision, "explicit local decision")
+        if isinstance(decision, PolicyDecision) and type(decision.allowed) is bool:
+            return PolicyDecision(decision.allowed, decision.reason if isinstance(decision.reason, str) else "")
+        return PolicyDecision(False, "policy gate returned no explicit boolean decision")
+
+    def _finish(self, message_id):
+        digest = self._pending.pop(message_id)
+        self._completed[message_id] = digest
+        while len(self._completed) > self.dedupe_limit:
+            self._completed.popitem(last=False)
+
+    def _reject(self, msg, reason):
+        self.audit.append(AuditEvent("rejected", msg["message_id"], reason))
+        self._finish(msg["message_id"])
+        return {"status": "rejected", "message_id": msg["message_id"], "reason": reason}
 
     def send(self, env: dict[str, Any]) -> dict[str, Any]:
         validate_envelope(env)
-        msg = json.loads(json.dumps(env))  # copy
-        if not self._remember(msg["message_id"]):
-            self.audit.append(AuditEvent("duplicate_dropped", msg["message_id"]))
-            return {"status": "duplicate", "message_id": msg["message_id"]}
-        decision = self.policy_gate(msg)
-        if not getattr(decision, "allowed", bool(decision)):
-            msg["status"] = "rejected"
-            msg["approval"]["decision"] = "rejected"
-            self.audit.append(AuditEvent("rejected", msg["message_id"], getattr(decision, "reason", "denied")))
-            return {"status": "rejected", "reason": getattr(decision, "reason", "denied")}
-        msg["status"] = "sent"
+        if env["status"] != "proposed":
+            raise EnvelopeError("only proposed envelopes may be submitted")
+        msg = copy.deepcopy(env)
+        message_id = msg["message_id"]
+        digest = content_hash(msg)
+        known = self._pending.get(message_id, self._completed.get(message_id))
+        if known is not None:
+            status = "duplicate" if known == digest else "id_conflict"
+            self.audit.append(AuditEvent("duplicate_dropped" if status == "duplicate" else status, message_id))
+            return {"status": status, "message_id": message_id}
+        self._pending[message_id] = digest
+        decision = self._authorize(msg)
+        if not decision.allowed:
+            return self._reject(msg, decision.reason)
         target = msg["receiver"]["agent_id"]
         handler = self.handlers.get(target)
         if handler is None:
+            if self._queued_count >= self.queue_limit:
+                return self._reject(msg, "offline queue capacity reached")
             msg["status"] = "queued"
-            self.outbox.append(msg)
-            self.audit.append(AuditEvent("queued", msg["message_id"], "receiver offline: " + target))
-            return {"status": "queued", "message_id": msg["message_id"]}
+            self._outbox.append(msg)
+            self._queued_count += 1
+            self.audit.append(AuditEvent("queued", message_id, "receiver offline: " + target))
+            return {"status": "queued", "message_id": message_id}
         return self._deliver(msg, handler)
 
     def _deliver(self, msg: dict[str, Any], handler: Callable[[dict[str, Any]], Any]) -> dict[str, Any]:
+        message_id = msg["message_id"]
         try:
-            result = handler(msg)
-            msg["status"] = "done"
-            self.audit.append(AuditEvent("delivered", msg["message_id"], msg["receiver"]["agent_id"]))
-            return {"status": "delivered", "message_id": msg["message_id"], "result": result}
-        except Exception as exc:  # handler failure is an audited outcome, not a crash
-            msg["status"] = "failed"
-            self.audit.append(AuditEvent("failed", msg["message_id"], str(exc)))
-            return {"status": "failed", "message_id": msg["message_id"], "error": str(exc)}
+            delivered = copy.deepcopy(msg)
+            delivered["status"] = "sent"
+            result = handler(delivered)
+            self.audit.append(AuditEvent("delivered", message_id, msg["receiver"]["agent_id"]))
+            response = {"status": "delivered", "message_id": message_id, "result": result}
+        except Exception as exc:
+            self.audit.append(AuditEvent("failed", message_id, str(exc)))
+            response = {"status": "failed", "message_id": message_id, "error": str(exc)}
+        self._finish(message_id)
+        return response
 
     def flush(self, agent_id: str | None = None) -> list[dict[str, Any]]:
         delivered = []
         remaining = []
-        for msg in self.outbox:
+        # Detach the current queue so a reentrant handler can enqueue new
+        # messages without losing them or delivering a pending message twice.
+        batch, self._outbox = self._outbox, []
+        for msg in batch:
             target = msg["receiver"]["agent_id"]
-            if agent_id is not None and target != agent_id:
+            handler = self.handlers.get(target)
+            if (agent_id is not None and target != agent_id) or handler is None:
                 remaining.append(msg)
                 continue
-            handler = self.handlers.get(target)
-            if handler is None:
-                remaining.append(msg)
+            self._queued_count -= 1
+            decision = self._authorize(msg)
+            if not decision.allowed:
+                delivered.append(self._reject(msg, decision.reason))
                 continue
             delivered.append(self._deliver(msg, handler))
-        self.outbox = remaining
+        self._outbox = remaining + self._outbox
         return delivered
 
     def describe(self) -> dict[str, Any]:
@@ -399,7 +489,7 @@ class LoopbackBus:
             "schema": SCHEMA,
             "languages": describe_languages(),
             "registered_agents": sorted(self.handlers),
-            "queued": len(self.outbox),
+            "queued": self._queued_count,
             "audited": len(self.audit),
         }
 

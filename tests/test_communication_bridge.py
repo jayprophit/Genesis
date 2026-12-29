@@ -25,6 +25,47 @@ class EnvelopeTests(unittest.TestCase):
         with self.assertRaises(cb.EnvelopeError):
             cb.validate_envelope(broken)
 
+    def test_canonical_payload_refuses_ambiguous_or_nonfinite_types(self):
+        for payload in ({1:"value"}, {"x":(1,2)}, {"x":float("nan")}, {"x":float("inf")}):
+            with self.subTest(payload=payload),self.assertRaises(cb.EnvelopeError):
+                cb.make_envelope(sender="a", receiver="b", payload=payload)
+
+    def test_malformed_typed_fields_refuse_without_coercion(self):
+        for field, value in (("logical_clock", True),("logical_clock", 1.5),
+                             ("logical_clock", -1),("message_id", ""),
+                             ("timestamp", "not-a-time"),("sender", {"agent_id": 7}),
+                             ("evidence_refs", "abc"),("permissions_requested", [7])):
+            with self.subTest(field=field,value=value),self.assertRaises(cb.EnvelopeError):
+                cb.make_envelope(sender="a",receiver="b",**{field:value}) if field!="sender" else cb.make_envelope(sender=value,receiver="b")
+        env=cb.make_envelope(sender="a",receiver="b",permissions_requested=["fixture.read"])
+        env["approval"]["required"]=1
+        with self.assertRaises(cb.EnvelopeError):
+            cb.validate_envelope(env)
+        env["approval"]=[]
+        with self.assertRaises(cb.EnvelopeError):
+            cb.validate_envelope(env)
+
+    def test_envelope_payload_is_detached_from_caller(self):
+        payload={"nested":[1]}
+        env=cb.make_envelope(sender="a",receiver="b",payload=payload)
+        payload["nested"].append(2)
+        self.assertEqual(env["payload"],{"nested":[1]})
+        cb.validate_envelope(env)
+
+    def test_runtime_roundtrip_does_not_replace_invalid_falsey_payloads(self):
+        import tempfile
+        from genesis_model.runtime import GenesisRuntime
+        with tempfile.TemporaryDirectory() as td:
+            runtime=GenesisRuntime(td)
+            try:
+                for payload in ([], False, "", 0):
+                    with self.subTest(payload=payload),self.assertRaises(cb.EnvelopeError):
+                        runtime.protocol_roundtrip(payload)
+                self.assertEqual(runtime.protocol_roundtrip({})["content_hash"],cb.content_hash({}))
+                self.assertEqual(runtime.protocol_roundtrip(None)["received"],1)
+            finally:
+                runtime.close()
+
     def test_unknown_language_and_performative_rejected(self):
         env = cb.make_envelope(sender="a", receiver="b")
         env["language"] = "made-up"
@@ -134,6 +175,86 @@ class LoopbackBusTests(unittest.TestCase):
         self.assertEqual(res["status"], "rejected")
         self.assertTrue(any(e.event == "rejected" for e in self.bus.audit))
         self.assertEqual(len(self.received), 0)
+
+    def test_queued_privilege_is_rechecked_when_receiver_appears(self):
+        state={"allowed":True}
+        bus=cb.LoopbackBus(policy_gate=lambda _:cb.PolicyDecision(state["allowed"], "fixture gate"))
+        env=cb.make_envelope(sender="a",receiver="offline",permissions_requested=["fixture.read"])
+        self.assertEqual(bus.send(env)["status"],"queued")
+        state["allowed"]=False
+        bus.register("offline",self.handler)
+        self.assertEqual(bus.flush()[0]["status"],"rejected")
+        self.assertEqual(self.received,[])
+        self.assertEqual(bus.outbox,[])
+
+    def test_gate_requires_explicit_boolean_and_cannot_mutate_dispatch(self):
+        for value in ("yes", 1, {"allowed":False}, cb.PolicyDecision("no")):
+            with self.subTest(value=value):
+                bus=cb.LoopbackBus(policy_gate=lambda _:value)
+                bus.register("b",self.handler)
+                self.assertEqual(bus.send(cb.make_envelope(sender="a",receiver="b"))["status"],"rejected")
+        self.assertEqual(self.received,[])
+        def gate(msg):
+            msg["receiver"]["agent_id"]="other"
+            msg["payload"]["x"]="changed"
+            return True
+        bus=cb.LoopbackBus(policy_gate=gate)
+        bus.register("b",self.handler)
+        bus.register("other",lambda _:self.fail("mutated policy destination reached"))
+        env=cb.make_envelope(sender="a",receiver="b",payload={"x":"original"})
+        self.assertEqual(bus.send(env)["status"],"delivered")
+        self.assertEqual(self.received[-1]["payload"],{"x":"original"})
+        self.assertEqual(self.received[-1]["receiver"]["agent_id"],"b")
+
+    def test_policy_exception_and_reentrant_queue_capacity_fail_closed(self):
+        def broken(_):
+            raise RuntimeError("synthetic gate failure")
+        bus=cb.LoopbackBus(policy_gate=broken)
+        bus.register("b", self.handler)
+        self.assertEqual(bus.send(cb.make_envelope(sender="a",receiver="b"))["status"],"rejected")
+        self.assertEqual(self.received,[])
+        bus=cb.LoopbackBus(queue_limit=2)
+        first=cb.make_envelope(sender="a",receiver="b",message_id="first")
+        second=cb.make_envelope(sender="a",receiver="offline",message_id="second")
+        self.assertEqual(bus.send(first)["status"],"queued")
+        self.assertEqual(bus.send(second)["status"],"queued")
+        self.assertEqual(bus.send(cb.make_envelope(sender="a",receiver="offline",message_id="overflow"))["status"],"rejected")
+        def handler(msg):
+            self.assertEqual(bus.send(first)["status"],"duplicate")
+            self.assertEqual(bus.send(cb.make_envelope(sender="a",receiver="new",message_id="third"))["status"],"queued")
+            self.assertEqual(bus.send(cb.make_envelope(sender="a",receiver="new",message_id="overflow2"))["status"],"rejected")
+            self.received.append(msg)
+            return True
+        bus.register("b",handler)
+        self.assertEqual(bus.flush()[0]["status"],"delivered")
+        self.assertEqual([msg["message_id"] for msg in bus.outbox],["second","third"])
+        self.assertEqual(bus.describe()["queued"],2)
+
+    def test_pending_queue_snapshot_and_identity_survive_dedupe_eviction(self):
+        bus=cb.LoopbackBus(dedupe_limit=1)
+        first=cb.make_envelope(sender="a",receiver="offline",payload={"x":1},message_id="pending")
+        self.assertEqual(bus.send(first)["status"],"queued")
+        exposed=bus.outbox
+        exposed[0]["payload"]["x"]=99
+        bus.register("online",self.handler)
+        self.assertEqual(bus.send(cb.make_envelope(sender="a",receiver="online",message_id="other"))["status"],"delivered")
+        self.assertEqual(bus.send(first)["status"],"duplicate")
+        different=cb.make_envelope(sender="a",receiver="offline",payload={"x":2},message_id="pending")
+        self.assertEqual(bus.send(different)["status"],"id_conflict")
+        bus.register("offline",self.handler)
+        self.assertEqual(len(bus.flush()),1)
+        self.assertEqual(self.received[-1]["payload"],{"x":1})
+
+    def test_handler_cannot_rewrite_delivery_audit_metadata(self):
+        bus=cb.LoopbackBus()
+        def handler(msg):
+            msg["message_id"]="changed"
+            msg["receiver"]["agent_id"]="other"
+            return "ok"
+        bus.register("b",handler)
+        original=cb.make_envelope(sender="a",receiver="b",message_id="original")
+        self.assertEqual(bus.send(original)["message_id"],"original")
+        self.assertEqual((bus.audit[-1].message_id,bus.audit[-1].detail),("original","b"))
 
     def test_multi_language_delivery_simulation(self):
         self.bus.register("genesis", self.handler)

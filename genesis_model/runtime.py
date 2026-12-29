@@ -328,7 +328,7 @@ class GenesisRuntime:
         received: list[dict[str, Any]] = []
         bus.register("genesis", lambda env: (received.append(env) or {"status": "handled"}))
         env = make_envelope(sender="runtime", receiver="genesis",
-                            payload=payload or {"kind": "self-check", "tick": self.organism.state.tick},
+                            payload={"kind": "self-check", "tick": self.organism.state.tick} if payload is None else payload,
                             language="atsm", performative="inform",
                             evidence_refs=["identity:" + self.identity.current.hash])
         send = bus.send(env)
