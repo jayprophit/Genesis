@@ -8,6 +8,8 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import re
+from datetime import datetime
 import sqlite3
 import time
 from dataclasses import asdict, dataclass
@@ -86,6 +88,29 @@ def _optional_text(value: Any, label: str) -> str | None:
     return None if value is None else _text_required(value, label)
 
 
+def _event_time(value, label):
+    """Canonical UTC instant for date-only or exactly UTC-second input."""
+    if not isinstance(value, str):
+        raise MemoryError(label + " requires a UTC date or timestamp")
+    if re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
+        value += "T00:00:00Z"
+    if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", value):
+        raise MemoryError(label + " requires a UTC date or timestamp")
+    try:
+        datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ")
+    except ValueError as exc:
+        raise MemoryError(label + " is not a real UTC instant") from exc
+    return value
+
+
+def _validate_interval(start, end):
+    a = None if start is None else _event_time(start, "valid_from")
+    b = None if end is None else _event_time(end, "valid_to")
+    if a is not None and b is not None and a >= b:
+        raise MemoryError("valid_from must precede valid_to")
+    return a, b
+
+
 def _write_transaction(method):
     """Serialize the validation read, mutation and audit as one SQLite write."""
     @wraps(method)
@@ -141,6 +166,7 @@ class LayeredMemoryStore:
         if not isinstance(d["content"], str) or _sha(d["content"]) != d["source_hash"]:
             raise MemoryError("stored content hash mismatch; explicit recovery required")
         _confidence(d["confidence"])
+        _validate_interval(d["valid_from"], d["valid_to"])
         try:
             d["evidence"] = _evidence(json.loads(d["evidence"] or "[]"))
         except (ValueError, TypeError) as exc:
@@ -160,10 +186,7 @@ class LayeredMemoryStore:
         kind, key = _text_required(kind, "kind"), _optional_text(key, "key")
         confidence = _confidence(confidence)
         ev = _evidence(evidence)
-        valid_from = _optional_text(valid_from, "valid_from")
-        valid_to = _optional_text(valid_to, "valid_to")
-        if valid_from is not None and valid_to is not None and valid_from >= valid_to:
-            raise MemoryError("valid_from must precede valid_to")
+        _validate_interval(valid_from, valid_to)
         existing = self.conn.execute(
             "SELECT * FROM memory_items WHERE source=? AND content=? AND layer=? AND kind=? AND key IS ? AND superseded_by IS NULL",
             (source, content, layer, kind, key)).fetchone()
@@ -209,13 +232,15 @@ class LayeredMemoryStore:
                 v = _confidence(v)
             elif k == "kind":
                 v = _text_required(v, "kind")
+            elif k in ("valid_from", "valid_to"):
+                if v is not None:
+                    _event_time(v, k)
             else:
                 v = _optional_text(v, k)
             normalized[k] = v
         start = normalized.get("valid_from", item.valid_from)
         end = normalized.get("valid_to", item.valid_to)
-        if start is not None and end is not None and start >= end:
-            raise MemoryError("valid_from must precede valid_to")
+        _validate_interval(start, end)
         assignments = ",".join(k + "=?" for k in normalized)
         self.conn.execute("UPDATE memory_items SET " + assignments + ",version=version+1 WHERE id=?",
                           (*normalized.values(), item_id))
@@ -267,12 +292,20 @@ class LayeredMemoryStore:
         return [r for _, r in scored[:limit]]
 
     def bitemporal_at(self, when: str, layers: list[str] | None = None) -> list[MemoryItem]:
-        """Items valid at event time `when` (lexicographic ISO-8601 comparison)."""
-        sql = "SELECT * FROM memory_items WHERE superseded_by IS NULL AND (valid_from IS NULL OR valid_from<=?) AND (valid_to IS NULL OR valid_to>?)"
-        params: list[Any] = [when, when]
+        """Active items valid at a UTC event instant, not transaction-time history."""
+        instant = _event_time(when, "when")
+        sql = "SELECT * FROM memory_items WHERE superseded_by IS NULL"
+        params: list[Any] = []
         if layers:
-            sql += " AND layer IN (" + ",".join("?" for _ in layers) + ")"; params.extend(layers)
-        return [self._row(r) for r in self.conn.execute(sql, params)]
+            sql += " AND layer IN (" + ",".join("?" for _ in layers) + ")"
+            params.extend(layers)
+        result = []
+        for row in self.conn.execute(sql, params):
+            item = self._row(row)
+            start, end = _validate_interval(item.valid_from, item.valid_to)
+            if (start is None or start <= instant) and (end is None or instant < end):
+                result.append(item)
+        return result
 
     def conflicts(self, key: str) -> list[MemoryItem]:
         rows = self.conn.execute("SELECT * FROM memory_items WHERE key=? AND superseded_by IS NULL ORDER BY confidence DESC, created_at DESC", (key,)).fetchall()
