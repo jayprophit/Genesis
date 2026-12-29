@@ -68,6 +68,66 @@ class HiveKnowledgeTests(unittest.TestCase):
             self.assertEqual(calls[0]["weight"], 2.0)
             self.assertIsNotNone(s.find_node("symbol", "n3"))
 
+    def test_trace_failure_leaves_no_partial_graph(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "knowledge.db"
+            s = KnowledgeGraphStore(path)
+            old = s.record_build_trace("old", "stage", artifacts=[{"id": "artifact", "v": 1}])
+            before = s.stats()
+            with self.assertRaises(ValueError):
+                s.record_build_trace("new", "stage", artifacts=[{"id": "artifact", "v": 2}, {}])
+            self.assertEqual(s.stats(), before)
+            self.assertEqual(s.node(old["artifacts"][0])["properties"]["v"], 1)
+            s.close()
+            with self.subTest("persisted rollback"):
+                s = KnowledgeGraphStore(path)
+                self.assertEqual(s.stats(), before)
+                self.assertEqual(s.node(old["artifacts"][0])["properties"]["v"], 1)
+                s.close()
+
+    def test_legacy_delimiter_collisions_cannot_overwrite(self):
+        s = KnowledgeGraphStore()
+        self.addCleanup(s.close)
+        n = s.upsert_node("kind|key", "value", properties={"original": True})
+        with self.assertRaises(ValueError):
+            s.upsert_node("kind", "key|value", properties={"original": False})
+        self.assertEqual(s.node(n)["properties"], {"original": True})
+        s.record_build_trace("build:stage", "other")
+        before = s.stats()
+        with self.assertRaises(ValueError):
+            s.record_build_trace("build", "stage:other")
+        self.assertEqual(s.stats(), before)
+
+    def test_graphify_does_not_erase_explicit_symbols_or_zero_weight(self):
+        with tempfile.TemporaryDirectory() as td:
+            gp = Path(td) / "graph.json"
+            gp.write_text(json.dumps({"nodes": [{"id": "a", "label": "Alpha", "source_file": "a.py"}],
+                                      "links": [{"source": "a", "target": "missing", "weight": 0}]}))
+            s = KnowledgeGraphStore()
+            self.addCleanup(s.close)
+            s.ingest_graphify(gp)
+            a = s.find_node("symbol", "a")
+            self.assertEqual(a["label"], "Alpha")
+            self.assertEqual(a["properties"]["source_file"], "a.py")
+            self.assertEqual(s.neighbors(a["id"])[0]["weight"], 0)
+            self.assertEqual(s.find_node("symbol", "missing")["properties"], {"auto_created": True})
+
+    def test_invalid_graphify_rolls_back_and_rejects_nonfinite_weights(self):
+        with tempfile.TemporaryDirectory() as td:
+            gp = Path(td) / "graph.json"
+            s = KnowledgeGraphStore()
+            self.addCleanup(s.close)
+            a = s.upsert_node("symbol", "a", "Original")
+            before = s.stats()
+            for weight in (-1, float("inf"), float("nan"), True, "2"):
+                gp.write_text(json.dumps({"nodes": [{"id": "a", "label": "Changed"}],
+                                          "links": [{"source": "a", "target": "b", "weight": weight}]}))
+                with self.subTest(weight=weight):
+                    with self.assertRaises(ValueError):
+                        s.ingest_graphify(gp)
+                    self.assertEqual(s.stats(), before)
+                    self.assertEqual(s.node(a)["label"], "Original")
+
     def test_neighbors_validation_and_file_backed_store(self):
         with tempfile.TemporaryDirectory() as td:
             db = Path(td) / "sub" / "knowledge.db"
