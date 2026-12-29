@@ -17,6 +17,7 @@ import json
 import math
 import os
 import re
+import sqlite3
 import stat
 import tempfile
 from pathlib import Path
@@ -37,7 +38,7 @@ from .metacognition import (
     ReflectionLog, detect_contradictions, should_abstain,
 )
 from .native_hive import (
-    Fact, HiveError, NativeHiveMind, Preflight, Role, RoleRegistry, SmartMesh, Specialist, Task,
+    Fact, HiveError, NativeHiveMind, Preflight, Role, RoleRegistry, SmartMesh, Specialist, Task, TaskBoard,
 )
 from .organism_sim import DigitalOrganism
 from .platform_services import EventBus
@@ -115,6 +116,65 @@ def _atomic_state(path,encoded):
         raise RuntimeIntegrationError("runtime state write failed") from None
     finally:
         if tmp is not None:tmp.unlink(missing_ok=True)
+
+
+def _task_identity_for(identity):
+    return {"identity_id": identity.identity_id, "owner": identity.owner,
+            "identity_root_hash": identity.versions[0].hash}
+
+
+def _read_bound_task_board(path, identity):
+    data = _read_state(path)
+    expected_keys = {"schema", "identity", "tasks", "digest"}
+    if (type(data) is not dict or set(data) != expected_keys
+            or data["schema"] != "genesis.runtime-task-board/1"
+            or data["identity"] != _task_identity_for(identity) or type(data["tasks"]) is not dict):
+        raise RuntimeIntegrationError("task snapshot identity or schema mismatch")
+    body = {k: v for k, v in data.items() if k != "digest"}
+    try:
+        actual = "sha256:" + hashlib.sha256(canonical(body).encode("utf-8")).hexdigest()
+    except IdentityError as exc:
+        raise RuntimeIntegrationError("task snapshot cannot be canonicalized") from exc
+    if data["digest"] != actual:
+        raise RuntimeIntegrationError("task snapshot digest mismatch")
+    return data
+
+
+def _runtime_cycle_number(task_id):
+    match = re.fullmatch(r"cycle-([1-9][0-9]{0,12})", task_id)
+    return int(match.group(1)) if match else None
+
+
+def _cycle_identity_matches(task, identity):
+    number = _runtime_cycle_number(task.task_id)
+    result = task.result
+    if (number is None or task.status != "completed" or type(result) is not dict
+            or result.get("goal") != task.title or not isinstance(result.get("identity_head"), str)):
+        return False
+    return any(v.hash == result["identity_head"] and type(v.state.get("cycles")) is int
+               and v.state["cycles"] == number for v in identity.versions)
+
+
+def _cycle_evidence_shape(value):
+    if type(value) is not dict or set(value) != {"memory_id", "graph_id", "source_hash", "ghost_head"}:
+        return False
+    return (all(isinstance(value[k], str) and bool(value[k].strip())
+                for k in ("memory_id", "graph_id"))
+            and isinstance(value["source_hash"], str) and re.fullmatch(r"[0-9a-f]{64}", value["source_hash"]) is not None
+            and isinstance(value["ghost_head"], str) and re.fullmatch(r"sha256:[0-9a-f]{64}", value["ghost_head"]) is not None)
+
+
+def _verify_completed_cycle_identity(tasks, identity):
+    try:
+        validated = TaskBoard._validated_snapshot(tasks)
+    except HiveError as exc:
+        raise RuntimeIntegrationError("stored task state invalid") from exc
+    for task in validated.values():
+        if _runtime_cycle_number(task.task_id) is not None and task.status == "completed":
+            if not _cycle_identity_matches(task, identity):
+                raise RuntimeIntegrationError("completed runtime cycle identity missing; reconciliation required")
+            if "evidence" in task.result and not _cycle_evidence_shape(task.result["evidence"]):
+                raise RuntimeIntegrationError("malformed runtime cycle evidence; reconciliation required")
 
 
 class GenesisRuntime:
@@ -206,6 +266,8 @@ class GenesisRuntime:
             self.ghost = Ghost.restore(_read_state(self.ghost_path), self.identity)
         else:
             self.ghost = Ghost(self.identity)
+        # Validate task/identity consistency before opening writable SQLite.
+        task_snapshot = self._load_task_snapshot()
         if memory is not None:
             self.memory = memory
         else:
@@ -217,7 +279,7 @@ class GenesisRuntime:
         self.roles.register(Role("critic-1", {"review"}, "critic"))
         try:
             self.hive = NativeHiveMind(self.roles, Preflight(required=["local_model"]),
-                                       task_snapshot=self._load_task_snapshot(), task_persist=self._persist_tasks)
+                                       task_snapshot=task_snapshot, task_persist=self._persist_tasks)
         except HiveError as exc:
             raise RuntimeIntegrationError("stored task state invalid") from exc
         self.hive.register_specialist(Specialist("engineer-1", "engineer-1", "local", {"engineering"}, {"workspace"}))
@@ -236,29 +298,16 @@ class GenesisRuntime:
 
     # ----- persistence helpers -----
     def _task_identity(self):
-        return {"identity_id": self.identity.identity_id, "owner": self.identity.owner,
-                "identity_root_hash": self.identity.versions[0].hash}
+        return _task_identity_for(self.identity)
 
     def _read_task_board(self):
-        data = _read_state(self.task_path)
-        expected_keys = {"schema", "identity", "tasks", "digest"}
-        if (type(data) is not dict or set(data) != expected_keys
-                or data["schema"] != "genesis.runtime-task-board/1"
-                or data["identity"] != self._task_identity() or type(data["tasks"]) is not dict):
-            raise RuntimeIntegrationError("task snapshot identity or schema mismatch")
-        body = {k: v for k, v in data.items() if k != "digest"}
-        try:
-            actual = "sha256:" + hashlib.sha256(canonical(body).encode("utf-8")).hexdigest()
-        except IdentityError as exc:
-            raise RuntimeIntegrationError("task snapshot cannot be canonicalized") from exc
-        if data["digest"] != actual:
-            raise RuntimeIntegrationError("task snapshot digest mismatch")
-        return data
+        return _read_bound_task_board(self.task_path, self.identity)
 
     def _load_task_snapshot(self):
         if _state_file(self.task_path, absent_ok=True) is None:
             return None
         data = self._read_task_board()
+        _verify_completed_cycle_identity(data["tasks"], self.identity)
         self._task_digest = data["digest"]
         return data["tasks"]
 
@@ -274,6 +323,7 @@ class GenesisRuntime:
         self._verify_task_snapshot_current()
         if not self.identity.verify():
             raise RuntimeIntegrationError("task snapshot requires verified identity")
+        _verify_completed_cycle_identity(tasks, self.identity)
         body = {"schema": "genesis.runtime-task-board/1",
                 "identity": self._task_identity(), "tasks": tasks}
         try:
@@ -296,6 +346,10 @@ class GenesisRuntime:
         self._task_digest = digest
 
     def _load_graph(self, data: dict[str, Any]) -> None:
+        self.graph, self.graph_counter = self._parse_graph(data)
+
+    @staticmethod
+    def _parse_graph(data: dict[str, Any]):
         if not isinstance(data, dict) or data.get("schema") != "genesis.graph_memory/1":
             raise RuntimeIntegrationError("malformed graph memory")
         try:
@@ -312,8 +366,7 @@ class GenesisRuntime:
                 raise ValueError("invalid graph highwater")
         except (ValueError, TypeError, KeyError, AttributeError):
             raise RuntimeIntegrationError("malformed graph memory") from None
-        self.graph = graph
-        self.graph_counter = highwater
+        return graph, highwater
 
     def _graph_payload(self) -> dict[str, Any]:
         snapshot = self.graph.records
@@ -514,8 +567,10 @@ class GenesisRuntime:
             self.event_bus.publish("runtime.cycle", {"cycle": cycle, "goal": goal}, sender="genesis")
             ghost = self.observe_ghost({"cycle": cycle, "task_id": task_id})
             self._save()
-            self.hive.tasks.complete(task_id, {"goal": goal, "identity_head": self.identity.current.hash},
-                                     agent="engineer-1")
+            self.hive.tasks.complete(task_id, {"goal": goal, "identity_head": self.identity.current.hash,
+                "evidence": {"memory_id": ingest["memory_id"], "graph_id": ingest["graph_id"],
+                             "source_hash": ingest["source_hash"], "ghost_head": ghost["trace_hash"]}},
+                agent="engineer-1")
         except Exception as exc:
             try:
                 self.hive.tasks.fail(task_id, "runtime cycle failed: " + type(exc).__name__, agent="engineer-1")
@@ -561,7 +616,8 @@ class GenesisRuntime:
             "graph": self.graph.stats(),
             "tasks": {"counts": task_counts,
                       "reconcile_required": sorted(k for k,t in task_rows.items() if t.status == "interrupted"),
-                      "snapshot_digest": self._task_digest},
+                      "snapshot_digest": self._task_digest,
+                      "state_scope": "recorded_local_task_states_not_current_evidence"},
             "ghost_head": self.ghost.traces[-1].trace_hash if self.ghost.traces else None,
             "ghost_verified": self.ghost.verify(self.identity),
             "organism": self.organism.interoception(),
@@ -570,6 +626,141 @@ class GenesisRuntime:
             "embodied_digest": self.embodied.snapshot()["digest_sha256"],
             "reflections": self.reflections.summary(),
         }
+
+
+def _observation_fingerprint(paths):
+    observations = {}
+    for path in paths:
+        try:
+            info = path.lstat()
+        except FileNotFoundError:
+            observations[path] = None
+        else:
+            observations[path] = (info.st_dev, info.st_ino, info.st_mode, info.st_size,
+                                  info.st_mtime_ns, info.st_nlink)
+    return observations
+
+
+def inspect_runtime_recovery(root: str | os.PathLike[str]) -> dict[str, Any]:
+    """Read-only recovery observation; never opens a runtime or replays work."""
+    root = Path(root)
+    if root.is_symlink() or not root.is_dir():
+        raise RuntimeIntegrationError("existing trusted runtime root required")
+    marker = root / ".genesis-runtime-writer"
+    identity_path, task_path = root / "identity.json", root / "runtime_tasks.json"
+    graph_path, ghost_path = root / "graph_memory.json", root / "ghost.json"
+    db = root / "memory.sqlite3"
+    sidecars = [root / ("memory.sqlite3" + suffix) for suffix in ("-wal", "-shm", "-journal")]
+    paths = [marker, identity_path, task_path, graph_path, ghost_path, db, *sidecars]
+    before = _observation_fingerprint(paths)
+    writer_present = before[marker] is not None
+    sidecars_present = any(before[p] is not None for p in sidecars)
+    observation = ("writer_claim_present" if writer_present else
+                   "sqlite_sidecars_present" if sidecars_present else "quiescent_local_observation")
+    try:
+        identity = PersistentIdentity.load(_read_state(identity_path))
+        if before[task_path] is None:
+            tasks = {}
+        else:
+            tasks = TaskBoard._validated_snapshot(_read_bound_task_board(task_path, identity)["tasks"])
+    except (IdentityError, HiveError) as exc:
+        raise RuntimeIntegrationError("recovery identity or task snapshot invalid") from exc
+
+    graph_records = {}
+    ghost_traces = []
+    memory = None
+    if observation == "quiescent_local_observation":
+        try:
+            if before[graph_path] is not None:
+                graph, _ = GenesisRuntime._parse_graph(_read_state(graph_path))
+                graph_records = graph.records
+        except RuntimeIntegrationError:
+            graph_records = {}
+        try:
+            if before[ghost_path] is not None:
+                ghost_traces = Ghost.restore(_read_state(ghost_path), identity).traces
+        except ValueError:
+            ghost_traces = []
+        try:
+            if before[db] is not None:
+                _state_file(db)
+                # immutable read-only mode avoids journal/shared-memory files;
+                # never use it on a root with any observed SQLite sidecars.
+                memory = sqlite3.connect(db.resolve().as_uri() + "?mode=ro&immutable=1", uri=True)
+                memory.row_factory = sqlite3.Row
+        except (RuntimeIntegrationError, sqlite3.Error):
+            memory = None
+
+    rows, reconcile = [], set()
+    try:
+        for task in sorted(tasks.values(), key=lambda t:t.task_id):
+            row = {"task_id": task.task_id, "recorded_status": task.status,
+                   "receipt_scope": "not_runtime_cycle_receipt",
+                   "current_evidence": "not_checked", "checks": {}}
+            if task.status in ("running", "interrupted"):
+                reconcile.add(task.task_id)
+            if task.status == "completed" and _runtime_cycle_number(task.task_id) is not None:
+                matched_identity = _cycle_identity_matches(task, identity)
+                row["checks"]["identity_head_retained"] = matched_identity
+                evidence = task.result.get("evidence") if type(task.result) is dict else None
+                if type(task.result) is dict and "evidence" not in task.result:
+                    row["receipt_scope"] = "legacy_identity_only"
+                    row["current_evidence"] = ("legacy_identity_retained_not_full_receipt" if matched_identity
+                                               else "incomplete_or_mismatched_local_evidence")
+                    reconcile.add(task.task_id)
+                elif not _cycle_evidence_shape(evidence):
+                    row["receipt_scope"] = "malformed_runtime_receipt"
+                    row["current_evidence"] = "incomplete_or_mismatched_local_evidence"
+                    reconcile.add(task.task_id)
+                else:
+                    row["receipt_scope"] = "explicit_runtime_receipt"
+                    if observation != "quiescent_local_observation":
+                        row["current_evidence"] = "not_checked_" + observation
+                        reconcile.add(task.task_id)
+                    else:
+                        expected_text = "cycle %d goal: %s" % (_runtime_cycle_number(task.task_id), task.title)
+                        content_hash = hashlib.sha256(expected_text.encode("utf-8")).hexdigest()
+                        record = graph_records.get(evidence["graph_id"])
+                        row["checks"]["graph_receipt_matches"] = (
+                            record is not None and record.text == expected_text and content_hash == evidence["source_hash"])
+                        expected_extra = _digest({"cycle": _runtime_cycle_number(task.task_id), "task_id": task.task_id})
+                        row["checks"]["ghost_receipt_matches"] = any(
+                            trace.trace_hash == evidence["ghost_head"]
+                            and trace.identity_head == task.result["identity_head"]
+                            and trace.extra_digest == expected_extra for trace in ghost_traces)
+                        memory_matches = False
+                        if memory is not None:
+                            try:
+                                raw = memory.execute("SELECT * FROM memory_items WHERE id=?",
+                                                     (evidence["memory_id"],)).fetchone()
+                                if raw is not None:
+                                    item = LayeredMemoryStore._row(raw)
+                                    memory_matches = (item.content == expected_text
+                                        and item.source == "runtime/cycle" and item.kind == "event"
+                                        and item.source_hash == evidence["source_hash"]
+                                        and task.task_id in item.evidence and task.result["identity_head"] in item.evidence)
+                            except (ValueError, sqlite3.Error, KeyError, TypeError):
+                                memory_matches = False
+                        row["checks"]["memory_receipt_matches"] = memory_matches
+                        row["current_evidence"] = ("matched_local_receipt" if all(row["checks"].values())
+                                                   else "incomplete_or_mismatched_local_evidence")
+                        if not all(row["checks"].values()):
+                            reconcile.add(task.task_id)
+            rows.append(row)
+    finally:
+        if memory is not None:
+            memory.close()
+    if _observation_fingerprint(paths) != before:
+        observation = "observation_changed"
+        for row in rows:
+            if row["receipt_scope"] != "not_runtime_cycle_receipt":
+                row["current_evidence"] = "not_checked_observation_changed"
+                row["checks"] = {}
+                reconcile.add(row["task_id"])
+    return {"schema": "genesis.runtime-recovery-inspection/1", "observation": observation,
+            "task_snapshot_present": before[task_path] is not None, "tasks": rows, "reconcile_required": sorted(reconcile),
+            "read_only": True, "independent_acceptance": False,
+            "scope": "local recorded outcomes and retained receipts, not external completion or atomic snapshot"}
 
 
 def demo(root: str | os.PathLike[str], *, owner: str = "owner") -> dict[str, Any]:
@@ -603,9 +794,13 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="genesis-runtime", description="Genesis integrated native runtime")
     parser.add_argument("--root", default="runs/runtime")
     parser.add_argument("--owner", default="owner")
-    parser.add_argument("--demo", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--demo", action="store_true")
+    mode.add_argument("--inspect-recovery", action="store_true")
     args = parser.parse_args(argv)
-    if args.demo:
+    if args.inspect_recovery:
+        out = inspect_runtime_recovery(args.root)
+    elif args.demo:
         out = demo(args.root, owner=args.owner)
     else:
         runtime = GenesisRuntime(args.root, owner=args.owner)
