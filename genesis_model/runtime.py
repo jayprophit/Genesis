@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import re
 import stat
@@ -46,6 +47,14 @@ from .world_sim import PersistentWorld
 
 class RuntimeIntegrationError(ValueError):
     pass
+
+
+_GRAPH_SEQUENCE_MAX = 10**12 - 1
+
+
+def _graph_highwater(ids):
+    return max((int(m.group(1)) for rid in ids
+                if (m := re.fullmatch(r"g-([0-9]{1,12})", rid))), default=0)
 
 
 def _canonical(value: Any) -> str:
@@ -178,19 +187,33 @@ class GenesisRuntime:
     def _load_graph(self, data: dict[str, Any]) -> None:
         if not isinstance(data, dict) or data.get("schema") != "genesis.graph_memory/1":
             raise RuntimeIntegrationError("malformed graph memory")
-        for rec in data.get("records", []):
-            self.graph.add(rec["id"], rec["text"], rec.get("tags"), rec.get("importance", 1.0))
-        for link in data.get("links", []):
-            self.graph.link(link["src"], link["dst"], link["relation"])
-        self.graph_counter=max((int(m.group(1)) for rid in self.graph.records if (m:=re.fullmatch(r"g-(\d{1,12})",rid))),default=0)
+        try:
+            if not isinstance(data.get("records"), list) or not isinstance(data.get("links"), list):
+                raise ValueError("graph collections must be lists")
+            graph = HybridGraphMemory()
+            for rec in data["records"]:
+                graph.add(rec["id"], rec["text"], rec.get("tags"), rec.get("importance", 1.0))
+            for link in data["links"]:
+                graph.link(link["src"], link["dst"], link["relation"])
+            observed = _graph_highwater(graph.record_ids())
+            highwater = data.get("highwater", observed)
+            if type(highwater) is not int or not observed <= highwater <= _GRAPH_SEQUENCE_MAX:
+                raise ValueError("invalid graph highwater")
+        except (ValueError, TypeError, KeyError, AttributeError):
+            raise RuntimeIntegrationError("malformed graph memory") from None
+        self.graph = graph
+        self.graph_counter = highwater
 
     def _graph_payload(self) -> dict[str, Any]:
+        snapshot = self.graph.records
         records = [{"id": r.id, "text": r.text, "tags": list(r.tags), "importance": r.importance}
-                   for _, r in sorted(self.graph.records.items())]
+                   for _, r in sorted(snapshot.items())]
         links = [{"src": rid, "dst": dst, "relation": rel}
-                 for rid, r in sorted(self.graph.records.items())
+                 for rid, r in sorted(snapshot.items())
                  for rel, dsts in sorted(r.links.items()) for dst in sorted(dsts)]
-        return {"schema": "genesis.graph_memory/1", "records": records, "links": links}
+        highwater = max(self.graph_counter, _graph_highwater(snapshot))
+        return {"schema": "genesis.graph_memory/1", "records": records, "links": links,
+                "highwater": highwater}
 
     def _save(self) -> None:
         if not self.identity.verify() or not self.ghost.verify(self.identity):
@@ -213,19 +236,34 @@ class GenesisRuntime:
     def ingest(self, content: str, *, source: str, kind: str = "claim",
                confidence: float = 0.5, tags: list[str] | None = None,
                evidence: list[str] | None = None, record_id: str | None = None) -> dict[str, Any]:
-        if record_id is not None and (not isinstance(record_id,str) or not record_id.strip() or record_id in self.graph.records):
+        if record_id is not None and (not isinstance(record_id,str) or not record_id.strip() or record_id in self.graph):
             raise RuntimeIntegrationError("graph record id must be nonempty and unique")
+        current = max(self.graph_counter, _graph_highwater(self.graph.record_ids()))
         if record_id is None:
-            candidate=self.graph_counter+1
-            while "g-%04d"%candidate in self.graph.records:candidate+=1
-            gid="g-%04d"%candidate
+            candidate = current + 1
+            if candidate > _GRAPH_SEQUENCE_MAX:
+                raise RuntimeIntegrationError("graph record id sequence exhausted")
+            gid = "g-%04d" % candidate
         else:
-            gid=record_id
-            m=re.fullmatch(r"g-(\d{1,12})",gid)
-            candidate=max(self.graph_counter,int(m.group(1))) if m else self.graph_counter
+            gid = record_id
+            sequence = _graph_highwater([gid])
+            if sequence and sequence <= current:
+                raise RuntimeIntegrationError("graph sequence id cannot be reused or moved backwards")
+            candidate = max(current, sequence)
+        # Validate graph-specific metadata before the durable layered insert.
+        # This is one trusted runtime instance, not a cross-file transaction.
+        if type(confidence) not in (int, float) or not 0 <= confidence <= 1 or not math.isfinite(confidence):
+            raise RuntimeIntegrationError("confidence must be a finite number in 0..1")
+        try:
+            clean_tags = self.graph.validate_add(gid, content, tags, max(0.1, confidence * 10.0))
+        except ValueError as exc:
+            raise RuntimeIntegrationError(str(exc)) from None
         item = self.memory.add(content, source=source, layer="L0", kind=kind,
                                confidence=confidence, evidence=evidence)
-        rec = self.graph.add(gid, content, tags=tags or [], importance=max(0.1, confidence * 10.0))
+        # The layered store can return a deduplicated, older sourced record.
+        # Do not invent a higher graph importance or variant text on replay.
+        rec = self.graph.add(gid, item.content, tags=clean_tags, importance=max(0.1, item.confidence * 10.0))
+        self.graph_counter = candidate
         return {"memory_id": item.id, "memory_layer": item.layer, "graph_id": rec.id,
                 "source": item.source, "source_hash": item.source_hash}
 
