@@ -144,9 +144,12 @@
         "classification": "LOCAL_COGNITIVE_FIXTURE_ONLY",
         "implementation": "genesis_model/memory_layers.py",
         "tests": [
-          "tests/test_memory_layers.py:MemoryLayerTests.test_conflict_resolution_and_bitemporal"
+          "tests/test_memory_layers.py:MemoryLayerTests.test_conflict_resolution_and_bitemporal",
+          "tests/test_memory_layers.py:MemoryLayerTests.test_valid_time_rejects_invalid_dates_and_empty_boundaries",
+          "tests/test_memory_layers.py:MemoryLayerTests.test_date_only_and_utc_midnight_are_same_event_time",
+          "tests/test_memory_layers.py:MemoryLayerTests.test_invalid_persisted_date_refused_even_if_query_would_filter_it"
         ],
-        "limitations": "Local valid-date fixture only; no full bitemporal revision guarantee.",
+        "limitations": "Local active-record valid-time fixtures and strict UTC instants only; no recorded-time revision history or full bitemporal guarantee.",
         "independent_acceptance": false
       }
     },

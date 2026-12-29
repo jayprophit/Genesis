@@ -158,6 +158,36 @@ class MemoryLayerTests(unittest.TestCase):
         self.assertEqual((retained.layer, retained.version), ("L4", 3))
         self.assertEqual(retained.evidence, ["edited", "promotion-proof"])
 
+    def test_valid_time_rejects_invalid_dates_and_empty_boundaries(self):
+        for value in ("2026-02-30", "2026-1-02", "2026-01-01T25:00:00Z",
+                      "2026-01-01T00:00:00+00:00", "", True):
+            with self.subTest(value=value), self.assertRaises(MemoryError):
+                self.store.add("invalid", source="fixture", valid_from=value)
+            with self.subTest(query=value), self.assertRaises(MemoryError):
+                self.store.bitemporal_at(value)
+        with self.assertRaises(MemoryError):
+            self.store.add("zero duration", source="fixture", valid_from="2026-01-01",
+                           valid_to="2026-01-01T00:00:00Z")
+        self.assertEqual(self.store.stats(), {})
+
+    def test_date_only_and_utc_midnight_are_same_event_time(self):
+        a = self.store.add("start", source="fixture", valid_from="2026-01-01T00:00:00Z")
+        b = self.store.add("end", source="fixture", valid_to="2026-01-01T00:00:00Z")
+        self.assertEqual({x.id for x in self.store.bitemporal_at("2026-01-01")}, {a.id})
+        self.assertEqual({x.id for x in self.store.bitemporal_at("2026-01-01T00:00:00Z")}, {a.id})
+        with self.assertRaises(MemoryError):
+            self.store.update_fields(b.id, valid_from="2026-01-01")
+        self.assertIsNone(self.store.get(b.id).valid_from)
+
+    def test_invalid_persisted_date_refused_even_if_query_would_filter_it(self):
+        item = self.store.add("claim", source="fixture")
+        self.store.conn.execute("UPDATE memory_items SET valid_from=? WHERE id=?", ("zz-invalid", item.id))
+        self.store.conn.commit()
+        with self.assertRaises(MemoryError):
+            self.store.get(item.id)
+        with self.assertRaises(MemoryError):
+            self.store.bitemporal_at("2026-01-01")
+
     def test_user_delete_and_audit(self):
         item = self.store.add("private", source="camera", layer="L0", kind="sensory")
         self.store.delete_item(item.id)
