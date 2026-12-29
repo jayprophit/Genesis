@@ -65,9 +65,11 @@
         "implementation": "genesis_model/hybrid_memory.py",
         "tests": [
           "tests/test_hybrid_memory.py:HybridMemoryTests.test_keyword_and_vector_retrieval",
-          "tests/test_hybrid_memory.py:HybridMemoryTests.test_weight_validation_and_deterministic_tie"
+          "tests/test_hybrid_memory.py:HybridMemoryTests.test_weight_validation_and_deterministic_tie",
+          "tests/test_hybrid_memory.py:HybridRecallIntegrityTests.test_add_and_records_are_detached_from_stored_index",
+          "tests/test_hybrid_memory.py:HybridRecallIntegrityTests.test_strict_finite_typed_parameters_fail_before_mutation"
         ],
-        "limitations": "Toy keyword/vector retrieval, not held-out benchmark or production indexing.",
+        "limitations": "Local feature-hash retrieval with detached index receipts, typed finite weights and deterministic ranking; not a held-out benchmark, trained embeddings, permission filter or production indexing.",
         "independent_acceptance": false
       }
     },
@@ -93,9 +95,11 @@
         "classification": "LOCAL_COGNITIVE_FIXTURE_ONLY",
         "implementation": "genesis_model/hybrid_memory.py",
         "tests": [
-          "tests/test_hybrid_memory.py:HybridMemoryTests.test_graph_expansion_meets_threshold"
+          "tests/test_hybrid_memory.py:HybridMemoryTests.test_graph_expansion_meets_threshold",
+          "tests/test_hybrid_memory.py:HybridRecallIntegrityTests.test_one_hop_snapshot_prevents_score_cascade",
+          "tests/test_hybrid_memory.py:HybridRecallIntegrityTests.test_aggregate_graph_bonus_capped_even_with_many_seed_links"
         ],
-        "limitations": "Fixture graph expansion and threshold; no large-scale qualification.",
+        "limitations": "Local labelled graph fixture; frozen one-hop seeds and capped cumulative boost, not a truth confidence, production-scale or cross-user retrieval qualification.",
         "independent_acceptance": false
       }
     },
