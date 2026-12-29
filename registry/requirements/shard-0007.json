@@ -243,9 +243,17 @@
           "tests/test_runtime_reconciliation_inspect.py:RuntimeReconciliationTests.test_wrong_ghost_trace_same_identity_is_not_cycle_evidence",
           "tests/test_runtime_reconciliation_inspect.py:RuntimeReconciliationTests.test_inspection_does_not_claim_or_reclassify_running_task",
           "tests/test_runtime_reconciliation_inspect.py:RuntimeReconciliationTests.test_sqlite_sidecars_prevent_unverified_immutable_read",
-          "tests/test_runtime_reconciliation_inspect.py:RuntimeReconciliationTests.test_legacy_cycle_receipt_is_distinguished_not_upgraded_by_inference"
+          "tests/test_runtime_reconciliation_inspect.py:RuntimeReconciliationTests.test_legacy_cycle_receipt_is_distinguished_not_upgraded_by_inference",
+          "tests/test_runtime_recovery_abandon.py:RuntimeRecoveryAbandonTests.test_unresolved_interrupted_cycle_blocks_new_cycle_before_mutation",
+          "tests/test_runtime_recovery_abandon.py:RuntimeRecoveryAbandonTests.test_explicit_owner_abandon_preserves_interrupted_outcome_and_unblocks_new_id",
+          "tests/test_runtime_recovery_abandon.py:RuntimeRecoveryAbandonTests.test_pending_runtime_cycle_can_be_abandoned_only_explicitly",
+          "tests/test_runtime_recovery_abandon.py:RuntimeRecoveryAbandonTests.test_failed_known_attempt_id_is_not_reused_after_counter_rollback",
+          "tests/test_runtime_recovery_abandon.py:RuntimeRecoveryAbandonTests.test_abandon_persistence_failure_never_releases_unresolved_state",
+          "tests/test_runtime_recovery_abandon.py:RuntimeRecoveryAbandonTests.test_abandon_cannot_change_known_terminal_or_running_task",
+          "tests/test_runtime_recovery_abandon.py:RuntimeRecoveryAbandonTests.test_forged_persisted_abandonment_owner_is_not_accepted",
+          "tests/test_runtime_recovery_abandon.py:RuntimeRecoveryAbandonTests.test_cli_requires_explicit_owner_reason_and_inspection_reports_abandon"
         ],
-        "limitations": "Local close/reopen, strict state reads, graph highwater persistence, cooperating single-root writer claims and atomic single-file replacements. Orphan writer claims fail closed and need explicit recovery. Legacy graph snapshots infer highwater from existing IDs only. Local identity-bound task snapshot recovery retains pending and terminal outcomes, marks interrupted claims for reconciliation without automatic replay, and refuses corrupt or changed snapshots. Explicit orphan-marker recovery requires confirmed writer exit. Read-only local receipt inspection distinguishes historical outcome from retained identity, graph, SQLite and Ghost evidence; completed cycle identity rollback is refused. No cross-file transaction, remote backup, hostile filesystem or host-loss recovery claim.",
+        "limitations": "Local close/reopen, strict state reads, graph highwater persistence, cooperating single-root writer claims and atomic single-file replacements. Orphan writer claims fail closed and need explicit recovery. Legacy graph snapshots infer highwater from existing IDs only. Local identity-bound task snapshot recovery retains pending and terminal outcomes, marks interrupted claims for reconciliation without automatic replay, and refuses corrupt or changed snapshots. Explicit orphan-marker recovery requires confirmed writer exit. Read-only local receipt inspection distinguishes historical outcome from retained identity, graph, SQLite and Ghost evidence; completed cycle identity rollback is refused. Unresolved runtime attempts block new cycles; explicit local-owner abandonment retains uncertainty and preserves attempt identity without replay. No cross-file transaction, remote backup, hostile filesystem or host-loss recovery claim.",
         "independent_acceptance": false
       }
     },

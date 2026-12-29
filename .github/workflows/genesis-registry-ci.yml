@@ -37,6 +37,7 @@ on:
       - "tests/test_native_hive_integrity.py"
       - "tests/test_runtime_task_recovery.py"
       - "tests/test_runtime_reconciliation_inspect.py"
+      - "tests/test_runtime_recovery_abandon.py"
       - "genesis_model/communication_bridge.py"
       - "tests/test_communication_bridge.py"
       - "tests/test_identity.py"
@@ -84,6 +85,7 @@ on:
       - "tests/test_native_hive_integrity.py"
       - "tests/test_runtime_task_recovery.py"
       - "tests/test_runtime_reconciliation_inspect.py"
+      - "tests/test_runtime_recovery_abandon.py"
       - "genesis_model/communication_bridge.py"
       - "tests/test_communication_bridge.py"
       - "tests/test_identity.py"
@@ -109,7 +111,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Stdlib registry tests (no torch)
-        run: python -m unittest tests.test_crosswalk tests.test_capability_registry tests.test_registry_server tests.test_registry_server_http tests.test_agent_approval tests.test_communication_bridge tests.test_native_hive_integrity tests.test_runtime_task_recovery tests.test_runtime_reconciliation_inspect tests.test_model_qualification_evidence tests.test_virtual_card_cycle tests.test_cognitive_registry tests.test_cognitive_integrity tests.test_coordination tests.test_memory_layers tests.test_metacognition tests.test_hybrid_memory tests.test_hive_knowledge tests.test_identity tests.test_identity_continuity tests.test_identity_registry -v
+        run: python -m unittest tests.test_crosswalk tests.test_capability_registry tests.test_registry_server tests.test_registry_server_http tests.test_agent_approval tests.test_communication_bridge tests.test_native_hive_integrity tests.test_runtime_task_recovery tests.test_runtime_reconciliation_inspect tests.test_runtime_recovery_abandon tests.test_model_qualification_evidence tests.test_virtual_card_cycle tests.test_cognitive_registry tests.test_cognitive_integrity tests.test_coordination tests.test_memory_layers tests.test_metacognition tests.test_hybrid_memory tests.test_hive_knowledge tests.test_identity tests.test_identity_continuity tests.test_identity_registry -v
       - name: Registry CLI smoke
         run: |
           python -m genesis_model.crosswalk --help >/dev/null
