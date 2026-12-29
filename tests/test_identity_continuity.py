@@ -152,6 +152,50 @@ class GhostContinuityTests(unittest.TestCase):
         self.assertTrue(ghost.verify(ident))
         self.assertEqual(len(ghost.traces),1)
 
+    def test_ghost_refuses_ambiguous_or_unbounded_observation_encoding(self):
+        ident=PersistentIdentity.create("fixture",{"x":1},timestamp=T0)
+        ghost=Ghost(ident)
+        nested=[]
+        for _ in range(70):
+            nested=[nested]
+        for value in ({1:"same as string key"}, {"x":(1,2)},
+                      {"x":nested},{"x":"x"*(4*1024*1024)},
+                      {True:"same as string key"}):
+            with self.subTest(kind=type(next(iter(value))), length=len(str(value))),self.assertRaises(GhostError):
+                ghost.observe(ident,memory_state=value,interoception={},world_state={})
+        self.assertEqual(len(ghost.traces),0)
+        trace=ghost.observe(ident,memory_state={"x":[1,2]},interoception={},world_state={})
+        expected="sha256:"+hashlib.sha256(b'{"x":[1,2]}').hexdigest()
+        self.assertEqual(trace.memory_digest,expected)
+        self.assertTrue(ghost.verify(ident))
+
+    def test_ghost_restore_can_require_external_head_and_refuse_truncation(self):
+        ident=PersistentIdentity.create("fixture",{"x":1},timestamp=T0)
+        ghost=Ghost(ident)
+        old=ghost.export()
+        trace=ghost.observe(ident,memory_state={},interoception={},world_state={})
+        current=ghost.export()
+        self.assertTrue(Ghost.restore(current,ident,expected_head=trace.trace_hash).verify(ident))
+        for pin in (trace.trace_hash,"sha256:"+"a"*64,"malformed"):
+            with self.subTest(pin=pin),self.assertRaises(GhostError):
+                Ghost.restore(old,ident,expected_head=pin)
+        self.assertTrue(Ghost.restore(old,ident,expected_head=Ghost.GENESIS_HASH).verify(ident))
+        self.assertTrue(Ghost.restore(old,ident).verify(ident))
+
+    def test_runtime_observation_refuses_falsey_nonobject_extras(self):
+        with tempfile.TemporaryDirectory() as td:
+            rt=GenesisRuntime(td)
+            try:
+                before=len(rt.ghost.traces)
+                for value in ([],False,0,""):
+                    with self.subTest(value=value),self.assertRaises(GhostError):
+                        rt.observe_ghost(value)
+                self.assertEqual(len(rt.ghost.traces),before)
+                rt.observe_ghost(None)
+                self.assertEqual(len(rt.ghost.traces),before+1)
+            finally:
+                rt.close()
+
     def test_ghost_clock_regression_refuses_append(self):
         ident=PersistentIdentity.create("fixture",{"x":1},timestamp=T0)
         ghost=Ghost(ident)
