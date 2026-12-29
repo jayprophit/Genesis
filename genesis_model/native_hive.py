@@ -217,10 +217,87 @@ class Task:
 
 class TaskBoard:
     """Trusted-local task lifecycle, not external worker authentication."""
-    def __init__(self, eligible: Callable[[str, str], bool] | None = None):
+    def __init__(self, eligible: Callable[[str, str], bool] | None = None, *,
+                 snapshot: dict[str, Any] | None = None,
+                 persist: Callable[[dict[str, Any]], None] | None = None):
         self._tasks: dict[str, Task] = {}
         self._eligible = eligible
+        self._persist = persist
         self._lock = RLock()
+        if snapshot is not None:
+            loaded = self._validated_snapshot(snapshot)
+            interrupted = False
+            for task in loaded.values():
+                if task.status == "running":
+                    task.status = "interrupted"
+                    task.result = {"error": "prior runtime ended before terminal outcome",
+                                   "reconcile_required": True}
+                    interrupted = True
+            if interrupted:
+                self._commit(loaded)
+            else:
+                self._tasks = loaded
+
+    @staticmethod
+    def _validated_snapshot(snapshot):
+        _task_json(snapshot)
+        if type(snapshot) is not dict:
+            raise HiveError("task snapshot must be an object")
+        loaded = {}
+        names = set(Task.__dataclass_fields__)
+        for key, row in snapshot.items():
+            if type(row) is not dict or set(row) != names:
+                raise HiveError("invalid persisted task shape")
+            task = Task(**copy.deepcopy(row))
+            if (not all(_named(v) for v in (key, task.task_id, task.title, task.capability))
+                    or key != task.task_id or type(task.dependencies) is not list
+                    or not all(_named(d) for d in task.dependencies)
+                    or len(set(task.dependencies)) != len(task.dependencies)):
+                raise HiveError("invalid persisted task identity or dependencies")
+            if task.status not in ("pending", "running", "completed", "failed", "interrupted"):
+                raise HiveError("invalid persisted task status")
+            if task.status == "pending":
+                if task.assigned_to is not None or task.result is not None:
+                    raise HiveError("pending task cannot have an actor or outcome")
+            elif not _named(task.assigned_to):
+                raise HiveError("claimed task missing actor")
+            if task.status == "running" and task.result is not None:
+                raise HiveError("running task cannot have terminal outcome")
+            if task.status == "failed" and (type(task.result) is not dict
+                    or set(task.result) != {"error"} or not _named(task.result["error"])):
+                raise HiveError("invalid persisted failure")
+            if task.status == "interrupted" and (type(task.result) is not dict
+                    or set(task.result) != {"error", "reconcile_required"}
+                    or not _named(task.result["error"]) or task.result["reconcile_required"] is not True):
+                raise HiveError("invalid persisted interruption")
+            loaded[key] = task
+        # Validate dependency presence, terminal predecessors and acyclicity.
+        remaining = {key: len(task.dependencies) for key, task in loaded.items()}
+        dependents = {key: [] for key in loaded}
+        for key, task in loaded.items():
+            for dep in task.dependencies:
+                if dep not in loaded or (task.status != "pending" and loaded[dep].status != "completed"):
+                    raise HiveError("invalid persisted dependency state")
+                dependents[dep].append(key)
+        ready = [key for key, count in remaining.items() if count == 0]
+        visited = 0
+        while ready:
+            key = ready.pop()
+            visited += 1
+            for other in dependents[key]:
+                remaining[other] -= 1
+                if remaining[other] == 0:
+                    ready.append(other)
+        if visited != len(loaded):
+            raise HiveError("cyclic persisted task dependencies")
+        return loaded
+
+    def _commit(self, next_tasks):
+        # The persistence callback writes the entire next snapshot before
+        # it becomes the authoritative in-memory state.
+        if self._persist is not None:
+            self._persist(copy.deepcopy({k: vars(v) for k, v in next_tasks.items()}))
+        self._tasks = next_tasks
 
     @property
     @_board_lock
@@ -246,7 +323,9 @@ class TaskBoard:
         for dep in task.dependencies:
             if dep not in self._tasks:
                 raise HiveError("unknown dependency " + dep)
-        self._tasks[task.task_id] = copy.deepcopy(task)
+        next_tasks = copy.deepcopy(self._tasks)
+        next_tasks[task.task_id] = copy.deepcopy(task)
+        self._commit(next_tasks)
         return copy.deepcopy(self._tasks[task.task_id])
 
     @_board_lock
@@ -263,9 +342,11 @@ class TaskBoard:
             raise HiveError("agent lacks declared task capability")
         if not all(self._tasks[d].status == "completed" for d in t.dependencies):
             raise HiveError("dependencies incomplete")
-        t.status = "running"
-        t.assigned_to = agent
-        return copy.deepcopy(t)
+        next_tasks = copy.deepcopy(self._tasks)
+        next_tasks[task_id].status = "running"
+        next_tasks[task_id].assigned_to = agent
+        self._commit(next_tasks)
+        return copy.deepcopy(self._tasks[task_id])
 
     def _finish(self, task_id, status, result, agent):
         t = self._get(task_id)
@@ -278,9 +359,11 @@ class TaskBoard:
             raise HiveError("terminal task outcome cannot be rewritten")
         if t.status != "running":
             raise HiveError("task is not running")
-        t.status = status
-        t.result = copy.deepcopy(result)
-        return copy.deepcopy(t)
+        next_tasks = copy.deepcopy(self._tasks)
+        next_tasks[task_id].status = status
+        next_tasks[task_id].result = copy.deepcopy(result)
+        self._commit(next_tasks)
+        return copy.deepcopy(self._tasks[task_id])
 
     @_board_lock
     def complete(self, task_id: str, result: Any = None, *, agent: str | None = None) -> Task:
@@ -351,12 +434,14 @@ class Specialist:
 
 class NativeHiveMind:
     """Genesis native collective intelligence coordinator (standalone)."""
-    def __init__(self, roles: RoleRegistry | None = None, preflight: Preflight | None = None):
+    def __init__(self, roles: RoleRegistry | None = None, preflight: Preflight | None = None, *,
+                 task_snapshot: dict[str, Any] | None = None,
+                 task_persist: Callable[[dict[str, Any]], None] | None = None):
         self.roles = roles or RoleRegistry()
         self.preflight = preflight or Preflight(required=["local_model"])
         self.blackboard = SharedBlackboard()
         self._specialists: dict[str, Specialist] = {}
-        self.tasks = TaskBoard(self._eligible_for_task)
+        self.tasks = TaskBoard(self._eligible_for_task, snapshot=task_snapshot, persist=task_persist)
         self.activity = IdempotentActivityLog()
         self.leases = WorktreeLeases()
         self._checkpoints: list[dict[str, Any]] = []
