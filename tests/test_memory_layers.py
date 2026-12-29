@@ -1,4 +1,7 @@
 import sys, tempfile, unittest
+import sqlite3
+import threading
+from unittest.mock import patch
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from genesis_model.memory_layers import LayeredMemoryStore, MemoryError
@@ -52,6 +55,108 @@ class MemoryLayerTests(unittest.TestCase):
         losers = self.store.resolve_conflict("k1", b.id)
         self.assertEqual(losers, [a.id])
         self.assertEqual([x.id for x in self.store.conflicts("k1")], [b.id])
+
+    def test_failed_audit_does_not_leave_pending_memory_mutations(self):
+        self.store.conn.execute("""CREATE TRIGGER reject_added_audit BEFORE INSERT ON memory_audit
+            WHEN NEW.action='added' BEGIN SELECT RAISE(ABORT,'synthetic audit failure'); END""")
+        self.store.conn.commit()
+        with self.assertRaises(sqlite3.DatabaseError):
+            self.store.add("failed synthetic item", source="fixture", item_id="failed")
+        self.assertFalse(self.store.conn.in_transaction)
+        self.assertEqual(self.store.stats(), {})
+        self.store.conn.execute("DROP TRIGGER reject_added_audit")
+        self.store.conn.commit()
+        self.store.add("succeed", source="fixture", item_id="good")
+        other = LayeredMemoryStore(self.tmp.name)
+        try:
+            self.assertEqual(other.stats(), {"L0": 1})
+            with self.assertRaises(MemoryError):
+                other.get("failed")
+        finally:
+            other.close()
+
+    def test_audited_promotion_rollback_preserves_previous_version(self):
+        item = self.store.add("claim", source="fixture", layer="L3")
+        with patch.object(self.store, "_audit", side_effect=RuntimeError("synthetic audit failure")):
+            with self.assertRaises(RuntimeError):
+                self.store.promote(item.id, "L4", evidence=["receipt"])
+        self.assertFalse(self.store.conn.in_transaction)
+        kept = self.store.get(item.id)
+        self.assertEqual((kept.layer, kept.version, kept.evidence), ("L3", 1, []))
+
+    def test_conflict_and_delete_audit_failure_rolls_back(self):
+        first = self.store.add("first", source="fixture", key="k")
+        second = self.store.add("second", source="fixture", key="k")
+        with patch.object(self.store, "_audit", side_effect=RuntimeError("synthetic audit failure")):
+            with self.assertRaises(RuntimeError):
+                self.store.resolve_conflict("k", first.id)
+            self.assertFalse(self.store.conn.in_transaction)
+            self.assertIsNone(self.store.get(second.id).superseded_by)
+            with self.assertRaises(RuntimeError):
+                self.store.delete_item(first.id)
+            self.assertFalse(self.store.conn.in_transaction)
+            self.assertEqual(self.store.get(first.id).version, 1)
+        self.assertEqual({item.id for item in self.store.conflicts("k")}, {first.id, second.id})
+
+    def test_caller_owned_raw_transaction_is_not_committed_or_rolled_back(self):
+        self.store.conn.execute("BEGIN")
+        self.store.conn.execute("INSERT INTO memory_audit(item_id,action,detail,at) VALUES(?,?,?,?)",
+                                ("fixture", "raw", "fixture", "2026-01-01"))
+        try:
+            with self.assertRaises(MemoryError):
+                self.store.add("should not commit", source="fixture")
+            self.assertTrue(self.store.conn.in_transaction)
+            self.assertEqual(len(self.store.audit_log()), 1)
+        finally:
+            self.store.conn.rollback()
+        self.assertEqual(self.store.audit_log(), [])
+        self.assertEqual(self.store.stats(), {})
+
+    def test_cross_connection_edit_cannot_overwrite_promoted_evidence(self):
+        item = self.store.add("claim", source="fixture", layer="L3", evidence=["initial"])
+        first_read = threading.Event()
+        second_started = threading.Event()
+        second_done = threading.Event()
+        errors = []
+        def edit():
+            local = LayeredMemoryStore(self.tmp.name)
+            try:
+                original = local.get
+                def pause_read(iid):
+                    result = original(iid)
+                    if not first_read.is_set():
+                        first_read.set()
+                        if not second_started.wait(2):
+                            raise RuntimeError("other writer failed to start")
+                        second_done.wait(0.25)
+                    return result
+                with patch.object(local, "get", side_effect=pause_read):
+                    local.update_fields(item.id, evidence=["edited"])
+            except BaseException as exc:
+                errors.append(exc)
+            finally:
+                local.close()
+        def promote():
+            local = LayeredMemoryStore(self.tmp.name)
+            try:
+                if not first_read.wait(2):
+                    raise RuntimeError("first writer failed to read")
+                second_started.set()
+                local.promote(item.id, "L4", evidence=["promotion-proof"])
+            except BaseException as exc:
+                errors.append(exc)
+            finally:
+                second_done.set()
+                local.close()
+        left = threading.Thread(target=edit)
+        right = threading.Thread(target=promote)
+        left.start(); right.start()
+        left.join(7); right.join(7)
+        self.assertFalse(left.is_alive() or right.is_alive())
+        self.assertEqual(errors, [])
+        retained = self.store.get(item.id)
+        self.assertEqual((retained.layer, retained.version), ("L4", 3))
+        self.assertEqual(retained.evidence, ["edited", "promotion-proof"])
 
     def test_user_delete_and_audit(self):
         item = self.store.add("private", source="camera", layer="L0", kind="sensory")
