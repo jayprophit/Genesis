@@ -184,9 +184,14 @@ class CapabilityRegistry:
         total = len(self.parts)
         drafted = len(self.drafted_parts())
         reqs = list(requirements or [])
-        verified = sum(1 for r in reqs if r.get("ladder_state") in
-                       ("INDEPENDENTLY_VERIFIED", "PRODUCTION_QUALIFIED"))
         audited = sum(1 for r in reqs if r.get("audited") is True)
+        audited_engineering = [r for r in reqs if r.get("audited") is True
+                               and r.get("req_type") not in (None, "research")]
+        # A maturity label alone cannot promote an unaudited, partial, or
+        # research-only record to implementation coverage.
+        verified = sum(1 for r in audited_engineering
+                       if r.get("impl_status") == "IMPLEMENTED" and r.get("ladder_state") in
+                       ("INDEPENDENTLY_VERIFIED", "PRODUCTION_QUALIFIED"))
         return {
             "parts_total": total,
             "parts_drafted": drafted,
@@ -201,11 +206,14 @@ class CapabilityRegistry:
             "batches_complete": len(self.batches_by_state("COMPLETE")),
             "known_atomic_requirements": len(reqs),
             "audited_requirements": audited,
+            "audited_engineering_requirements": len(audited_engineering),
             "verified_implementation_count": verified,
-            "verified_implementation_fraction": round(verified / audited, 4) if audited else None,
+            "verified_implementation_fraction": (round(verified / len(audited_engineering), 4)
+                                                 if audited_engineering else None),
+            "verification_basis": "REGISTRY_STATUS_ONLY_NOT_INDEPENDENT_PROOF",
             "actual_implementation_coverage": "UNKNOWN_UNAUDITED",
-            "note": "verified fraction is None when no requirement has been audited; "
-                    "0 verified does not mean 0 implemented",
+            "note": "verified fraction is None when no engineering requirement has been audited; "
+                    "registry status is not independent evidence; 0 verified does not mean 0 implemented",
         }
 
     def link_report(self, crosswalk_layers: list[str] | None = None) -> dict:
@@ -251,7 +259,11 @@ def load_requirement_shards(shard_dir: str | Path | None = None) -> list[dict]:
     d = Path(shard_dir) if shard_dir is not None else SHARD_DIR
     out: list[dict] = []
     for path in sorted(d.glob("shard-*.json")):
-        reqs = validate_shard(json.loads(path.read_text()))
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+            raise RegistryError("invalid requirement shard: %s" % path.name) from exc
+        reqs = validate_shard(data)
         validate_shard({"schema": SHARD_SCHEMA, "requirements": reqs}, known_ids={r["req_id"] for r in out})
         out.extend(reqs)
     return out
@@ -276,8 +288,13 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     cmd = args.cmd or "stats"
     if cmd == "validate":
-        print("valid: %d parts, %d engines, %d streams, %d batches, %d ladder levels"
-              % (len(reg.parts), len(reg.engines), len(reg.streams), len(reg.queue), len(reg.ladder)))
+        try:
+            reqs = load_requirement_shards(Path(args.registry).parent / "requirements" if args.registry else SHARD_DIR)
+        except RegistryError as exc:
+            print("shard error: %s" % exc)
+            return 2
+        print("valid: %d parts, %d engines, %d streams, %d batches, %d ladder levels; %d atomic requirements"
+              % (len(reg.parts), len(reg.engines), len(reg.streams), len(reg.queue), len(reg.ladder), len(reqs)))
     elif cmd == "parts":
         for p in reg.parts:
             print("%-9s %-8s sections %-18s %s" % (p["id"], p["status"], p["sections"], p["title"]))
@@ -304,7 +321,7 @@ def main(argv: list[str] | None = None) -> int:
         print("%d hit(s)" % (len(hits["parts"]) + len(hits["engines"]) + len(hits["streams"])))
     elif cmd == "coverage":
         try:
-            reqs = load_requirement_shards()
+            reqs = load_requirement_shards(Path(args.registry).parent / "requirements" if args.registry else SHARD_DIR)
         except RegistryError as exc:
             print("shard error: %s" % exc)
             return 2
