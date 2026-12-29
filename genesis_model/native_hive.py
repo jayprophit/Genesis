@@ -254,12 +254,12 @@ class TaskBoard:
                     or not all(_named(d) for d in task.dependencies)
                     or len(set(task.dependencies)) != len(task.dependencies)):
                 raise HiveError("invalid persisted task identity or dependencies")
-            if task.status not in ("pending", "running", "completed", "failed", "interrupted"):
+            if task.status not in ("pending", "running", "completed", "failed", "interrupted", "abandoned"):
                 raise HiveError("invalid persisted task status")
             if task.status == "pending":
                 if task.assigned_to is not None or task.result is not None:
                     raise HiveError("pending task cannot have an actor or outcome")
-            elif not _named(task.assigned_to):
+            elif task.status != "abandoned" and not _named(task.assigned_to):
                 raise HiveError("claimed task missing actor")
             if task.status == "running" and task.result is not None:
                 raise HiveError("running task cannot have terminal outcome")
@@ -270,13 +270,31 @@ class TaskBoard:
                     or set(task.result) != {"error", "reconcile_required"}
                     or not _named(task.result["error"]) or task.result["reconcile_required"] is not True):
                 raise HiveError("invalid persisted interruption")
+            if task.status == "abandoned":
+                result = task.result
+                if (type(result) is not dict or set(result) != {"decision", "owner", "reason", "prior_status", "prior_result", "outcome_verified"}
+                        or result["decision"] != "abandon_without_replay" or result["outcome_verified"] is not False
+                        or not _named(result["owner"]) or not _named(result["reason"])):
+                    raise HiveError("invalid persisted abandonment")
+                if result["prior_status"] == "pending":
+                    if task.assigned_to is not None or result["prior_result"] is not None:
+                        raise HiveError("invalid pending abandonment")
+                elif result["prior_status"] == "interrupted":
+                    prior = result["prior_result"]
+                    if (not _named(task.assigned_to) or type(prior) is not dict
+                            or set(prior) != {"error", "reconcile_required"}
+                            or not _named(prior["error"]) or prior["reconcile_required"] is not True):
+                        raise HiveError("invalid interrupted abandonment")
+                else:
+                    raise HiveError("abandonment prior state invalid")
             loaded[key] = task
         # Validate dependency presence, terminal predecessors and acyclicity.
         remaining = {key: len(task.dependencies) for key, task in loaded.items()}
         dependents = {key: [] for key in loaded}
         for key, task in loaded.items():
             for dep in task.dependencies:
-                if dep not in loaded or (task.status != "pending" and loaded[dep].status != "completed"):
+                unclaimed = task.status == "pending" or (task.status == "abandoned" and task.result["prior_status"] == "pending")
+                if dep not in loaded or (not unclaimed and loaded[dep].status != "completed"):
                     raise HiveError("invalid persisted dependency state")
                 dependents[dep].append(key)
         ready = [key for key, count in remaining.items() if count == 0]
@@ -374,6 +392,28 @@ class TaskBoard:
         if not _named(reason):
             raise HiveError("task failure reason required")
         return self._finish(task_id, "failed", {"error": reason}, agent)
+
+    @_board_lock
+    def abandon(self, task_id: str, *, owner: str, reason: str) -> Task:
+        """Explicit local disposition, never proof of completion or failure."""
+        if not _named(owner) or not _named(reason):
+            raise HiveError("abandonment requires owner and reason")
+        task = self._get(task_id)
+        if task.status == "abandoned":
+            if task.result["owner"] == owner and task.result["reason"] == reason:
+                return copy.deepcopy(task)
+            raise HiveError("abandonment decision cannot be rewritten")
+        if task.status not in ("pending", "interrupted"):
+            raise HiveError("only pending or interrupted tasks may be abandoned")
+        decision = {"decision": "abandon_without_replay", "owner": owner, "reason": reason,
+                    "prior_status": task.status, "prior_result": copy.deepcopy(task.result),
+                    "outcome_verified": False}
+        _task_json(decision)
+        next_tasks = copy.deepcopy(self._tasks)
+        next_tasks[task_id].status = "abandoned"
+        next_tasks[task_id].result = decision
+        self._commit(next_tasks)
+        return copy.deepcopy(self._tasks[task_id])
 
     @_board_lock
     def snapshot(self):

@@ -170,6 +170,8 @@ def _verify_completed_cycle_identity(tasks, identity):
     except HiveError as exc:
         raise RuntimeIntegrationError("stored task state invalid") from exc
     for task in validated.values():
+        if task.status == "abandoned" and task.result["owner"] != identity.owner:
+            raise RuntimeIntegrationError("task abandonment owner mismatch; reconciliation required")
         if _runtime_cycle_number(task.task_id) is not None and task.status == "completed":
             if not _cycle_identity_matches(task, identity):
                 raise RuntimeIntegrationError("completed runtime cycle identity missing; reconciliation required")
@@ -535,10 +537,33 @@ class GenesisRuntime:
         return {"sequence": trace.sequence, "trace_hash": trace.trace_hash,
                 "identity_head": trace.identity_head, "snapshot_digest": _digest(snapshot)}
 
+    def abandon_recovery_task(self, task_id: str, reason: str, *, owner: str) -> dict[str, Any]:
+        """Record a deliberate no-replay disposition under the local owner identifier."""
+        self._assert_claim()
+        if owner != self.identity.owner:
+            raise PermissionError("stored runtime owner required")
+        outcome = self.hive.tasks.abandon(task_id, owner=owner, reason=reason)
+        return dict(vars(outcome))
+
+    def _next_runtime_cycle(self):
+        tasks = self.hive.tasks.tasks
+        unresolved = sorted(tid for tid, task in tasks.items()
+                            if _runtime_cycle_number(tid) is not None
+                            and task.status in ("pending", "running", "interrupted"))
+        if unresolved:
+            raise RuntimeIntegrationError("runtime cycle reconciliation required: " + ", ".join(unresolved))
+        counter = self.identity.current.state.get("cycles", 0)
+        if type(counter) is not int or counter < 0:
+            raise RuntimeIntegrationError("invalid runtime cycle counter")
+        highwater = max([counter] + [n for tid in tasks if (n := _runtime_cycle_number(tid)) is not None])
+        if highwater >= 10**13 - 1:
+            raise RuntimeIntegrationError("runtime cycle identity exhausted")
+        return highwater + 1
+
     def run_cycle(self, goal: str, *, confidence: float = 0.9, correct: bool = True,
                   actuator_force: tuple[float, float] = (0.5, 0.0)) -> dict[str, Any]:
         self._assert_claim()
-        cycle = int(self.identity.current.state.get("cycles", 0)) + 1
+        cycle = self._next_runtime_cycle()
         available = self.hive.preflight_check({"local_model": True, "workspace": True})
         if not available.get("ok"):
             raise RuntimeIntegrationError("hive preflight failed: " + ",".join(available.get("failures", [])))
@@ -605,7 +630,7 @@ class GenesisRuntime:
     def snapshot(self) -> dict[str, Any]:
         task_rows = self.hive.tasks.tasks
         task_counts = {status: sum(t.status == status for t in task_rows.values())
-                       for status in ("pending", "running", "completed", "failed", "interrupted")}
+                       for status in ("pending", "running", "completed", "failed", "interrupted", "abandoned")}
         return {
             "schema": "genesis.runtime-snapshot/1",
             "identity_id": self.identity.identity_id,
@@ -615,7 +640,9 @@ class GenesisRuntime:
             "memory": self.memory.stats(),
             "graph": self.graph.stats(),
             "tasks": {"counts": task_counts,
-                      "reconcile_required": sorted(k for k,t in task_rows.items() if t.status == "interrupted"),
+                      "reconcile_required": sorted(k for k,t in task_rows.items()
+                          if t.status == "interrupted" or (_runtime_cycle_number(k) is not None
+                                                          and t.status in ("pending", "running"))),
                       "snapshot_digest": self._task_digest,
                       "state_scope": "recorded_local_task_states_not_current_evidence"},
             "ghost_head": self.ghost.traces[-1].trace_hash if self.ghost.traces else None,
@@ -697,8 +724,17 @@ def inspect_runtime_recovery(root: str | os.PathLike[str]) -> dict[str, Any]:
             row = {"task_id": task.task_id, "recorded_status": task.status,
                    "receipt_scope": "not_runtime_cycle_receipt",
                    "current_evidence": "not_checked", "checks": {}}
-            if task.status in ("running", "interrupted"):
+            if task.status in ("running", "interrupted") or (task.status == "pending" and _runtime_cycle_number(task.task_id) is not None):
                 reconcile.add(task.task_id)
+            if task.status == "abandoned":
+                owner_matches = task.result["owner"] == identity.owner
+                row["current_evidence"] = ("abandoned_without_replay" if owner_matches
+                                           else "abandonment_owner_mismatch")
+                row["checks"]["owner_matches_local_identity"] = owner_matches
+                row["outcome_verified"] = False
+                row["prior_status"] = task.result["prior_status"]
+                if not owner_matches:
+                    reconcile.add(task.task_id)
             if task.status == "completed" and _runtime_cycle_number(task.task_id) is not None:
                 matched_identity = _cycle_identity_matches(task, identity)
                 row["checks"]["identity_head_retained"] = matched_identity
@@ -793,17 +829,32 @@ def demo(root: str | os.PathLike[str], *, owner: str = "owner") -> dict[str, Any
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="genesis-runtime", description="Genesis integrated native runtime")
     parser.add_argument("--root", default="runs/runtime")
-    parser.add_argument("--owner", default="owner")
+    parser.add_argument("--owner", default=None)
+    parser.add_argument("--reason", help="explicit reason for abandoning unreconciled work")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--demo", action="store_true")
     mode.add_argument("--inspect-recovery", action="store_true")
+    mode.add_argument("--abandon-recovery", metavar="TASK")
     args = parser.parse_args(argv)
-    if args.inspect_recovery:
+    if args.reason is not None and args.abandon_recovery is None:
+        parser.error("--reason requires --abandon-recovery")
+    if args.abandon_recovery is not None:
+        if not args.owner or not args.reason or not args.reason.strip():
+            parser.error("--abandon-recovery requires explicit --owner and --reason")
+        root = Path(args.root)
+        if not root.is_dir() or root.is_symlink() or _state_file(root / "runtime_tasks.json", absent_ok=True) is None:
+            parser.error("--abandon-recovery requires an existing task snapshot")
+        runtime = GenesisRuntime(root, owner=args.owner)
+        try:
+            out = runtime.abandon_recovery_task(args.abandon_recovery, args.reason, owner=args.owner)
+        finally:
+            runtime.close()
+    elif args.inspect_recovery:
         out = inspect_runtime_recovery(args.root)
     elif args.demo:
-        out = demo(args.root, owner=args.owner)
+        out = demo(args.root, owner=args.owner if args.owner is not None else "owner")
     else:
-        runtime = GenesisRuntime(args.root, owner=args.owner)
+        runtime = GenesisRuntime(args.root, owner=args.owner if args.owner is not None else "owner")
         try:
             out = runtime.snapshot()
         finally:
