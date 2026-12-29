@@ -26,9 +26,9 @@ class RegistryHttpTests(unittest.TestCase):
         cls.httpd.shutdown()
         cls.httpd.server_close()
 
-    def get(self, path):
+    def get(self, path, headers=None):
         c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
-        c.request("GET", path)
+        c.request("GET", path, headers=headers or {})
         r = c.getresponse()
         body = r.read()
         headers = dict(r.getheaders())
@@ -46,6 +46,40 @@ class RegistryHttpTests(unittest.TestCase):
         self.assertIn("textContent", html)
         self.assertNotIn("innerHTML", html)
         self.assertNotIn("http://", html)
+
+    def test_loopback_server_rejects_nonlocal_or_malformed_host(self):
+        for host in ("untrusted.invalid", "untrusted.invalid:" + str(self.port),
+                     "127.0.0.1:0", "localhost@untrusted.invalid",
+                     "127.0.0.1, localhost", "localhost:",
+                     "localhost:abc", ""):
+            with self.subTest(host=host):
+                code, _, body = self.get("/api/requirements", {"Host": host})
+                self.assertEqual(code, 403)
+                self.assertEqual(json.loads(body), {"error": "loopback host required"})
+        for host in ("localhost:" + str(self.port), "127.0.0.1:" + str(self.port)):
+            with self.subTest(host=host):
+                self.assertEqual(self.get("/api/coverage", {"Host": host})[0], 200)
+
+    def test_http_rejects_duplicate_and_missing_host(self):
+        for host_lines in ("", "Host: localhost:" + str(self.port) + "\r\nHost: localhost:" + str(self.port) + "\r\n"):
+            with self.subTest(host_lines=host_lines):
+                c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+                c.connect()
+                c.sock.sendall(("GET /api/coverage HTTP/1.1\r\n" + host_lines + "Connection: close\r\n\r\n").encode())
+                r = c.response_class(c.sock)
+                r.begin()
+                self.assertEqual(r.status, 403)
+                r.read()
+                c.close()
+
+    def test_pagination_rejects_ambiguous_or_blank_values(self):
+        for query in ("limit=", "offset=", "limit=2&limit=3", "offset=0&offset=2",
+                      "unknown=5", "limit=3&offset=0&offset=4"):
+            with self.subTest(query=query):
+                code, _, body = self.get("/api/requirements?" + query)
+                self.assertEqual(code, 400)
+                self.assertEqual(json.loads(body), {"error": "bad query"})
+        self.assertEqual(len(json.loads(self.get("/api/requirements?limit=3&offset=2")[2])), 3)
 
     def test_coverage_route(self):
         code, h, body = self.get("/api/coverage")

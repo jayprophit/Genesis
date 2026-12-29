@@ -114,14 +114,32 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def _has_loopback_host(self):
+        # A loopback peer alone does not prevent a browser on that peer
+        # reaching the dashboard through a DNS-rebound foreign origin.
+        hosts = self.headers.get_all("Host", [])
+        if len(hosts) != 1:
+            return False
+        port = self.server.server_address[1]
+        accepted = {f"{host}:{port}" for host in ("127.0.0.1", "localhost", "[::1]")}
+        if port == 80:
+            accepted.update(("127.0.0.1", "localhost", "[::1]"))
+        return hosts[0].lower() in accepted
+
     def do_GET(self):  # noqa: N802
         try:
             if not self.allow_remote and self.client_address[0] not in LOOPBACK:
                 return self._send(403, json.dumps({"error": "loopback only"}), "application/json")
+            if not self.allow_remote and not self._has_loopback_host():
+                return self._send(403, json.dumps({"error": "loopback host required"}), "application/json")
             u = urlparse(self.path)
             if u.path == "/api/requirements":
-                q = parse_qs(u.query)
                 try:
+                    q = parse_qs(u.query, keep_blank_values=True, strict_parsing=True,
+                                 max_num_fields=2)
+                    if (set(q) - {"limit", "offset"} or
+                            any(len(values) != 1 or not values[0] for values in q.values())):
+                        raise ValueError("ambiguous pagination")
                     lim = int(q.get("limit", ["100"])[0]); off = int(q.get("offset", ["0"])[0])
                 except ValueError:
                     return self._send(400, json.dumps({"error": "bad query"}), "application/json")
