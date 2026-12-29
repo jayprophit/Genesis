@@ -1,5 +1,11 @@
 name: genesis-model-qualification
 on:
+  pull_request:
+    paths:
+      - ".github/workflows/genesis-model-qualification.yml"
+      - "genesis_model/qualification_evidence.py"
+      - "scripts/qualify_tiny_train.py"
+      - "scripts/qualify_tiny_infer.py"
   workflow_dispatch:
     inputs:
       steps:
@@ -56,24 +62,35 @@ jobs:
           python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch==2.5.1"
       - name: Train tiny original qualification checkpoint
         env:
-          QUALIFY_STEPS: ${{ inputs.steps }}
-          QUALIFY_DIM: ${{ inputs.dim }}
-          QUALIFY_LAYERS: ${{ inputs.layers }}
-          QUALIFY_HEADS: ${{ inputs.heads }}
-          QUALIFY_FF: ${{ inputs.ff }}
-          QUALIFY_SEQ_LEN: ${{ inputs.seq_len }}
-          QUALIFY_LR: ${{ inputs.lr }}
-          QUALIFY_CORPUS: ${{ inputs.corpus }}
-          QUALIFY_CORPUS_CHARS: ${{ inputs.corpus_chars }}
-        run: python scripts/qualify_tiny_train.py | tee qualification-artifacts-train.json
+          QUALIFY_STEPS: ${{ inputs.steps || '2' }}
+          QUALIFY_DIM: ${{ inputs.dim || '64' }}
+          QUALIFY_LAYERS: ${{ inputs.layers || '2' }}
+          QUALIFY_HEADS: ${{ inputs.heads || '4' }}
+          QUALIFY_FF: ${{ inputs.ff || '172' }}
+          QUALIFY_SEQ_LEN: ${{ inputs.seq_len || '32' }}
+          QUALIFY_LR: ${{ inputs.lr || '1.5e-3' }}
+          QUALIFY_CORPUS: ${{ inputs.corpus || 'seed' }}
+          QUALIFY_CORPUS_CHARS: ${{ inputs.corpus_chars || '200000' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/qualify_tiny_train.py | tee qualification-artifacts-train.json
       - name: Reload checkpoint in fresh process and execute genuine inference
-        run: python scripts/qualify_tiny_infer.py | tee qualification-artifacts-infer.json
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/qualify_tiny_infer.py | tee qualification-artifacts-infer.json
       - name: Record checkpoint integrity
-        run: sha256sum qualification-artifacts/tiny-genesis/genesis.pt | tee qualification-artifacts/checkpoint.sha256
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha256sum qualification-artifacts/tiny-genesis/genesis.pt | tee qualification-artifacts/checkpoint.sha256
+          python -m genesis_model.qualification_evidence | tee qualification-artifacts/evidence-gate.json
       - name: Upload qualification evidence
         uses: actions/upload-artifact@v4
         with:
           name: genesis-model-qualification
+          if-no-files-found: error
           path: |
             qualification-artifacts/
             qualification-artifacts-train.json
