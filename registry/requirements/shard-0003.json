@@ -217,6 +217,8 @@
         "implementation": "genesis_model/coordination.py",
         "tests": [
           "tests/test_cognitive_integrity.py:CollectiveIntegrityTests.test_detached_immutable_cards_and_revoked_registry",
+          "tests/test_native_hive_integrity.py:NativeTaskIntegrityTests.test_native_claim_checks_registered_specialist_capability_and_review_role",
+          "tests/test_native_hive_integrity.py:NativeTaskIntegrityTests.test_role_and_specialist_snapshots_do_not_grant_review_or_work",
           "tests/test_cognitive_integrity.py:CollectiveIntegrityTests.test_unknown_revoked_voters_cannot_amplify_consensus"
         ],
         "limitations": "Local eligibility only; remote authentication and policy not established.",
@@ -265,9 +267,11 @@
         "implementation": "genesis_model/coordination.py",
         "tests": [
           "tests/test_coordination.py:CoordinationTests.test_registry_discovery_reputation_revocation",
-          "tests/test_cognitive_integrity.py:CollectiveIntegrityTests.test_detached_immutable_cards_and_revoked_registry"
+          "tests/test_cognitive_integrity.py:CollectiveIntegrityTests.test_detached_immutable_cards_and_revoked_registry",
+          "tests/test_native_hive_integrity.py:NativeTaskIntegrityTests.test_native_claim_checks_registered_specialist_capability_and_review_role",
+          "tests/test_native_hive_integrity.py:NativeTaskIntegrityTests.test_role_and_specialist_snapshots_do_not_grant_review_or_work"
         ],
-        "limitations": "Local capability lookup and revocation, no cross-agent role negotiation.",
+        "limitations": "Local capability lookup and revocation, role-bound native fixture claims and detached role/specialist snapshots; no authenticated cross-agent role negotiation.",
         "independent_acceptance": false
       }
     },
@@ -294,9 +298,10 @@
         "implementation": "genesis_model/coordination.py",
         "tests": [
           "tests/test_coordination.py:CoordinationTests.test_auction_eligibility_and_budget",
-          "tests/test_cognitive_integrity.py:CollectiveIntegrityTests.test_nonfinite_or_bool_assignment_scores_are_not_awarded"
+          "tests/test_cognitive_integrity.py:CollectiveIntegrityTests.test_nonfinite_or_bool_assignment_scores_are_not_awarded",
+          "tests/test_native_hive_integrity.py:NativeTaskIntegrityTests.test_native_task_division_preserves_eligible_dependency_outputs"
         ],
-        "limitations": "Single toy allocation with abstract numeric scores; no multi-task integration or financial execution.",
+        "limitations": "Toy allocation plus two-task native dependency and result handoff fixture; no external worker execution, actual independent review, durable orchestration or financial execution.",
         "independent_acceptance": false
       }
     },
@@ -418,7 +423,8 @@
         "implementation": "genesis_model/coordination.py",
         "tests": [
           "tests/test_coordination.py:CoordinationTests.test_deadlock_detection_and_arbitration",
-          "tests/test_cognitive_integrity.py:CollectiveIntegrityTests.test_nonfinite_or_bool_assignment_scores_are_not_awarded"
+          "tests/test_cognitive_integrity.py:CollectiveIntegrityTests.test_nonfinite_or_bool_assignment_scores_are_not_awarded",
+          "tests/test_native_hive_integrity.py:NativeTaskIntegrityTests.test_native_task_division_preserves_eligible_dependency_outputs"
         ],
         "limitations": "Local graph and caller-provided ranking flags, not independent truth or distributed arbitration.",
         "independent_acceptance": false

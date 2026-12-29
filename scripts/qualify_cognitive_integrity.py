@@ -45,7 +45,7 @@ def main():
     paths = {r["scoped_evidence"]["implementation"] for r in rows}
     paths.update(ref.split(":")[0] for ref in refs)
     paths.update(str(p.relative_to(ROOT)) for p in (ROOT / "registry/requirements").glob("shard-000[345].json"))
-    paths.update(["scripts/qualify_cognitive_integrity.py", ".github/workflows/genesis-registry-ci.yml"])
+    paths.update(["scripts/qualify_cognitive_integrity.py", ".github/workflows/genesis-registry-ci.yml", "genesis_model/native_hive.py"])
     report = {
         "schema": "genesis.cognitive-integrity-qualification/v1",
         "commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
