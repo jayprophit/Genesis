@@ -28,7 +28,7 @@ from .communication_bridge import LoopbackBus, make_envelope
 from .embodied_world import EmbodiedWorld
 from .ghost import Ghost
 from .hybrid_memory import HybridGraphMemory
-from .identity import PersistentIdentity, IdentityError
+from .identity import PersistentIdentity, IdentityError, canonical
 from .lowbit_codec import (
     BinaryCodec, FourBitCodec, PatternCodec, TernaryCodec, benchmark_synthetic,
 )
@@ -37,7 +37,7 @@ from .metacognition import (
     ReflectionLog, detect_contradictions, should_abstain,
 )
 from .native_hive import (
-    Fact, NativeHiveMind, Preflight, Role, RoleRegistry, SmartMesh, Specialist, Task,
+    Fact, HiveError, NativeHiveMind, Preflight, Role, RoleRegistry, SmartMesh, Specialist, Task,
 )
 from .organism_sim import DigitalOrganism
 from .platform_services import EventBus
@@ -97,7 +97,7 @@ def _read_state(path):
             raise RuntimeIntegrationError("runtime state file exceeds limit")
         return json.loads(raw.decode("utf-8"),object_pairs_hook=unique,
                           parse_constant=lambda _:(_ for _ in ()).throw(RuntimeIntegrationError("non-finite runtime state")))
-    except (OSError,UnicodeError,ValueError) as exc:
+    except (OSError,UnicodeError,ValueError,RecursionError) as exc:
         if isinstance(exc,RuntimeIntegrationError):raise
         raise RuntimeIntegrationError("runtime state unreadable") from None
 
@@ -173,6 +173,8 @@ class GenesisRuntime:
         self.identity_path = self.root / "identity.json"
         self.ghost_path = self.root / "ghost.json"
         self.graph_path = self.root / "graph_memory.json"
+        self.task_path = self.root / "runtime_tasks.json"
+        self._task_digest = None
         existing=None
         if _state_file(self.identity_path,absent_ok=True) is not None:
             try:existing=PersistentIdentity.load(_read_state(self.identity_path))
@@ -213,7 +215,11 @@ class GenesisRuntime:
         self.roles.register(Role("engineer-1", {"engineering"}, "engineer"))
         self.roles.register(Role("researcher-1", {"research"}, "researcher"))
         self.roles.register(Role("critic-1", {"review"}, "critic"))
-        self.hive = NativeHiveMind(self.roles, Preflight(required=["local_model"]))
+        try:
+            self.hive = NativeHiveMind(self.roles, Preflight(required=["local_model"]),
+                                       task_snapshot=self._load_task_snapshot(), task_persist=self._persist_tasks)
+        except HiveError as exc:
+            raise RuntimeIntegrationError("stored task state invalid") from exc
         self.hive.register_specialist(Specialist("engineer-1", "engineer-1", "local", {"engineering"}, {"workspace"}))
         self.hive.register_specialist(Specialist("critic-1", "critic-1", "local", {"review"}, {"review"}))
         self.smart_mesh = SmartMesh()
@@ -229,6 +235,66 @@ class GenesisRuntime:
         self.event_bus = EventBus()
 
     # ----- persistence helpers -----
+    def _task_identity(self):
+        return {"identity_id": self.identity.identity_id, "owner": self.identity.owner,
+                "identity_root_hash": self.identity.versions[0].hash}
+
+    def _read_task_board(self):
+        data = _read_state(self.task_path)
+        expected_keys = {"schema", "identity", "tasks", "digest"}
+        if (type(data) is not dict or set(data) != expected_keys
+                or data["schema"] != "genesis.runtime-task-board/1"
+                or data["identity"] != self._task_identity() or type(data["tasks"]) is not dict):
+            raise RuntimeIntegrationError("task snapshot identity or schema mismatch")
+        body = {k: v for k, v in data.items() if k != "digest"}
+        try:
+            actual = "sha256:" + hashlib.sha256(canonical(body).encode("utf-8")).hexdigest()
+        except IdentityError as exc:
+            raise RuntimeIntegrationError("task snapshot cannot be canonicalized") from exc
+        if data["digest"] != actual:
+            raise RuntimeIntegrationError("task snapshot digest mismatch")
+        return data
+
+    def _load_task_snapshot(self):
+        if _state_file(self.task_path, absent_ok=True) is None:
+            return None
+        data = self._read_task_board()
+        self._task_digest = data["digest"]
+        return data["tasks"]
+
+    def _verify_task_snapshot_current(self):
+        exists = _state_file(self.task_path, absent_ok=True) is not None
+        if exists != (self._task_digest is not None):
+            raise RuntimeIntegrationError("task snapshot changed outside this writer")
+        if exists and self._read_task_board()["digest"] != self._task_digest:
+            raise RuntimeIntegrationError("task snapshot changed outside this writer")
+
+    def _persist_tasks(self, tasks):
+        self._assert_claim()
+        self._verify_task_snapshot_current()
+        if not self.identity.verify():
+            raise RuntimeIntegrationError("task snapshot requires verified identity")
+        body = {"schema": "genesis.runtime-task-board/1",
+                "identity": self._task_identity(), "tasks": tasks}
+        try:
+            digest = "sha256:" + hashlib.sha256(canonical(body).encode("utf-8")).hexdigest()
+            encoded = json.dumps(dict(body, digest=digest), indent=2, sort_keys=True,
+                                 allow_nan=False).encode("utf-8")
+        except (IdentityError, TypeError, ValueError) as exc:
+            raise RuntimeIntegrationError("task snapshot cannot be encoded") from exc
+        if len(encoded) > 64*1024*1024:
+            raise RuntimeIntegrationError("task snapshot exceeds limit")
+        # Initial identity must exist before the first task transition can be
+        # retained through process exit, even before the first normal close.
+        if _state_file(self.identity_path, absent_ok=True) is None:
+            initial = json.dumps(self.identity.export(), indent=2, sort_keys=True,
+                                 allow_nan=False).encode("utf-8")
+            if len(initial) > 64*1024*1024:
+                raise RuntimeIntegrationError("runtime state exceeds limit")
+            _atomic_state(self.identity_path, initial)
+        _atomic_state(self.task_path, encoded)
+        self._task_digest = digest
+
     def _load_graph(self, data: dict[str, Any]) -> None:
         if not isinstance(data, dict) or data.get("schema") != "genesis.graph_memory/1":
             raise RuntimeIntegrationError("malformed graph memory")
@@ -262,6 +328,7 @@ class GenesisRuntime:
 
     def _save(self) -> None:
         self._assert_claim()
+        self._verify_task_snapshot_current()
         if not self.identity.verify() or not self.ghost.verify(self.identity):
             raise RuntimeIntegrationError("runtime identity or ghost integrity failed")
         payloads={self.identity_path:self.identity.export(),self.graph_path:self._graph_payload(),self.ghost_path:self.ghost.export()}
@@ -450,7 +517,12 @@ class GenesisRuntime:
             self.hive.tasks.complete(task_id, {"goal": goal, "identity_head": self.identity.current.hash},
                                      agent="engineer-1")
         except Exception as exc:
-            self.hive.tasks.fail(task_id, "runtime cycle failed: " + type(exc).__name__, agent="engineer-1")
+            try:
+                self.hive.tasks.fail(task_id, "runtime cycle failed: " + type(exc).__name__, agent="engineer-1")
+            except Exception as persistence_error:
+                raise RuntimeIntegrationError(
+                    "runtime cycle failed and terminal task outcome could not be recorded; reconciliation required"
+                ) from persistence_error
             raise
         return {
             "schema": "genesis.runtime-cycle/1", "cycle": cycle, "goal": goal,
@@ -476,6 +548,9 @@ class GenesisRuntime:
         return agent.run(goal).to_dict()
 
     def snapshot(self) -> dict[str, Any]:
+        task_rows = self.hive.tasks.tasks
+        task_counts = {status: sum(t.status == status for t in task_rows.values())
+                       for status in ("pending", "running", "completed", "failed", "interrupted")}
         return {
             "schema": "genesis.runtime-snapshot/1",
             "identity_id": self.identity.identity_id,
@@ -484,6 +559,9 @@ class GenesisRuntime:
             "cycles": int(self.identity.current.state.get("cycles", 0)),
             "memory": self.memory.stats(),
             "graph": self.graph.stats(),
+            "tasks": {"counts": task_counts,
+                      "reconcile_required": sorted(k for k,t in task_rows.items() if t.status == "interrupted"),
+                      "snapshot_digest": self._task_digest},
             "ghost_head": self.ghost.traces[-1].trace_hash if self.ghost.traces else None,
             "ghost_verified": self.ghost.verify(self.identity),
             "organism": self.organism.interoception(),

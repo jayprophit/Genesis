@@ -226,9 +226,18 @@
           "tests/test_identity_continuity.py:IdentityContinuityTests.test_single_runtime_claim_prevents_same_root_snapshot_loss",
           "tests/test_identity_continuity.py:IdentityContinuityTests.test_runtime_claim_refuses_a_second_process",
           "tests/test_identity_continuity.py:IdentityContinuityTests.test_runtime_abandoned_claim_refuses_open_and_failed_init_releases",
-          "tests/test_identity_continuity.py:IdentityContinuityTests.test_runtime_refuses_lost_claim_before_any_new_durable_ingest"
+          "tests/test_identity_continuity.py:IdentityContinuityTests.test_runtime_refuses_lost_claim_before_any_new_durable_ingest",
+          "tests/test_runtime_task_recovery.py:RuntimeTaskRecoveryTests.test_completed_runtime_task_survives_close_and_reopen",
+          "tests/test_runtime_task_recovery.py:RuntimeTaskRecoveryTests.test_pending_and_interrupted_tasks_reopen_without_replay",
+          "tests/test_runtime_task_recovery.py:RuntimeTaskRecoveryTests.test_failed_task_snapshot_write_never_changes_live_board",
+          "tests/test_runtime_task_recovery.py:RuntimeTaskRecoveryTests.test_abrupt_process_exit_preserves_claim_without_automatic_replay",
+          "tests/test_runtime_task_recovery.py:RuntimeTaskRecoveryTests.test_foreign_task_state_rejected_even_with_valid_digest",
+          "tests/test_runtime_task_recovery.py:RuntimeTaskRecoveryTests.test_malformed_or_forged_task_state_refuses_without_overwrite",
+          "tests/test_runtime_task_recovery.py:RuntimeTaskRecoveryTests.test_external_task_snapshot_change_and_failed_terminal_write_fail_closed",
+          "tests/test_runtime_task_recovery.py:RuntimeTaskRecoveryTests.test_changed_task_snapshot_blocks_other_runtime_snapshot_writes",
+          "tests/test_runtime_task_recovery.py:RuntimeTaskRecoveryTests.test_terminal_storage_failure_requires_reconciliation_not_completion"
         ],
-        "limitations": "Local close/reopen, strict state reads, graph highwater persistence, cooperating single-root writer claims and atomic single-file replacements. Orphan writer claims fail closed and need explicit recovery. Legacy graph snapshots infer highwater from existing IDs only. No cross-file transaction, remote backup, hostile filesystem or host-loss recovery claim.",
+        "limitations": "Local close/reopen, strict state reads, graph highwater persistence, cooperating single-root writer claims and atomic single-file replacements. Orphan writer claims fail closed and need explicit recovery. Legacy graph snapshots infer highwater from existing IDs only. Local identity-bound task snapshot recovery retains pending and terminal outcomes, marks interrupted claims for reconciliation without automatic replay, and refuses corrupt or changed snapshots. Explicit orphan-marker recovery requires confirmed writer exit. No cross-file transaction, remote backup, hostile filesystem or host-loss recovery claim.",
         "independent_acceptance": false
       }
     },
