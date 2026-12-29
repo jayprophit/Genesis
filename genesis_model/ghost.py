@@ -11,11 +11,10 @@ from dataclasses import dataclass, fields
 from typing import Any
 import copy
 import hashlib
-import json
 import re
 import time
 
-from .identity import PersistentIdentity, IdentityError, _timestamp
+from .identity import PersistentIdentity, IdentityError, _timestamp, canonical
 
 _DIGEST=re.compile(r"sha256:[0-9a-f]{64}")
 
@@ -26,8 +25,10 @@ class GhostError(ValueError):
 
 def _canonical(value: Any) -> str:
     try:
-        return json.dumps(value, sort_keys=True, separators=(",",":"), ensure_ascii=False,allow_nan=False)
-    except (TypeError,ValueError,RecursionError,UnicodeError) as exc:
+        # Use the same bounded typed JSON canonicalization as identity.
+        # For already valid JSON the canonical bytes remain unchanged.
+        return canonical(value)
+    except (IdentityError,TypeError,ValueError,RecursionError,UnicodeError) as exc:
         raise GhostError("finite JSON observation required") from exc
 
 
@@ -92,7 +93,7 @@ class Ghost:
             raise GhostError("observation clock regressed")
         body={"sequence":len(self._traces)+1,"observed_at":ts,"identity_head":identity.current.hash,
               "memory_digest":self._digest(memory_state),"interoception_digest":self._digest(interoception),
-              "world_digest":self._digest(world_state),"extra_digest":self._digest(extra or {}),"previous_hash":previous}
+              "world_digest":self._digest(world_state),"extra_digest":self._digest({} if extra is None else extra),"previous_hash":previous}
         trace=GhostTrace(**body,trace_hash=self._digest(body))
         self._traces.append(trace)
         return trace
@@ -131,7 +132,15 @@ class Ghost:
                 "head_hash":self._traces[-1].trace_hash if self._traces else self.GENESIS_HASH}
 
     @classmethod
-    def restore(cls,data,identity: PersistentIdentity):
+    def restore(cls,data,identity: PersistentIdentity,*,expected_head: str | None = None):
+        """Restore local continuity; supply an independent pin to detect truncation.
+
+        Omitting the pin preserves the local structural verification API. It
+        does not protect against a consistent rollback of the entire trace.
+        """
+        if expected_head is not None and (not isinstance(expected_head,str) or
+                                           (expected_head!=cls.GENESIS_HASH and not _DIGEST.fullmatch(expected_head))):
+            raise GhostError("invalid independent ghost head")
         if type(data) is not dict or set(data)!={"schema","identity_id","traces","head_hash"} or data["schema"]!="genesis.ghost/1":
             raise GhostError("unsupported ghost schema")
         if not isinstance(identity,PersistentIdentity) or data["identity_id"]!=identity.identity_id:
@@ -142,6 +151,8 @@ class Ghost:
         ghost=cls(identity,[GhostTrace(**row) for row in data["traces"]])
         expected=ghost._traces[-1].trace_hash if ghost._traces else ghost.GENESIS_HASH
         if data["head_hash"]!=expected:raise GhostError("ghost head mismatch")
+        if expected_head is not None and expected_head!=expected:
+            raise GhostError("independent ghost head mismatch")
         return ghost
 
 

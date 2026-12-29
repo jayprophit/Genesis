@@ -350,7 +350,7 @@ class GenesisRuntime:
             memory_state={"stats": self.memory.stats(), "graph": self.graph.stats()},
             interoception=self.organism.interoception(),
             world_state=self.world.state.snapshot(),
-            extra=extra or {},
+            extra={} if extra is None else extra,
         )
         if not self.ghost.verify(self.identity):
             raise RuntimeIntegrationError("ghost verification failed after observation")

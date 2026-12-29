@@ -38,9 +38,11 @@
           "tests/test_identity_continuity.py:IdentityContinuityTests.test_migration_requires_external_expected_head_and_detects_branches",
           "tests/test_identity_continuity.py:IdentityContinuityTests.test_malformed_restore_is_structured_and_identity_fields_readonly",
           "tests/test_identity_continuity.py:GhostContinuityTests.test_rehashed_trace_with_unknown_identity_head_refused",
-          "tests/test_identity_continuity.py:GhostContinuityTests.test_known_but_regressed_identity_version_cannot_extend_trace"
+          "tests/test_identity_continuity.py:GhostContinuityTests.test_known_but_regressed_identity_version_cannot_extend_trace",
+          "tests/test_identity_continuity.py:GhostContinuityTests.test_ghost_restore_can_require_external_head_and_refuse_truncation",
+          "tests/test_identity_continuity.py:GhostContinuityTests.test_ghost_refuses_ambiguous_or_unbounded_observation_encoding"
         ],
-        "limitations": "SHA-256 structural binding and externally supplied expected head on local fixtures; no authenticated human/key-based identity or tamper-proof external pin.",
+        "limitations": "SHA-256 structural binding and externally supplied expected identity or optional ghost head on local fixtures; unpinned ghost restore checks structure only; no authenticated human/key-based identity or tamper-proof external pin.",
         "independent_acceptance": false
       }
     },
