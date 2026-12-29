@@ -1,0 +1,203 @@
+{
+  "schema": "genesis.requirement-shard/v1",
+  "shard": "shard-0002",
+  "created": "2026-12-29",
+  "batch": "BATCH-03",
+  "source": {
+    "conversation": "Chinese Robotics Platforms",
+    "part": "PART-III",
+    "section": 46,
+    "section_title": "Artificial perception and action cycle",
+    "content_digest": "sha256:ad7d43b3c3d494a8976121c242751278a673d028c8b6323c7ef7b27db0fbd9d9",
+    "digest_note": "SHA-256 of complete recovered section slice, including heading and trailing separators, source message character offsets 2182–2799. Source transcript not republished."
+  },
+  "note": "Derived requirements for virtual-only benign qualification, not implementation evidence. Acceptance criteria are proposed engineering interpretations; references to other IDs are proposed dependencies.",
+  "requirements": [
+    {
+      "req_id": "GEN-REQ-0046-01",
+      "name": "Recurrent perception and action cycle",
+      "description": "Maintain a continuous virtual perception, decision, action and learning sequence.",
+      "req_type": "capability",
+      "source_part": "PART-III",
+      "source_section": 46,
+      "parent": "GEN-SYS-PERCEPTION-ACTION",
+      "engine": "ENG-01",
+      "project": "Genesis",
+      "stream": "P5",
+      "evidence_class": "functional analogue",
+      "mapping_class": "Functional equivalent",
+      "ladder_state": "MAPPED",
+      "impl_status": "UNKNOWN_UNAUDITED",
+      "acceptance": "Each of at least ten deterministic simulated ticks records ordered observation, decision, action and feedback with a shared step identity.",
+      "dependencies": [
+        "GEN-REQ-0045-02",
+        "GEN-REQ-0045-04"
+      ]
+    },
+    {
+      "req_id": "GEN-REQ-0046-02",
+      "name": "Efference-copy record",
+      "description": "Record a separate immutable copy of the approved virtual action before it is applied.",
+      "req_type": "capability",
+      "source_part": "PART-III",
+      "source_section": 46,
+      "parent": "GEN-SYS-PERCEPTION-ACTION",
+      "engine": "ENG-01",
+      "project": "Genesis",
+      "stream": "P5",
+      "evidence_class": "functional analogue",
+      "mapping_class": "Functional equivalent",
+      "ladder_state": "MAPPED",
+      "impl_status": "UNKNOWN_UNAUDITED",
+      "acceptance": "The saved command is bound to step and body identity; replay distinguishes command from resulting observation.",
+      "dependencies": [
+        "GEN-REQ-0046-01"
+      ]
+    },
+    {
+      "req_id": "GEN-REQ-0046-03",
+      "name": "Corollary-discharge signal",
+      "description": "Produce a tagged predicted sensory consequence of the virtual command.",
+      "req_type": "capability",
+      "source_part": "PART-III",
+      "source_section": 46,
+      "parent": "GEN-SYS-PERCEPTION-ACTION",
+      "engine": "ENG-06",
+      "project": "Genesis",
+      "stream": "P5",
+      "evidence_class": "functional analogue",
+      "mapping_class": "Functional equivalent",
+      "ladder_state": "MAPPED",
+      "impl_status": "UNKNOWN_UNAUDITED",
+      "acceptance": "A simulation records predicted self-generated sensory events separately from external observations; unexpected events remain visible.",
+      "dependencies": [
+        "GEN-REQ-0046-02",
+        "GEN-REQ-0046-04"
+      ]
+    },
+    {
+      "req_id": "GEN-REQ-0046-04",
+      "name": "Forward movement model",
+      "description": "Predict the next virtual sensor/body state from a known state and permitted action.",
+      "req_type": "capability",
+      "source_part": "PART-III",
+      "source_section": 46,
+      "parent": "GEN-SYS-PERCEPTION-ACTION",
+      "engine": "ENG-06",
+      "project": "Genesis",
+      "stream": "P5",
+      "evidence_class": "functional analogue",
+      "mapping_class": "Functional equivalent",
+      "ladder_state": "MAPPED",
+      "impl_status": "UNKNOWN_UNAUDITED",
+      "acceptance": "On a held-out deterministic simulated trajectory, evaluate prediction error against a declared baseline and report metrics and uncertainty without presenting predictions as observations.",
+      "dependencies": [
+        "GEN-REQ-0046-01"
+      ]
+    },
+    {
+      "req_id": "GEN-REQ-0046-05",
+      "name": "Inverse movement model",
+      "description": "Select candidate bounded actions for a requested virtual-state change.",
+      "req_type": "capability",
+      "source_part": "PART-III",
+      "source_section": 46,
+      "parent": "GEN-SYS-PERCEPTION-ACTION",
+      "engine": "ENG-10",
+      "project": "Genesis",
+      "stream": "P5",
+      "evidence_class": "functional analogue",
+      "mapping_class": "Functional equivalent",
+      "ladder_state": "MAPPED",
+      "impl_status": "UNKNOWN_UNAUDITED",
+      "acceptance": "For benign virtual positioning fixtures, return only allowed actions, record unreachable targets and compare achieved versus requested virtual state.",
+      "dependencies": [
+        "GEN-REQ-0046-04",
+        "GEN-REQ-0045-04"
+      ]
+    },
+    {
+      "req_id": "GEN-REQ-0046-06",
+      "name": "Sensory prediction error",
+      "description": "Compare anticipated sensor output with matching post-action simulation observation.",
+      "req_type": "capability",
+      "source_part": "PART-III",
+      "source_section": 46,
+      "parent": "GEN-SYS-PERCEPTION-ACTION",
+      "engine": "ENG-16",
+      "project": "Genesis",
+      "stream": "P5",
+      "evidence_class": "functional analogue",
+      "mapping_class": "Functional equivalent",
+      "ladder_state": "MAPPED",
+      "impl_status": "UNKNOWN_UNAUDITED",
+      "acceptance": "A known perturbation produces the expected signed residual with units and matching step IDs; unmatched or missing observations are refused.",
+      "dependencies": [
+        "GEN-REQ-0046-03",
+        "GEN-REQ-0046-04"
+      ]
+    },
+    {
+      "req_id": "GEN-REQ-0046-07",
+      "name": "Sensorimotor adaptation",
+      "description": "Update a bounded virtual model from validated paired observations.",
+      "req_type": "capability",
+      "source_part": "PART-III",
+      "source_section": 46,
+      "parent": "GEN-SYS-PERCEPTION-ACTION",
+      "engine": "ENG-05",
+      "project": "Genesis",
+      "stream": "P5",
+      "evidence_class": "functional analogue",
+      "mapping_class": "Functional equivalent",
+      "ladder_state": "MAPPED",
+      "impl_status": "UNKNOWN_UNAUDITED",
+      "acceptance": "A deterministic calibration-shift fixture demonstrates measured error change against a frozen baseline, preserves the old model, and rejects invalid samples.",
+      "dependencies": [
+        "GEN-REQ-0046-06"
+      ]
+    },
+    {
+      "req_id": "GEN-REQ-0046-08",
+      "name": "Feedback control",
+      "description": "Use observed virtual-state error to adjust the next permitted command.",
+      "req_type": "capability",
+      "source_part": "PART-III",
+      "source_section": 46,
+      "parent": "GEN-SYS-PERCEPTION-ACTION",
+      "engine": "ENG-05",
+      "project": "Genesis",
+      "stream": "P5",
+      "evidence_class": "functional analogue",
+      "mapping_class": "Functional equivalent",
+      "ladder_state": "MAPPED",
+      "impl_status": "UNKNOWN_UNAUDITED",
+      "acceptance": "A benign virtual positioning fixture measures observed error and bounded control response; missing observations cause a safe stop or deferral.",
+      "dependencies": [
+        "GEN-REQ-0046-01",
+        "GEN-REQ-0046-06"
+      ]
+    },
+    {
+      "req_id": "GEN-REQ-0046-09",
+      "name": "Feedforward control",
+      "description": "Use the virtual model to propose an anticipatory action independently of immediate error feedback.",
+      "req_type": "capability",
+      "source_part": "PART-III",
+      "source_section": 46,
+      "parent": "GEN-SYS-PERCEPTION-ACTION",
+      "engine": "ENG-05",
+      "project": "Genesis",
+      "stream": "P5",
+      "evidence_class": "functional analogue",
+      "mapping_class": "Functional equivalent",
+      "ladder_state": "MAPPED",
+      "impl_status": "UNKNOWN_UNAUDITED",
+      "acceptance": "A deterministic virtual fixture distinguishes model-based feedforward contribution from observed feedback and verifies the final action remains within allowed bounds.",
+      "dependencies": [
+        "GEN-REQ-0046-04",
+        "GEN-REQ-0046-05"
+      ]
+    }
+  ]
+}
