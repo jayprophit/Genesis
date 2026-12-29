@@ -77,9 +77,9 @@ class VirtualCardCycleTests(unittest.TestCase):
             cycle.step("toggle_blue")
         self.assertEqual(cycle.history, ())
         self.assertEqual(cycle.selected, ())
-        hook.agents["agent"].capabilities.add(CAPABILITY)
+        hook.grant_capability("owner", "agent", CAPABILITY)
         cycle.step("toggle_blue")
-        hook.agents["agent"].capabilities.clear()
+        hook.revoke_capability("owner", "agent", CAPABILITY)
         with self.assertRaises(PermissionError):
             cycle.step("toggle_red")
         for action in ("robotics_actuation", "external_request", None):
