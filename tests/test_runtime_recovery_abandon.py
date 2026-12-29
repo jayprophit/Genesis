@@ -94,6 +94,68 @@ class RuntimeRecoveryAbandonTests(unittest.TestCase):
             finally:
                 reopened.close()
 
+    def test_actual_cycle_exception_after_ingest_retains_uncertainty_until_explicit_abandon(self):
+        with tempfile.TemporaryDirectory() as td:
+            rt=GenesisRuntime(td, owner="fixture-owner")
+            with patch.object(rt, "reflect", side_effect=OSError("fixture failure after ingest")):
+                with self.assertRaises(OSError):
+                    rt.run_cycle("benign partial-effect fixture")
+            pending=rt.hive.tasks.tasks["cycle-1"]
+            self.assertEqual(pending.status,"interrupted")
+            self.assertEqual(pending.result,{"error":"runtime cycle interrupted: OSError",
+                                             "reconcile_required":True})
+            self.assertEqual(rt.identity.current.state["cycles"],1)
+            self.assertEqual(rt.memory.stats(),{"L0":1})
+            before=rt.identity.current.hash
+            with self.assertRaisesRegex(RuntimeIntegrationError,"reconciliation required"):
+                rt.run_cycle("must not run")
+            self.assertEqual(rt.identity.current.hash,before)
+            self.assertEqual(rt.memory.stats(),{"L0":1})
+            rt.close()
+            files={p.name:p.read_bytes() for p in Path(td).iterdir() if p.is_file()}
+            command=[sys.executable,"-m","genesis_model.runtime","--root",td]
+            report=subprocess.run(command+["--inspect-recovery"],capture_output=True,text=True,timeout=20)
+            self.assertEqual(report.returncode,0,report.stderr)
+            data=json.loads(report.stdout)
+            self.assertEqual(data["reconcile_required"],["cycle-1"])
+            self.assertEqual(data["tasks"][0]["current_evidence"],"uncertain_partial_effects")
+            self.assertFalse(data["tasks"][0]["outcome_verified"])
+            self.assertEqual(files,{p.name:p.read_bytes() for p in Path(td).iterdir() if p.is_file()})
+            rt=GenesisRuntime(td)
+            self.assertEqual(rt.hive.tasks.tasks["cycle-1"].result,pending.result)
+            with self.assertRaisesRegex(RuntimeIntegrationError,"reconciliation required"):
+                rt.run_cycle("must not run after restart")
+            rt.close()
+            result=subprocess.run(command+["--abandon-recovery","cycle-1","--owner","fixture-owner",
+                                           "--reason","explicit local no replay"],capture_output=True,text=True,timeout=20)
+            self.assertEqual(result.returncode,0,result.stderr)
+            self.assertEqual(json.loads(result.stdout)["result"]["prior_result"],pending.result)
+            rt=GenesisRuntime(td)
+            try:
+                self.assertEqual(rt.run_cycle("new benign fixture")["task_id"],"cycle-2")
+                self.assertEqual(rt.hive.tasks.tasks["cycle-1"].status,"abandoned")
+            finally:
+                rt.close()
+
+    def test_interruption_requires_claimant_and_cannot_be_rewritten(self):
+        with tempfile.TemporaryDirectory() as td:
+            rt=GenesisRuntime(td)
+            try:
+                rt.hive.tasks.add(Task("fixture","fixture","engineering"))
+                rt.hive.tasks.claim("fixture","engineer-1")
+                with self.assertRaises(HiveError):
+                    rt.hive.tasks.interrupt("fixture","fixture uncertainty",agent="critic-1")
+                first=rt.hive.tasks.interrupt("fixture","fixture uncertainty",agent="engineer-1")
+                self.assertEqual(rt.hive.tasks.interrupt("fixture","fixture uncertainty",agent="engineer-1"),first)
+                with self.assertRaises(HiveError):
+                    rt.hive.tasks.interrupt("fixture","different reason",agent="engineer-1")
+                with self.assertRaises(HiveError):
+                    rt.hive.tasks.fail("fixture","known failure",agent="engineer-1")
+                with self.assertRaises(HiveError):
+                    rt.hive.tasks.complete("fixture",{},agent="engineer-1")
+            finally:
+                rt.close()
+
     def test_failed_known_attempt_id_is_not_reused_after_counter_rollback(self):
         with tempfile.TemporaryDirectory() as td:
             rt=GenesisRuntime(td)

@@ -382,7 +382,7 @@ class TaskBoard:
         if not _named(agent) or t.assigned_to != agent:
             raise HiveError("task transition requires its claimant")
         proposed = _task_json(result)
-        if t.status in ("completed", "failed"):
+        if t.status in ("completed", "failed", "interrupted"):
             if t.status == status and _task_json(t.result) == proposed:
                 return copy.deepcopy(t)
             raise HiveError("terminal task outcome cannot be rewritten")
@@ -403,6 +403,13 @@ class TaskBoard:
         if not _named(reason):
             raise HiveError("task failure reason required")
         return self._finish(task_id, "failed", {"error": reason}, agent)
+
+    @_board_lock
+    def interrupt(self, task_id: str, reason: str, *, agent: str | None = None) -> Task:
+        """Record uncertain partial effects; do not represent them as known failure."""
+        if not _named(reason):
+            raise HiveError("task interruption reason required")
+        return self._finish(task_id, "interrupted", {"error": reason, "reconcile_required": True}, agent)
 
     @_board_lock
     def abandon(self, task_id: str, *, owner: str, reason: str) -> Task:

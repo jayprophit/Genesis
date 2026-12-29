@@ -185,7 +185,7 @@ class RuntimeTaskRecoveryTests(unittest.TestCase):
                 def fail_terminal(path, encoded):
                     if path.name=="runtime_tasks.json":
                         data=json.loads(encoded)
-                        if data["tasks"]["cycle-1"]["status"] in ("completed","failed"):
+                        if data["tasks"]["cycle-1"]["status"] in ("completed","failed","interrupted"):
                             raise RuntimeIntegrationError("fixture terminal write failure")
                     return write(path,encoded)
                 with patch.object(mod,"_atomic_state",side_effect=fail_terminal):

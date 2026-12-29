@@ -627,10 +627,10 @@ class GenesisRuntime:
                 agent="engineer-1")
         except Exception as exc:
             try:
-                self.hive.tasks.fail(task_id, "runtime cycle failed: " + type(exc).__name__, agent="engineer-1")
+                self.hive.tasks.interrupt(task_id, "runtime cycle interrupted: " + type(exc).__name__, agent="engineer-1")
             except Exception as persistence_error:
                 raise RuntimeIntegrationError(
-                    "runtime cycle failed and terminal task outcome could not be recorded; reconciliation required"
+                    "runtime cycle failed and interruption could not be recorded; reconciliation required"
                 ) from persistence_error
             raise
         return {
@@ -755,6 +755,10 @@ def inspect_runtime_recovery(root: str | os.PathLike[str]) -> dict[str, Any]:
                    "current_evidence": "not_checked", "checks": {}}
             if task.status in ("running", "interrupted") or (task.status == "pending" and _runtime_cycle_number(task.task_id) is not None):
                 reconcile.add(task.task_id)
+            if task.status == "interrupted":
+                row["current_evidence"] = "uncertain_partial_effects"
+                row["outcome_verified"] = False
+                row["reconcile_reason"] = task.result["error"]
             if task.status == "abandoned":
                 owner_matches = task.result["owner"] == identity.owner
                 row["current_evidence"] = ("abandoned_without_replay" if owner_matches
