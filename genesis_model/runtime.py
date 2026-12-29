@@ -608,7 +608,7 @@ class GenesisRuntime:
             try:
                 review = self.hive.independent_review("engineer-1", "critic-1", {"task": task_id})
             finally:
-                self.smart_mesh.release("workspace/cycle", "engineer-1")
+                self.smart_mesh.release("workspace/cycle", "engineer-1", lease["lease_id"])
             ingest = self.ingest("cycle %d goal: %s" % (cycle, goal), source="runtime/cycle",
                                  kind="event", confidence=confidence,
                                  tags=["cycle"], evidence=[task_id, self.identity.current.hash])

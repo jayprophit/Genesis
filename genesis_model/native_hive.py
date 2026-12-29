@@ -4,13 +4,13 @@
 Derived from the owner-original jayprophit/hive-mind-rea-template principles:
 local-first, hardware-aware model selection, idempotent activity records,
 preflight checks, graceful degradation, shared blackboard with provenance,
-explicit role-based collaboration, isolated worktree leases, checkpoint/resume,
+explicit role-based collaboration, cooperating logical worktree leases, checkpoint/resume,
 consensus with minority-opinion preservation, critics and recovery.
 Pure standard library; standalone and independent of Aetherius ONE runtime.
 """
 from dataclasses import dataclass, field
 from typing import Any, Callable
-import copy, json, uuid, math, hashlib
+import copy, json, uuid, math, hashlib, time
 from functools import wraps
 from threading import RLock
 from .identity import canonical, IdentityError
@@ -202,17 +202,71 @@ class SharedBlackboard:
         return copy.deepcopy([f for f in self._facts if f.key == key])
 
 class WorktreeLeases:
-    def __init__(self): self.leases: dict[str, dict[str, Any]] = {}
+    """Cooperating in-process logical-path grants, not filesystem isolation.
+
+    TTL is an observed deadline, not permission to take over a stale worker:
+    an expired grant still conflicts until its exact holder releases it.
+    """
+    def __init__(self, *, clock=None):
+        self._leases: dict[str, dict[str, Any]] = {}
+        self._used_ids: set[str] = set()
+        self._lock = RLock()
+        self._clock = time.monotonic if clock is None else clock
+
+    @staticmethod
+    def _path(path):
+        # Canonical relative logical names only: do not claim to resolve
+        # host paths, symlinks, mounts or filesystems.
+        if (not _named(path) or "\\" in path or "\x00" in path
+                or any(part in ("", ".", "..") for part in path.split("/"))):
+            raise HiveError("lease path must be a canonical relative logical path")
+        return path
+
+    @staticmethod
+    def _overlaps(a, b):
+        return a == b or a.startswith(b + "/") or b.startswith(a + "/")
+
+    def _view(self, record, now):
+        return {k: v for k, v in record.items() if k != "_deadline"} | {
+            "expired": now >= record["_deadline"]}
+
+    @property
+    @_board_lock
+    def leases(self):
+        now = self._clock()
+        return {path: self._view(lease, now) for path, lease in self._leases.items()}
+
+    @_board_lock
     def acquire(self, path: str, agent: str, lease_id: str, ttl: int = 300) -> dict[str, Any]:
-        if path in self.leases and self.leases[path]["agent"] != agent:
-            raise HiveError("path lease conflict: %s held by %s" % (path, self.leases[path]["agent"]))
-        lease = {"path": path, "agent": agent, "lease_id": lease_id, "ttl": ttl}
-        self.leases[path] = lease
-        return dict(lease)
-    def release(self, path: str, agent: str) -> None:
-        if path not in self.leases: return
-        if self.leases[path]["agent"] != agent: raise HiveError("lease owned by another agent")
-        del self.leases[path]
+        path = self._path(path)
+        if not _named(agent) or not _named(lease_id) or type(ttl) is not int or not 1 <= ttl <= 86400:
+            raise HiveError("lease needs agent, identity and positive bounded integer TTL")
+        now = self._clock()
+        existing = self._leases.get(path)
+        if existing is not None and (existing["agent"], existing["lease_id"], existing["ttl"]) == (agent, lease_id, ttl):
+            if now >= existing["_deadline"]:
+                raise HiveError("lease expired; exact release required")
+            return self._view(existing, now)
+        if lease_id in self._used_ids:
+            raise HiveError("lease identity already used")
+        for held_path in self._leases:
+            if self._overlaps(path, held_path):
+                raise HiveError("overlapping logical path already leased")
+        lease = {"path": path, "agent": agent, "lease_id": lease_id, "ttl": ttl,
+                 "_deadline": now + ttl}
+        self._leases[path] = lease
+        self._used_ids.add(lease_id)
+        return self._view(lease, now)
+
+    @_board_lock
+    def release(self, path: str, agent: str, lease_id: str) -> None:
+        path = self._path(path)
+        if not _named(agent) or not _named(lease_id):
+            raise HiveError("release requires exact lease identity and agent")
+        existing = self._leases.get(path)
+        if existing is None or (existing["agent"], existing["lease_id"]) != (agent, lease_id):
+            raise HiveError("release does not match current lease")
+        del self._leases[path]
 
 @dataclass
 class Task:
