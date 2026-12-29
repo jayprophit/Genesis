@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -28,7 +29,7 @@ class AgentIdentity:
     capabilities: set[str] = field(default_factory=set)
 
 
-@dataclass
+@dataclass(frozen=True)
 class ApprovalRequest:
     request_id: str
     agent_id: str
@@ -76,8 +77,11 @@ class AgentApprovalHook:
             raise ValueError("unknown agent")
         if risk not in RISKS:
             raise ValueError("unknown risk")
-        if not action.strip():
-            raise ValueError("action required")
+        if not isinstance(action, str) or not re.fullmatch(r"[a-z][a-z0-9_.:-]*", action):
+            raise ValueError("canonical action identifier required")
+        if capability is not None and (not isinstance(capability, str) or
+                                       not re.fullmatch(r"[a-z][a-z0-9_.:-]*", capability)):
+            raise ValueError("canonical capability identifier required")
         if action in HIGH_RISK_ACTIONS and risk in ("low", "medium"):
             # Risk cannot be downgraded for recognised high-risk actions.
             risk = "high"
@@ -85,7 +89,7 @@ class AgentApprovalHook:
         rid = f"req-{self._seq}"
         req = ApprovalRequest(rid, agent_id, action, risk, capability)
         self.requests[rid] = req
-        self._log("request", request_id=rid, agent_id=agent_id, action=action, risk=risk)
+        self._log("request", request_id=rid, agent_id=agent_id, action=action, risk=risk, capability=capability)
         return req
 
     def approve(self, owner_id: str, request_id: str, ttl: int = 10) -> ApprovalToken:
@@ -113,13 +117,17 @@ class AgentApprovalHook:
         agent = self.agents.get(req.agent_id)
         if agent is None:
             return {"allowed": False, "reason": "unknown_agent"}
+        # A one-time owner token authorises the request, not a new capability.
+        # Check the current capability set before evaluating any risk or
+        # consuming the token, including after a capability was revoked.
+        if req.capability is not None and req.capability not in agent.capabilities:
+            self._log("denied", request_id=request_id, reason="missing_capability",
+                      agent_id=req.agent_id, capability=req.capability)
+            return {"allowed": False, "reason": "missing_capability"}
         if req.risk == "low":
             self._log("allowed", request_id=request_id, reason="low_risk")
             return {"allowed": True, "reason": "low_risk"}
         if req.risk == "medium":
-            if req.capability and req.capability not in agent.capabilities:
-                self._log("denied", request_id=request_id, reason="missing_capability")
-                return {"allowed": False, "reason": "missing_capability"}
             self._log("allowed", request_id=request_id, reason="medium_with_capability")
             return {"allowed": True, "reason": "medium_with_capability"}
         # high / critical: owner token required, request-scoped, unexpired, one-time.
