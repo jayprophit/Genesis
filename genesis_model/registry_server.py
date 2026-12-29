@@ -94,13 +94,21 @@ class Handler(BaseHTTPRequestHandler):
     allow_remote = False
 
     def _send(self, code, body, ctype):
-        data = body.encode()[:MAX_BODY]
+        data = body.encode("utf-8")
+        if len(data) > MAX_BODY:
+            # A truncated successful JSON/HTML response loses records and is
+            # not parseable. Refuse it as a complete error instead.
+            code = 413
+            ctype = "application/json"
+            data = json.dumps({"error": "response too large",
+                               "hint": "for requirements, retry with a smaller limit and the same offset"}).encode("utf-8")
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(data)))
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Security-Policy",
                          "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'")
         self.end_headers()

@@ -1,6 +1,7 @@
 import http.client, json, sys, threading, unittest
 from http.server import HTTPServer
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -70,6 +71,31 @@ class RegistryHttpTests(unittest.TestCase):
         self.assertEqual(code, 404)
         self.assertEqual(json.loads(body), {"error": "not found"})
         self.assertEqual(srv.Handler.allow_remote, False)
+
+    def test_oversized_json_returns_complete_error_not_truncated_success(self):
+        # Force a response over the cap without altering the repository's registry.
+        with patch.object(srv, "MAX_BODY", 512):
+            code, h, body = self.get("/api/registry")
+            self.assertEqual(code, 413)
+            self.assertLessEqual(len(body), 512)
+            self.assertEqual(int(h["Content-Length"]), len(body))
+            self.assertEqual(json.loads(body)["error"], "response too large")
+
+    def test_large_requirement_page_can_be_retried_without_losing_rows(self):
+        # A multi-byte record must never be sliced into invalid UTF-8/JSON.
+        with patch.dict(srv._cache["snap"], {"requirements": [
+            {"req_id": "one", "description": "é" * 80},
+            {"req_id": "two", "description": "é" * 80},
+        ]}), patch.object(srv, "MAX_BODY", 640):
+            code, h, body = self.get("/api/requirements?limit=2")
+            self.assertEqual(code, 413)
+            self.assertEqual(json.loads(body)["error"], "response too large")
+            seen = []
+            for offset in (0, 1):
+                code, _, body = self.get("/api/requirements?limit=1&offset=" + str(offset))
+                self.assertEqual(code, 200)
+                seen.extend(json.loads(body))
+            self.assertEqual([r["req_id"] for r in seen], ["one", "two"])
 
     def test_response_size_cap(self):
         code, h, body = self.get("/api/registry")

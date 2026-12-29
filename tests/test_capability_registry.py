@@ -1,4 +1,4 @@
-import io, json, sys, unittest
+import io, json, sys, tempfile, unittest
 from contextlib import redirect_stdout
 from pathlib import Path
 
@@ -91,6 +91,35 @@ class CapabilityRegistryTests(unittest.TestCase):
             CapabilityRegistry(bad)
         with self.assertRaises(RegistryError):
             CapabilityRegistry.load(ROOT / "registry" / "missing.json")
+
+    def test_coverage_does_not_promote_unaudited_or_research_claims(self):
+        reqs = [
+            {"req_type": "capability", "audited": True, "impl_status": "IMPLEMENTED",
+             "ladder_state": "INDEPENDENTLY_VERIFIED"},
+            {"req_type": "capability", "audited": False, "impl_status": "IMPLEMENTED",
+             "ladder_state": "PRODUCTION_QUALIFIED"},
+            {"req_type": "capability", "audited": True, "impl_status": "PARTIAL",
+             "ladder_state": "INDEPENDENTLY_VERIFIED"},
+            {"req_type": "research", "audited": True, "impl_status": "IMPLEMENTED",
+             "ladder_state": "INDEPENDENTLY_VERIFIED"},
+        ]
+        cov = CapabilityRegistry(fixture()).coverage(reqs)
+        self.assertEqual(cov["audited_requirements"], 3)
+        self.assertEqual(cov["audited_engineering_requirements"], 2)
+        self.assertEqual(cov["verified_implementation_count"], 1)
+        self.assertEqual(cov["verified_implementation_fraction"], 0.5)
+        self.assertEqual(cov["verification_basis"], "REGISTRY_STATUS_ONLY_NOT_INDEPENDENT_PROOF")
+        self.assertEqual(cov["actual_implementation_coverage"], "UNKNOWN_UNAUDITED")
+
+    def test_validate_cli_checks_selected_shards_not_only_catalogue(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "catalogue.json"
+            path.write_text(json.dumps(fixture()))
+            shards = path.parent / "requirements"
+            shards.mkdir()
+            (shards / "shard-0001.json").write_text("{bad json")
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(main(["--registry", str(path), "validate"]), 2)
 
     def test_cli(self):
         for args, expect in ((["stats"], "actual implementation coverage: UNKNOWN_UNAUDITED"), (["validate"], "valid: 12 parts"),
