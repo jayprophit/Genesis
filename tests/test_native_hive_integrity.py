@@ -157,7 +157,8 @@ class NativeTaskIntegrityTests(unittest.TestCase):
                     with self.assertRaises(RuntimeError):
                         rt.run_cycle("benign fixture")
                 outcome = rt.hive.tasks.tasks["cycle-1"]
-                self.assertEqual(outcome.status, "failed")
+                self.assertEqual(outcome.status, "interrupted")
+                self.assertTrue(outcome.result["reconcile_required"])
                 self.assertEqual(outcome.assigned_to, "engineer-1")
                 self.assertNotIn("goal", outcome.result)
             finally:
@@ -170,8 +171,11 @@ class NativeTaskIntegrityTests(unittest.TestCase):
                 with patch.object(rt, "_save", side_effect=RuntimeError("synthetic save failure")):
                     with self.assertRaises(RuntimeError):
                         rt.run_cycle("benign save fixture")
-                self.assertEqual(rt.hive.tasks.tasks["cycle-1"].status, "failed")
+                self.assertEqual(rt.hive.tasks.tasks["cycle-1"].status, "interrupted")
                 self.assertEqual(rt.smart_mesh.leases, {})
+                with self.assertRaisesRegex(ValueError, "reconciliation required"):
+                    rt.run_cycle("must not run without reconciliation")
+                rt.abandon_recovery_task("cycle-1", "explicit fixture no replay", owner="owner")
                 completed = rt.run_cycle("benign completion fixture")
                 self.assertEqual(completed["task_status"], "completed")
                 self.assertEqual(rt.hive.tasks.tasks["cycle-2"].status, "completed")
