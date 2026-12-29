@@ -220,6 +220,15 @@ class GenesisRuntime:
         if self._closed or not self._claim_matches():
             raise RuntimeIntegrationError("runtime writer claim lost or already closed")
 
+    def _assert_workspace(self):
+        self._assert_claim()
+        try:
+            info = self.workspace.lstat()
+        except OSError as exc:
+            raise RuntimeIntegrationError("runtime workspace changed") from exc
+        if not stat.S_ISDIR(info.st_mode) or (info.st_dev, info.st_ino) != self._workspace_identity:
+            raise RuntimeIntegrationError("runtime workspace changed")
+
     def _release_claim(self):
         # Never remove another writer's replacement marker. Orphan claims
         # after process loss require explicit recovery once writers are stopped.
@@ -258,8 +267,10 @@ class GenesisRuntime:
         if owner is not None and owner!=self.identity.owner:
             raise RuntimeIntegrationError("explicit owner differs from stored identity")
         self.workspace.mkdir(exist_ok=True)
-        if self.workspace.is_symlink() or not self.workspace.is_dir():
+        workspace_info = self.workspace.lstat()
+        if not stat.S_ISDIR(workspace_info.st_mode):
             raise RuntimeIntegrationError("trusted runtime workspace required")
+        self._workspace_identity = (workspace_info.st_dev, workspace_info.st_ino)
         self.graph_counter = 0
         self.graph = HybridGraphMemory()
         if _state_file(self.graph_path,absent_ok=True) is not None:
@@ -280,7 +291,7 @@ class GenesisRuntime:
         self.roles.register(Role("researcher-1", {"research"}, "researcher"))
         self.roles.register(Role("critic-1", {"review"}, "critic"))
         try:
-            self.hive = NativeHiveMind(self.roles, Preflight(required=["local_model"]),
+            self.hive = NativeHiveMind(self.roles, Preflight(required=["local_runtime", "workspace"]),
                                        task_snapshot=task_snapshot, task_persist=self._persist_tasks)
         except HiveError as exc:
             raise RuntimeIntegrationError("stored task state invalid") from exc
@@ -474,7 +485,7 @@ class GenesisRuntime:
         return detect_contradictions(claims)
 
     def execute_tool(self, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
-        self._assert_claim()
+        self._assert_workspace()
         registry = default_registry()
         result = registry.call(name, arguments, ToolContext(workspace=self.workspace, allow_network=False))
         return result.to_dict()
@@ -562,9 +573,27 @@ class GenesisRuntime:
 
     def run_cycle(self, goal: str, *, confidence: float = 0.9, correct: bool = True,
                   actuator_force: tuple[float, float] = (0.5, 0.0)) -> dict[str, Any]:
-        self._assert_claim()
+        self._assert_workspace()
+        if (not isinstance(goal, str) or not goal.strip() or goal != goal.strip()
+                or type(confidence) not in (int, float) or not 0 <= confidence <= 1
+                or not math.isfinite(confidence) or type(correct) is not bool):
+            raise RuntimeIntegrationError("cycle goal, finite confidence and explicit boolean outcome required")
+        try:
+            canonical({"goal": goal})
+        except IdentityError as exc:
+            raise RuntimeIntegrationError("cycle goal must be bounded UTF-8 text") from exc
+        # This input is consumed only by the existing virtual fixture; reject
+        # malformed/nonfinite local inputs before retaining any task effects.
+        try:
+            valid_fixture_pair = (isinstance(actuator_force, (tuple, list)) and len(actuator_force) == 2
+                                  and all(type(v) in (int, float) and math.isfinite(v) for v in actuator_force))
+        except OverflowError:
+            valid_fixture_pair = False
+        if not valid_fixture_pair:
+            raise RuntimeIntegrationError("virtual fixture input must be a finite numeric pair")
         cycle = self._next_runtime_cycle()
-        available = self.hive.preflight_check({"local_model": True, "workspace": True})
+        available = self.hive.preflight_check({"local_runtime": True, "workspace": True})
+        available.update({"capability_scope": "stdlib_scripted_runtime", "model_inference": "not_executed"})
         if not available.get("ok"):
             raise RuntimeIntegrationError("hive preflight failed: " + ",".join(available.get("failures", [])))
         task_id = "cycle-%d" % cycle
@@ -618,7 +647,7 @@ class GenesisRuntime:
 
     def run_agent(self, goal: str, responses: list[str]) -> dict[str, Any]:
         """Run the existing torch-backed GenesisAgent control loop when available."""
-        self._assert_claim()
+        self._assert_workspace()
         try:
             from .agent import GenesisAgent, ScriptedBackend
         except Exception as exc:  # torch unavailable on a stdlib-only worker

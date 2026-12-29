@@ -113,11 +113,22 @@ class IdempotentActivityLog:
 
 class Preflight:
     def __init__(self, required: list[str] | None = None, optional: list[str] | None = None):
-        self.required = list(required or []); self.optional = list(optional or [])
+        for values in (required, optional):
+            if values is not None and (not isinstance(values, list) or not all(_named(v) for v in values)
+                    or len(set(values)) != len(values)):
+                raise HiveError("preflight capability names must be unique strings")
+        self.required = list(required or [])
+        self.optional = list(optional or [])
+        if set(self.required).intersection(self.optional):
+            raise HiveError("preflight required and optional capabilities must differ")
+
     def run(self, available: dict[str, bool]) -> dict[str, Any]:
-        failures = [x for x in self.required if not available.get(x, False)]
-        warnings = [x for x in self.optional if not available.get(x, False)]
-        return {"ok": not failures, "failures": failures, "warnings": warnings, "degraded": bool(warnings) and not failures}
+        if type(available) is not dict or not all(_named(k) and type(v) is bool for k, v in available.items()):
+            raise HiveError("preflight availability requires explicit boolean values")
+        failures = [x for x in self.required if available.get(x) is not True]
+        warnings = [x for x in self.optional if available.get(x) is not True]
+        return {"ok": not failures, "failures": failures, "warnings": warnings,
+                "degraded": bool(warnings) and not failures}
 
 @dataclass
 class Fact:
