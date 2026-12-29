@@ -246,10 +246,17 @@ class GenesisRuntime:
             gid = "g-%04d" % candidate
         else:
             gid = record_id
-            sequence = _graph_highwater([gid])
-            if sequence and sequence <= current:
-                raise RuntimeIntegrationError("graph sequence id cannot be reused or moved backwards")
-            candidate = max(current, sequence)
+            match = re.fullmatch(r"g-([0-9]+)", gid)
+            if match:
+                digits = match.group(1)
+                if len(digits) > 12:
+                    raise RuntimeIntegrationError("graph sequence id exceeds its numeric namespace")
+                sequence = int(digits)
+                if sequence <= current:
+                    raise RuntimeIntegrationError("graph sequence id cannot be reused or moved backwards")
+                candidate = sequence
+            else:
+                candidate = current
         # Validate graph-specific metadata before the durable layered insert.
         # This is one trusted runtime instance, not a cross-file transaction.
         if type(confidence) not in (int, float) or not 0 <= confidence <= 1 or not math.isfinite(confidence):

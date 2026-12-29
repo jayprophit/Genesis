@@ -35,7 +35,8 @@ local storage, not private user data.
 - Persist graph ID sequence highwater in the existing graph snapshot. Legacy
   snapshots without this field infer the highwater from retained IDs.
   Generated sequence IDs survive local close/reopen without reusing a
-  deleted latest ID; explicit sequence IDs cannot move the sequence backwards.
+  deleted latest ID; explicit sequence IDs in the reserved `g-<ASCII digits>` namespace must be
+  positive, at most 12 digits, and cannot move the sequence backwards.
   Malformed highwater or graph structure fails closed. This is a single
   trusted runtime instance and local single-file save, not a cross-file
   transaction, multi-process coordination, authenticated data store or

@@ -152,6 +152,10 @@ class RuntimeGraphBoundaryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             rt = GenesisRuntime(td)
             try:
+                for bad_id in ("g-0", "g-0000000000000", "g-1000000000000"):
+                    with self.subTest(record_id=bad_id), self.assertRaises(ValueError):
+                        rt.ingest("invalid numeric graph id", source="fixture", record_id=bad_id)
+                self.assertEqual(rt.memory.stats(), {})
                 first = rt.ingest(" padded observation ", source="fixture", confidence=0.2,
                                   record_id="g-0010")
                 second = rt.ingest("padded observation", source="fixture", confidence=1.0)
