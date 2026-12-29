@@ -11,6 +11,7 @@ import math
 import sqlite3
 import time
 from dataclasses import asdict, dataclass
+from functools import wraps
 from typing import Any
 
 LAYERS = ("L0", "L1", "L2", "L3", "L4", "L5", "L6", "L7")
@@ -85,6 +86,26 @@ def _optional_text(value: Any, label: str) -> str | None:
     return None if value is None else _text_required(value, label)
 
 
+def _write_transaction(method):
+    """Serialize the validation read, mutation and audit as one SQLite write."""
+    @wraps(method)
+    def wrapped(self, *args, **kwargs):
+        # Refuse to nest in a caller-owned raw SQLite transaction; never
+        # commit or roll back work the caller started on the exposed handle.
+        if self.conn.in_transaction:
+            raise MemoryError("memory write requires its own transaction")
+        self.conn.execute("BEGIN IMMEDIATE")
+        try:
+            result = method(self, *args, **kwargs)
+            self.conn.commit()
+            return result
+        except BaseException:
+            if self.conn.in_transaction:
+                self.conn.rollback()
+            raise
+    return wrapped
+
+
 class LayeredMemoryStore:
     """Durable SQLite memory store with provenance, audit and gated transitions."""
 
@@ -126,6 +147,7 @@ class LayeredMemoryStore:
             raise MemoryError("invalid stored evidence references") from exc
         return MemoryItem(**d)
 
+    @_write_transaction
     def add(self, content: str, *, source: str, layer: str = "L0", kind: str = "claim",
             confidence: float = 0.5, key: str | None = None, evidence: list[str] | None = None,
             item_id: str | None = None, created_at: str | None = None,
@@ -150,7 +172,6 @@ class LayeredMemoryStore:
             if item_id is not None and item_id != item.id:
                 raise MemoryError("explicit memory id conflicts with existing claim identity")
             self._audit(existing["id"], "duplicate_ignored", "same source/content/layer/kind/key")
-            self.conn.commit()
             return item
         iid = _optional_text(item_id, "item_id") or "mem-" + hashlib.sha256((source + "\0" + content + "\0" + str(time.time_ns())).encode()).hexdigest()[:16]
         if self.conn.execute("SELECT 1 FROM memory_items WHERE id=?", (iid,)).fetchone():
@@ -161,7 +182,6 @@ class LayeredMemoryStore:
             (iid, layer, content.strip(), source.strip(), _sha(content.strip()), kind, float(confidence),
              created_at or _now(), valid_from, valid_to, json.dumps(ev), key, None))
         self._audit(iid, "added", layer + "/" + kind)
-        self.conn.commit()
         return self.get(iid)
 
     def get(self, item_id: str) -> MemoryItem:
@@ -170,6 +190,7 @@ class LayeredMemoryStore:
             raise MemoryError("memory item not found")
         return self._row(row)
 
+    @_write_transaction
     def update_fields(self, item_id: str, **fields: Any) -> MemoryItem:
         item = self.get(item_id)
         # A content change needs a new sourced record, never silently
@@ -196,12 +217,12 @@ class LayeredMemoryStore:
         if start is not None and end is not None and start >= end:
             raise MemoryError("valid_from must precede valid_to")
         assignments = ",".join(k + "=?" for k in normalized)
-        with self.conn:
-            self.conn.execute("UPDATE memory_items SET " + assignments + ",version=version+1 WHERE id=?",
-                              (*normalized.values(), item_id))
-            self._audit(item_id, "updated", ",".join(sorted(fields)))
+        self.conn.execute("UPDATE memory_items SET " + assignments + ",version=version+1 WHERE id=?",
+                          (*normalized.values(), item_id))
+        self._audit(item_id, "updated", ",".join(sorted(fields)))
         return self.get(item_id)
 
+    @_write_transaction
     def promote(self, item_id: str, target_layer: str, *, evidence: list[str] | None = None,
                 tested: bool = False, approved: bool = False) -> MemoryItem:
         item = self.get(item_id)
@@ -224,7 +245,6 @@ class LayeredMemoryStore:
         self.conn.execute("UPDATE memory_items SET layer=?, evidence=?, version=version+1 WHERE id=?",
                           (target_layer, json.dumps(ev), item_id))
         self._audit(item_id, "promoted", f"{item.layer}->{target_layer}")
-        self.conn.commit()
         return self.get(item_id)
 
     def search(self, query: str, layers: list[str] | None = None, limit: int = 20) -> list[MemoryItem]:
@@ -258,6 +278,7 @@ class LayeredMemoryStore:
         rows = self.conn.execute("SELECT * FROM memory_items WHERE key=? AND superseded_by IS NULL ORDER BY confidence DESC, created_at DESC", (key,)).fetchall()
         return [self._row(r) for r in rows]
 
+    @_write_transaction
     def resolve_conflict(self, key: str, winner_id: str) -> list[str]:
         rows = self.conflicts(key)
         if winner_id not in {r.id for r in rows}:
@@ -268,14 +289,13 @@ class LayeredMemoryStore:
         for lid in losers:
             self.conn.execute("UPDATE memory_items SET superseded_by=?, version=version+1 WHERE id=?", (winner_id, lid))
         self._audit(winner_id, "conflict_resolved", "superseded=" + ",".join(losers))
-        self.conn.commit()
         return losers
 
+    @_write_transaction
     def delete_item(self, item_id: str) -> None:
         self.get(item_id)
         self.conn.execute("DELETE FROM memory_items WHERE id=?", (item_id,))
         self._audit(item_id, "deleted_user_request", "permanent removal")
-        self.conn.commit()
 
     def audit_log(self, item_id: str | None = None) -> list[dict[str, Any]]:
         q = "SELECT * FROM memory_audit" + (" WHERE item_id=?" if item_id else "") + " ORDER BY seq"

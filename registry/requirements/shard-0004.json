@@ -250,9 +250,11 @@
         "tests": [
           "tests/test_memory_layers.py:MemoryLayerTests.test_gated_transitions",
           "tests/test_cognitive_integrity.py:MemoryIntegrityTests.test_promoted_layers_cannot_be_inserted_directly",
-          "tests/test_cognitive_integrity.py:MemoryIntegrityTests.test_truthy_promotion_flags_and_superseded_item_refused"
+          "tests/test_cognitive_integrity.py:MemoryIntegrityTests.test_truthy_promotion_flags_and_superseded_item_refused",
+          "tests/test_memory_layers.py:MemoryLayerTests.test_audited_promotion_rollback_preserves_previous_version",
+          "tests/test_memory_layers.py:MemoryLayerTests.test_cross_connection_edit_cannot_overwrite_promoted_evidence"
         ],
-        "limitations": "Local promotion and caller-supplied test/approval flags, not external approval or evidence qualification.",
+        "limitations": "Local promotion and caller-supplied test/approval flags, not external approval or evidence qualification. Local SQLite write and audit transaction only; no cross-store or host-loss qualification.",
         "independent_acceptance": false
       }
     },
@@ -278,9 +280,10 @@
         "classification": "LOCAL_COGNITIVE_FIXTURE_ONLY",
         "implementation": "genesis_model/memory_layers.py",
         "tests": [
-          "tests/test_cognitive_integrity.py:MemoryIntegrityTests.test_content_and_high_layer_evidence_cannot_be_silently_rewritten"
+          "tests/test_cognitive_integrity.py:MemoryIntegrityTests.test_content_and_high_layer_evidence_cannot_be_silently_rewritten",
+          "tests/test_memory_layers.py:MemoryLayerTests.test_cross_connection_edit_cannot_overwrite_promoted_evidence"
         ],
-        "limitations": "Refuses altering original content or promoted evidence; not a complete version graph.",
+        "limitations": "Refuses altering original content or promoted evidence; not a complete version graph. Local SQLite write and audit transaction only; no cross-store or host-loss qualification.",
         "independent_acceptance": false
       }
     },
@@ -308,9 +311,10 @@
         "tests": [
           "tests/test_memory_layers.py:MemoryLayerTests.test_conflict_resolution_and_bitemporal",
           "tests/test_cognitive_integrity.py:MemoryIntegrityTests.test_dedupe_does_not_merge_distinct_claim_keys",
-          "tests/test_cognitive_integrity.py:MemoryIntegrityTests.test_truthy_promotion_flags_and_superseded_item_refused"
+          "tests/test_cognitive_integrity.py:MemoryIntegrityTests.test_truthy_promotion_flags_and_superseded_item_refused",
+          "tests/test_memory_layers.py:MemoryLayerTests.test_conflict_and_delete_audit_failure_rolls_back"
         ],
-        "limitations": "Local keyed conflict tracking; not a distributed consistency guarantee.",
+        "limitations": "Local keyed conflict tracking; not a distributed consistency guarantee. Local SQLite write and audit transaction only; no cross-store or host-loss qualification.",
         "independent_acceptance": false
       }
     },
