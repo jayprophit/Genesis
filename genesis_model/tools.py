@@ -15,14 +15,18 @@ Invariants:
 from __future__ import annotations
 
 import ast
+import copy
 import json
 import math
 import operator
+import os
+import stat
 import re
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Callable, Iterable, Sequence
+from .identity import canonical, IdentityError
 
 TOOL_CALL_RE = re.compile(r"<\|tool_call\|>(.*?)<\|/tool_call\|>", re.DOTALL)
 FENCED_JSON_RE = re.compile(r"```(?:json)?\s*(\{.*?\})\s*```", re.DOTALL)
@@ -70,14 +74,47 @@ class ToolContext:
     approver: Callable[[ToolCall, "ToolSpec"], bool] | None = None
 
     def __post_init__(self) -> None:
-        self.workspace = Path(self.workspace).resolve()
+        path = Path(self.workspace).absolute()
+        try:
+            info = path.lstat()
+        except OSError as exc:
+            raise ToolError("workspace_unavailable", "existing workspace directory required") from exc
+        if not stat.S_ISDIR(info.st_mode):
+            raise ToolError("workspace_unavailable", "workspace must be a real directory")
+        self.workspace = path.resolve()
+        self._workspace_identity = (info.st_dev, info.st_ino)
+        self.assert_workspace()
+
+    def assert_workspace(self) -> None:
+        try:
+            info = self.workspace.lstat()
+        except OSError as exc:
+            raise ToolError("workspace_changed", "workspace directory changed") from exc
+        if not stat.S_ISDIR(info.st_mode) or (info.st_dev, info.st_ino) != self._workspace_identity:
+            raise ToolError("workspace_changed", "workspace directory changed")
 
     def resolve(self, relative: str) -> Path:
-        candidate = (self.workspace / relative).resolve()
+        self.assert_workspace()
+        # Normalize lexically first; never follow a caller-supplied link to
+        # obtain a different workspace-relative path.
+        candidate = Path(os.path.abspath(self.workspace / relative))
         try:
-            candidate.relative_to(self.workspace)
+            parts = candidate.relative_to(self.workspace).parts
         except ValueError as exc:
             raise ToolError("path_outside_workspace", f"{relative!r} escapes the workspace") from exc
+        current = self.workspace
+        for i, part in enumerate(parts):
+            current = current / part
+            try:
+                info = current.lstat()
+            except FileNotFoundError:
+                continue
+            if stat.S_ISLNK(info.st_mode) or (stat.S_ISREG(info.st_mode) and info.st_nlink != 1):
+                raise ToolError("path_linked", "workspace path contains a link")
+            if not (stat.S_ISDIR(info.st_mode) or stat.S_ISREG(info.st_mode)):
+                raise ToolError("path_special", "workspace path is not a regular file or directory")
+            if i < len(parts)-1 and not stat.S_ISDIR(info.st_mode):
+                raise ToolError("not_a_directory", "workspace parent is not a directory")
         return candidate
 
 
@@ -129,15 +166,28 @@ class ToolRegistry:
     def call(self, name: str, arguments: dict[str, Any], context: ToolContext) -> ToolResult:
         started = time.perf_counter()
         try:
+            context.assert_workspace()
             tool = self.get(name)
             if not tool.enabled:
                 raise ToolError("tool_disabled", f"tool is disabled: {name}")
             _validate_arguments(tool.parameters, arguments)
-            call = ToolCall(name=name, arguments=arguments)
+            authorized_arguments = copy.deepcopy(arguments)
+            call = ToolCall(name=name, arguments=copy.deepcopy(authorized_arguments))
             if tool.requires_approval or tool.risk == "high":
-                if context.approver is None or not context.approver(call, tool):
+                view = replace(tool, parameters=copy.deepcopy(tool.parameters))
+                if context.approver is None or context.approver(call, view) is not True:
                     raise ToolError("approval_required", f"approval refused for {name}")
-            output = tool.handler(arguments, context)
+                try:
+                    unchanged = (call.name == name and canonical(call.arguments) == canonical(authorized_arguments)
+                                 and canonical(view.schema()) == canonical(tool.schema())
+                                 and view.enabled is tool.enabled and view.requires_approval is tool.requires_approval
+                                 and view.handler is tool.handler)
+                except IdentityError:
+                    unchanged = False
+                if not unchanged:
+                    raise ToolError("approval_scope_changed", "approval modified the proposed tool or arguments")
+            context.assert_workspace()
+            output = tool.handler(authorized_arguments, context)
             return ToolResult(
                 name=name, ok=True, output=output,
                 duration_ms=int((time.perf_counter() - started) * 1000),
@@ -170,6 +220,10 @@ _JSON_TYPES = {
 def _validate_arguments(schema: dict[str, Any], arguments: dict[str, Any]) -> None:
     if not isinstance(arguments, dict):
         raise ToolError("invalid_arguments", "arguments must be a JSON object")
+    try:
+        canonical(arguments)
+    except IdentityError as exc:
+        raise ToolError("invalid_arguments", "arguments must be bounded typed JSON") from exc
     properties = schema.get("properties", {})
     required = set(schema.get("required", []))
     missing = required - set(arguments)
@@ -238,38 +292,72 @@ def calculator(arguments: dict[str, Any], context: ToolContext) -> dict[str, Any
     return {"value": value}
 
 
+def _visible_entry(path: Path):
+    try:
+        info = path.lstat()
+    except OSError:
+        return None
+    if stat.S_ISDIR(info.st_mode) or (stat.S_ISREG(info.st_mode) and info.st_nlink == 1):
+        return info
+    return None
+
+
 def list_dir(arguments: dict[str, Any], context: ToolContext) -> dict[str, Any]:
     path = context.resolve(str(arguments.get("path", ".")))
     if not path.is_dir():
         raise ToolError("not_a_directory", f"not a directory: {path.name}")
+    visible = [(child, info) for child in path.iterdir() if (info := _visible_entry(child)) is not None]
     entries = []
-    for child in sorted(path.iterdir(), key=lambda p: (p.is_file(), p.name.lower()))[:200]:
-        entries.append({
-            "name": child.name,
-            "type": "file" if child.is_file() else "directory",
-            "size": child.stat().st_size if child.is_file() else None,
-        })
+    for child, info in sorted(visible, key=lambda pair: (stat.S_ISREG(pair[1].st_mode), pair[0].name.lower()))[:200]:
+        regular = stat.S_ISREG(info.st_mode)
+        entries.append({"name": child.name, "type": "file" if regular else "directory",
+                        "size": info.st_size if regular else None})
     return {"path": str(path.relative_to(context.workspace)), "entries": entries}
+
+
+def _open_regular(path, flags):
+    fd = os.open(path, flags | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0), 0o600)
+    try:
+        actual = os.fstat(fd)
+        if not stat.S_ISREG(actual.st_mode) or actual.st_nlink != 1:
+            raise ToolError("path_linked", "workspace file must be an unlinked regular file")
+        observed = path.lstat()
+        if (observed.st_dev, observed.st_ino) != (actual.st_dev, actual.st_ino) or not stat.S_ISREG(observed.st_mode):
+            raise ToolError("path_changed", "workspace file changed")
+        return fd, actual
+    except BaseException:
+        os.close(fd)
+        raise
 
 
 def read_file(arguments: dict[str, Any], context: ToolContext) -> dict[str, Any]:
     path = context.resolve(str(arguments["path"]))
     if not path.is_file():
         raise ToolError("not_a_file", f"not a file: {path.name}")
-    if path.stat().st_size > context.max_bytes:
+    fd, info = _open_regular(path, os.O_RDONLY)
+    with os.fdopen(fd, "rb") as file:
+        if info.st_size > context.max_bytes:
+            raise ToolError("file_too_large", f"file exceeds {context.max_bytes} bytes")
+        raw = file.read(context.max_bytes+1)
+    if len(raw) > context.max_bytes:
         raise ToolError("file_too_large", f"file exceeds {context.max_bytes} bytes")
     return {"path": str(path.relative_to(context.workspace)),
-            "content": path.read_text(encoding="utf-8", errors="replace")}
+            "content": raw.decode("utf-8", errors="replace")}
 
 
 def write_file(arguments: dict[str, Any], context: ToolContext) -> dict[str, Any]:
     path = context.resolve(str(arguments["path"]))
-    content = str(arguments["content"])
-    if len(content.encode("utf-8")) > context.max_bytes:
+    content = str(arguments["content"]).encode("utf-8")
+    if len(content) > context.max_bytes:
         raise ToolError("file_too_large", "content exceeds limit")
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(content, encoding="utf-8")
-    return {"path": str(path.relative_to(context.workspace)), "bytes": len(content.encode("utf-8"))}
+    # Check newly created parent paths again before opening the leaf.
+    path = context.resolve(str(arguments["path"]))
+    fd, _ = _open_regular(path, os.O_WRONLY | os.O_CREAT)
+    with os.fdopen(fd, "wb") as file:
+        os.ftruncate(file.fileno(), 0)
+        file.write(content)
+    return {"path": str(path.relative_to(context.workspace)), "bytes": len(content)}
 
 
 def search_files(arguments: dict[str, Any], context: ToolContext) -> dict[str, Any]:
@@ -279,11 +367,17 @@ def search_files(arguments: dict[str, Any], context: ToolContext) -> dict[str, A
     root = context.resolve(str(arguments.get("path", ".")))
     limit = int(arguments.get("limit", 50))
     matches = []
-    for path in root.rglob("*"):
-        if path.is_file() and fnmatch.fnmatch(path.name, pattern):
-            matches.append(str(path.relative_to(context.workspace)))
-            if len(matches) >= limit:
-                break
+    for directory, dirs, files in os.walk(root, followlinks=False):
+        parent = Path(directory)
+        dirs[:] = sorted(name for name in dirs
+                         if (info := _visible_entry(parent / name)) is not None and stat.S_ISDIR(info.st_mode))
+        for name in sorted(files):
+            path = parent / name
+            info = _visible_entry(path)
+            if info is not None and stat.S_ISREG(info.st_mode) and fnmatch.fnmatch(name, pattern):
+                matches.append(str(path.relative_to(context.workspace)))
+                if len(matches) >= limit:
+                    return {"matches": matches}
     return {"matches": matches}
 
 
