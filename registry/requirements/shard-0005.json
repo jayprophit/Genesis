@@ -36,9 +36,11 @@
         "implementation": "genesis_model/metacognition.py",
         "tests": [
           "tests/test_metacognition.py:MetacognitionTests.test_contradiction_detection",
-          "tests/test_cognitive_integrity.py:CalibrationIntegrityTests.test_contradiction_preserves_value_types_and_not_truth"
+          "tests/test_cognitive_integrity.py:CalibrationIntegrityTests.test_contradiction_preserves_value_types_and_not_truth",
+          "tests/test_native_hive_integrity.py:NativeEvidenceIntegrityTests.test_blackboard_typed_disagreement_and_duplicate_provenance",
+          "tests/test_native_hive_integrity.py:NativeEvidenceIntegrityTests.test_blackboard_provenance_and_fact_snapshots_detached"
         ],
-        "limitations": "Toy structured contradiction detection, no real scientific-literature comparison.",
+        "limitations": "Toy structured contradiction detection and local blackboard claimed-provenance preservation; no authenticated evidence, external grounding or real scientific-literature comparison.",
         "independent_acceptance": false
       }
     },
