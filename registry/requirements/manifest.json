@@ -1,0 +1,91 @@
+{
+  "ignored_unexpected_files": [],
+  "schema": "genesis.shard-manifest/v1",
+  "shards": [
+    {
+      "batch": "BATCH-03",
+      "bytes": 13747,
+      "count": 21,
+      "name": "shard-0001.json",
+      "sha256": "2a26a8cea0597accf174f881fa83839fa201527c57501fbe092f21daa2e6997c",
+      "shard": "shard-0001"
+    },
+    {
+      "batch": "BATCH-03",
+      "bytes": 10366,
+      "count": 9,
+      "name": "shard-0002.json",
+      "sha256": "f89ee88bd55a384417120d66b94cf0762c060497b6a8b6ff6bfc18e68403965a",
+      "shard": "shard-0002"
+    },
+    {
+      "batch": "BATCH-03",
+      "bytes": 21878,
+      "count": 22,
+      "name": "shard-0003.json",
+      "sha256": "1c139184b5dd6eaf8e8341cfa4ea79a04ede9280ead03e38a58fe4d7bcae9d3c",
+      "shard": "shard-0003"
+    },
+    {
+      "batch": "BATCH-03",
+      "bytes": 26235,
+      "count": 24,
+      "name": "shard-0004.json",
+      "sha256": "ddb1160ef33fa24fe912f591273c7bbdbcf433340bdabe43c429de4a6191f71f",
+      "shard": "shard-0004"
+    },
+    {
+      "batch": "BATCH-03",
+      "bytes": 19308,
+      "count": 20,
+      "name": "shard-0005.json",
+      "sha256": "c8a64d65b8f57845667a5a86ac61b341a53c6a79d30721e88323e5acebafd75d",
+      "shard": "shard-0005"
+    },
+    {
+      "batch": "BATCH-03",
+      "bytes": 16262,
+      "count": 18,
+      "name": "shard-0006.json",
+      "sha256": "00d303b89a0930a4cc712528e661f2c0e4ba4372e9546c63852f923b4142f453",
+      "shard": "shard-0006"
+    },
+    {
+      "batch": "BATCH-03",
+      "bytes": 18827,
+      "count": 9,
+      "name": "shard-0007.json",
+      "sha256": "ec86ce52fb8c05b3364e01130dcf804824e85e5e1993b0303f356248a91bf1e8",
+      "shard": "shard-0007"
+    },
+    {
+      "batch": "BATCH-03",
+      "bytes": 17349,
+      "count": 25,
+      "name": "shard-0008.json",
+      "sha256": "cf4a774348ee1b752eddd760dcaf3109d384a88021701e786411f54c5d46104c",
+      "shard": "shard-0008"
+    },
+    {
+      "batch": "BATCH-03",
+      "bytes": 18262,
+      "count": 25,
+      "name": "shard-0009.json",
+      "sha256": "9c6358a105ea04f28648c517f16867bdadd0343f6befce41facec222ce06a672",
+      "shard": "shard-0009"
+    },
+    {
+      "batch": "BATCH-03",
+      "bytes": 16322,
+      "count": 25,
+      "name": "shard-0010.json",
+      "sha256": "fdf6bde5889fdd745c8d44fb91aec18b67bba13fabc91ad557202fdb475f45d8",
+      "shard": "shard-0010"
+    }
+  ],
+  "shards_digest": "3542cdd5fdcc16b871f1957ef67e936d9c7745b092dc8df8b2b5a0fa60dacda2",
+  "totals": {
+    "requirements": 198,
+    "shards": 10
+  }
+}

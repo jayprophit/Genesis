@@ -81,11 +81,19 @@ class CapabilityRegistry:
                 merged[b["id"]].update({k: v for k, v in b.items() if k != "id"})
             else:
                 merged[b["id"]] = dict(b)
-        order = [b["id"] for b in base]
-        order += [b["id"] for b in (revised or []) if b["id"] not in order]
+        order = [b["id"] for b in (revised or [])]
+        order += [b["id"] for b in base if b["id"] not in order]
         for batch in merged.values():
             batch.setdefault("objective", batch.get("note", ""))
-        return [merged[i] for i in order]
+        seen, out = set(), []
+        for bid in order:
+            rec = merged[bid]
+            for pre in rec.get("prerequisites", []):
+                if pre not in seen:
+                    raise RegistryError("batch %s prerequisite %s not earlier in queue" % (bid, pre))
+            seen.add(bid)
+            out.append(rec)
+        return out
 
     def _validate(self) -> None:
         _unique([p.get("id") for p in self.parts], "part")
@@ -248,6 +256,12 @@ def validate_shard(data: dict, known_ids: set[str] | None = None) -> list[dict]:
             raise RegistryError("bad impl_status %r" % r["impl_status"])
         if not r.get("acceptance"):
             raise RegistryError("requirement %s has no acceptance criteria" % r["req_id"])
+        if r["ladder_state"] in ("INDEPENDENTLY_VERIFIED", "PRODUCTION_QUALIFIED"):
+            ref = r.get("verification_ref")
+            if not (isinstance(ref, dict) and ref.get("evidence_id") and ref.get("commit")
+                    and ref.get("independent") is True and ref.get("result") == "pass"):
+                raise RegistryError("requirement %s claims %s without a valid independent verification_ref"
+                                    % (r["req_id"], r["ladder_state"]))
         ids.append(r["req_id"])
     _unique(ids, "requirement")
     if known_ids:
@@ -335,7 +349,12 @@ def main(argv: list[str] | None = None) -> int:
               % (cov["verified_implementation_count"], cov["verified_implementation_fraction"]))
         print("actual implementation coverage: %s" % cov["actual_implementation_coverage"])
     else:
-        cov = reg.coverage()
+        try:
+            reqs = load_requirement_shards(Path(args.registry).parent / "requirements" if args.registry else SHARD_DIR)
+        except RegistryError as exc:
+            print("shard error: %s" % exc)
+            return 2
+        cov = reg.coverage(reqs)
         print("schema: %s" % reg.schema)
         print("status: %s" % reg.status)
         print("parts: %d drafted / %d (%.1f%% conceptual)"
