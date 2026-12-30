@@ -102,6 +102,38 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(back["method"], "tools/call")
         self.assertEqual(back["params"]["name"], "search")
 
+    def test_mcp_rejects_malformed_or_lossy_tool_call_shapes(self):
+        ad=cb.MCPAdapter()
+        valid={"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search"}}
+        self.assertEqual(ad.from_at_sm(ad.to_at_sm(valid))["params"]["arguments"],{})
+        for raw in ({**valid,"id":True},{**valid,"id":None},{**valid,"id":1.5},
+                    {**valid,"params":{"name":12}}, {**valid,"params":{"name":"search","arguments":False}},
+                    {**valid,"params":{"name":"search","arguments":[]}},
+                    {**valid,"params":{"name":"search","arguments":None}},
+                    {**valid,"params":{"name":"search","_meta":{}}},
+                    {**valid,"extra":True}):
+            with self.assertRaises(cb.EnvelopeError):
+                ad.to_at_sm(raw)
+
+    def test_mcp_cannot_turn_other_speech_act_or_privileged_envelope_into_bare_request(self):
+        ad=cb.MCPAdapter()
+        valid={"jsonrpc":"2.0","id":"fixture","method":"tools/call","params":{"name":"search","arguments":{"q":"x"}}}
+        env=ad.to_at_sm(valid)
+        for change in ({"language":"atsm"},{"performative":"inform"},{"status":"done"},{"status":"rejected"},
+                       {"capability":"mcp:different"}):
+            with self.assertRaises(cb.EnvelopeError):
+                ad.from_at_sm(dict(env,**change))
+        privileged=ad.to_at_sm(valid,permissions_requested=["fixture.read"])
+        with self.assertRaises(cb.EnvelopeError):
+            ad.from_at_sm(privileged)
+        privileged["approval"]["decision"]="approved"
+        with self.assertRaises(cb.EnvelopeError):
+            ad.from_at_sm(privileged)
+        returned=ad.from_at_sm(env)
+        returned["params"]["arguments"]["q"]="changed"
+        self.assertEqual(env["payload"]["arguments"]["q"],"x")
+        cb.validate_envelope(env)
+
     def test_a2a_and_acl_adapters(self):
         a2a = cb.A2AAdapter()
         env = a2a.to_at_sm({"task": {"id": "t1", "state": "request"}, "message": "do it"},
