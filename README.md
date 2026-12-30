@@ -14,6 +14,7 @@ Genesis is a persistent artificial intelligence and digital organism: identity, 
 - **Aetherius OS** — universal computing ecosystem and destination for OS/applications.
 - **Aetherius ONE** — engineering, development and orchestration harness.
 - **Agent Bridge** — authenticated tool, protocol and hardware interoperability.
+- **Hive Mind** — shared agent communication bridge and local-first REA stack ([source](https://github.com/jayprophit/hive-mind)).
 - **MAT / Codex** — scientific and materials intelligence.
 
 ## Complete target architecture (scope — not verified completion)
