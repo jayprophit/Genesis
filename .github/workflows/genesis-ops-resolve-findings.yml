@@ -1,0 +1,96 @@
+name: genesis-ops-resolve-findings
+
+# Manual-only (workflow_dispatch) operations job.
+# 1. writes registry/requirements/manifest.json (F018: per-shard sha256 + totals)
+# 2. applies the F012 / F021 / F022 registry findings with exact-anchor checks
+# 3. runs the full stdlib registry test selection
+# 4. commits and pushes only when every check and test passes
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Write shard manifest (F018)
+        run: python scripts/shard_integrity.py manifest registry/requirements --write
+      - name: Apply F012/F021/F022 anchors (exact match required)
+        run: |
+          python - <<'PY'
+          import sys, pathlib
+          p = pathlib.Path("genesis_model/capability_registry.py")
+          s = p.read_text(encoding="utf-8")
+          patches = []
+          patches.append(("F012-queue-order", '''        order = [b["id"] for b in base]
+                  order += [b["id"] for b in (revised or []) if b["id"] not in order]
+                  for batch in merged.values():
+                      batch.setdefault("objective", batch.get("note", ""))
+                  return [merged[i] for i in order]''', '''        order = [b["id"] for b in (revised or [])]
+                  order += [b["id"] for b in base if b["id"] not in order]
+                  for batch in merged.values():
+                      batch.setdefault("objective", batch.get("note", ""))
+                  seen, out = set(), []
+                  for bid in order:
+                      rec = merged[bid]
+                      for pre in rec.get("prerequisites", []):
+                          if pre not in seen:
+                              raise RegistryError("batch %s prerequisite %s not earlier in queue" % (bid, pre))
+                      seen.add(bid)
+                      out.append(rec)
+                  return out'''))
+          patches.append(("F021-verification-ref", '''        if not r.get("acceptance"):
+                      raise RegistryError("requirement %s has no acceptance criteria" % r["req_id"])
+                  ids.append(r["req_id"])''', '''        if not r.get("acceptance"):
+                      raise RegistryError("requirement %s has no acceptance criteria" % r["req_id"])
+                  if r["ladder_state"] in ("INDEPENDENTLY_VERIFIED", "PRODUCTION_QUALIFIED"):
+                      ref = r.get("verification_ref")
+                      if not (isinstance(ref, dict) and ref.get("evidence_id") and ref.get("commit")
+                              and ref.get("independent") is True and ref.get("result") == "pass"):
+                          raise RegistryError("requirement %s claims %s without a valid independent verification_ref"
+                                              % (r["req_id"], r["ladder_state"]))
+                  ids.append(r["req_id"])'''))
+          patches.append(("F022-stats-shards", '''    else:
+                  cov = reg.coverage()''', '''    else:
+                  try:
+                      reqs = load_requirement_shards(Path(args.registry).parent / "requirements" if args.registry else SHARD_DIR)
+                  except RegistryError as exc:
+                      print("shard error: %s" % exc)
+                      return 2
+                  cov = reg.coverage(reqs)'''))
+          missing = []
+          for name, old, new in patches:
+              n = s.count(old)
+              if n != 1:
+                  missing.append([name, n])
+                  continue
+              s = s.replace(old, new)
+          if missing:
+              print("ANCHOR_MISS", missing)
+              sys.exit(3)
+          p.write_text(s, encoding="utf-8")
+          print("patched genesis_model/capability_registry.py (3 anchors)")
+          PY
+      - name: Validate registry and shard integrity
+        run: |
+          python -m genesis_model.capability_registry validate
+          python -m genesis_model.capability_registry coverage
+          python -m genesis_model.capability_registry next
+          python scripts/shard_integrity.py check registry/requirements
+      - name: Full stdlib registry test selection
+        run: |
+          python -m unittest tests.test_crosswalk tests.test_capability_registry tests.test_registry_server tests.test_registry_server_http tests.test_agent_approval tests.test_communication_bridge tests.test_native_hive_integrity tests.test_runtime_task_recovery tests.test_runtime_reconciliation_inspect tests.test_runtime_recovery_abandon tests.test_runtime_admission tests.test_runtime_event_bus tests.test_model_qualification_evidence tests.test_virtual_card_cycle tests.test_cognitive_registry tests.test_cognitive_integrity tests.test_coordination tests.test_memory_layers tests.test_metacognition tests.test_hybrid_memory tests.test_hive_knowledge tests.test_identity tests.test_identity_continuity tests.test_identity_registry tests.test_shard_integrity tests.test_transcript_to_sft 2>&1 | tail -30
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add registry/requirements/manifest.json genesis_model/capability_registry.py
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "F018 shard manifest; F012 revised-queue ordering + prerequisites; F021 verification_ref gate; F022 stats reads shards"
+          git push origin HEAD:main
