@@ -1,0 +1,25 @@
+name: genesis-inspect-train
+
+# Manual-only, read-only: prints the exact training CLI and trainer state
+# handling needed to implement Phase 04A (step semantics) and 04B (resume).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect local_train.py and train.py state handling
+        run: |
+          echo "== sizes =="
+          wc -l scripts/local_train.py genesis_model/train.py genesis_model/checkpoint.py
+          echo "== local_train.py =="
+          cat -n scripts/local_train.py
+          echo "== train.py: steps / scheduler / resume / seed / save / checkpoint =="
+          grep -nE "steps|scheduler|lr_|resume|seed|manual_seed|save_checkpoint|load_checkpoint|checkpoint|tokens_seen|global_step|start_step|random|optimizer|max_seconds" genesis_model/train.py | head -120
+          echo "== checkpoint.py =="
+          cat -n genesis_model/checkpoint.py | head -160
