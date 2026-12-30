@@ -243,7 +243,7 @@
    "evidence_class": "functional analogue",
    "mapping_class": "Functional equivalent",
    "ladder_state": "MAPPED",
-   "impl_status": "UNKNOWN_UN@UDITED",
+   "impl_status": "UNKNOWN_UNAUDITED",
    "acceptance": "Rhythmic pumping mechanisms is realised in a virtual or physical embodiment and verified against Cardiac muscle requirements in a recorded test.",
    "dependencies": []
   },
