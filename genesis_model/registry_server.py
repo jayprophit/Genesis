@@ -23,31 +23,83 @@ from .capability_registry import (CapabilityRegistry, RegistryError, DEFAULT_PAT
 MAX_BODY = 512 * 1024
 LOOPBACK = ("127.0.0.1", "::1", "localhost")
 
-PAGE = """<!doctype html><meta charset=utf-8><title>Genesis registry</title>
-<style>body{font:13px/1.45 system-ui,sans-serif;margin:24px;max-width:900px}
-h1{font-size:18px}table{border-collapse:collapse;width:100%}
-td,th{border-bottom:1px solid #8884;padding:4px 6px;text-align:left}</style>
-<h1>Genesis - capability registry (read-only, proposal-only)</h1>
-<p id=summary>loading...</p><h3>Parts</h3><table id=parts></table>
-<h3>Batch queue</h3><table id=batches></table>
-<p><a href=/api/registry>registry</a> | <a href=/api/requirements?limit=50>requirements</a> |
-<a href=/api/coverage>coverage</a></p>
+PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Genesis registry</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:16px auto;padding:0 16px;max-width:1000px;color:#222;background:#fafafa}
+h1{font-size:clamp(1.35rem,4vw,1.8rem)}h2{font-size:1.2rem}
+.table-scroll{overflow-x:auto;border:1px solid #aaa;border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border-bottom:1px solid #8884;padding:6px 8px;text-align:left;overflow-wrap:anywhere}
+th{background:#eee}button{font:inherit;padding:.5rem .8rem;min-height:44px}button:focus-visible,a:focus-visible{outline:3px solid #0567c0}
+nav{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;margin:.5rem 0}
+article{border:1px solid #aaa;border-radius:6px;padding:.75rem;margin:.5rem 0;overflow-wrap:anywhere;background:white}
+article h3{font-size:1rem;margin:0}article p{margin:.25rem 0}#summary{background:#eee;padding:.75rem;border-radius:6px}
+</style></head><body><main>
+<h1>Genesis – capability registry</h1><p>Read-only, proposal-only. Registry status is not independent verification.</p>
+<p id="summary" role="status" aria-live="polite">Loading registry coverage…</p>
+<h2>Parts</h2><div class="table-scroll" tabindex="0" aria-label="Capability parts"><table id="parts"></table></div>
+<h2>Batch queue</h2><div class="table-scroll" tabindex="0" aria-label="Batch queue"><table id="batches"></table></div>
+<p id="registry-status" role="status"></p>
+<h2>Requirements</h2>
+<nav aria-label="Requirements pages">
+<button id="req-prev" type="button" disabled>Previous</button>
+<button id="req-next" type="button" disabled>Next</button>
+<button id="req-retry" type="button" hidden>Retry</button>
+<span role="status" aria-live="polite" id="req-status">Loading requirements…</span>
+</nav>
+<section id="requirements" aria-label="Requirement records" aria-busy="true"></section>
+<p><a href="/api/registry">Registry JSON</a> | <a href="/api/requirements?limit=50&amp;offset=0">Requirements JSON</a> |
+<a href="/api/coverage">Coverage JSON</a></p>
+</main>
 <script>
 function el(t,x){var e=document.createElement(t);if(x!==undefined)e.textContent=String(x);return e;}
 function table(id,rows,cols){var b=document.getElementById(id);b.textContent="";
- var h=el("tr");cols.forEach(function(c){h.appendChild(el("th",c));});b.appendChild(h);
+ var h=el("tr");cols.forEach(function(c){var th=el("th",c);th.scope="col";h.appendChild(th);});b.appendChild(h);
  rows.forEach(function(r){var tr=el("tr");r.forEach(function(c){tr.appendChild(el("td",c));});b.appendChild(tr);});}
-fetch("/api/coverage").then(function(r){return r.json();}).then(function(c){
+function requestJSON(url){return fetch(url).then(function(r){if(!r.ok)throw Error("Request unsuccessful");return r.json();});}
+var offset=0,total=null,pageSize=25,lastCount=0,busy=false,loaded=false,failedOffset=null;
+var records=document.getElementById("requirements"),status=document.getElementById("req-status");
+var prev=document.getElementById("req-prev"),next=document.getElementById("req-next"),retry=document.getElementById("req-retry");
+function controls(){
+ prev.disabled=busy||!loaded||offset===0;
+ next.disabled=busy||!loaded||(total===null?lastCount<pageSize:offset+lastCount>=total);
+ retry.hidden=busy||failedOffset===null;
+}
+function label(parent,name,value){var p=el("p");p.appendChild(el("strong",name+": "));p.appendChild(el("span",value==null?"—":value));parent.appendChild(p);}
+function loadPage(target){
+ if(busy)return;busy=true;failedOffset=null;records.setAttribute("aria-busy","true");status.textContent="Loading requirements…";controls();
+ requestJSON("/api/requirements?limit="+pageSize+"&offset="+target).then(function(rows){
+  if(!Array.isArray(rows)||rows.length>pageSize)throw Error("Unexpected requirements response");
+  var fragment=document.createDocumentFragment();
+  rows.forEach(function(r){
+   var item=el("article");item.appendChild(el("h3",r.req_id+" – "+r.name));
+   label(item,"Type",r.req_type);label(item,"Ladder state",r.ladder_state);label(item,"Registry implementation status",r.impl_status);
+   label(item,"Description",r.description);label(item,"Acceptance criterion",r.acceptance);fragment.appendChild(item);
+  });
+  records.replaceChildren(fragment);offset=target;lastCount=rows.length;loaded=true;
+  status.textContent=(rows.length?"Showing "+(offset+1)+"–"+(offset+rows.length):"No requirements on this page")+(total===null?"":" of "+total);
+ }).catch(function(){failedOffset=target;status.textContent="Could not load requirements. Previous results, if any, are unchanged. Retry to load this page.";})
+ .finally(function(){busy=false;records.setAttribute("aria-busy","false");controls();});
+}
+prev.addEventListener("click",function(){loadPage(Math.max(0,offset-pageSize));});
+next.addEventListener("click",function(){loadPage(offset+pageSize);});
+retry.addEventListener("click",function(){if(failedOffset!==null)loadPage(failedOffset);});
+requestJSON("/api/coverage").then(function(c){
+ if(Number.isSafeInteger(c.known_atomic_requirements)&&c.known_atomic_requirements>=0)total=c.known_atomic_requirements;
  document.getElementById("summary").textContent=
-  "parts "+c.parts_drafted+"/"+c.parts_total+" | engines "+c.engines_total+" | streams "+
+  "Parts "+c.parts_drafted+"/"+c.parts_total+" | engines "+c.engines_total+" | streams "+
   c.streams_total+" | batches "+c.batches_total+" | requirements "+c.known_atomic_requirements+
   " (research-only "+c.research_only_requirements+") | verified impl "+
   (c.verified_implementation_fraction===null?"n/a (unaudited)":c.verified_implementation_fraction)+
-  " | actual impl "+c.actual_implementation_coverage;});
-fetch("/api/registry").then(function(r){return r.json();}).then(function(d){
+  " | actual impl "+c.actual_implementation_coverage;
+}).catch(function(){document.getElementById("summary").textContent="Could not load coverage. No completion estimate available.";})
+.finally(function(){loadPage(0);});
+requestJSON("/api/registry").then(function(d){
  table("parts",d.parts.map(function(p){return [p.id,p.status,p.sections,p.title];}),["id","status","sections","title"]);
- table("batches",d.queue.map(function(b){return [b.id,b.state,b.objective||""];}),["id","state","objective"]);});
-</script>"""
+ table("batches",d.queue.map(function(b){return [b.id,b.state,b.objective||""];}),["id","state","objective"]);
+}).catch(function(){document.getElementById("registry-status").textContent="Could not load parts or batch queue.";});
+</script></body></html>"""
 
 _cache: dict = {}
 

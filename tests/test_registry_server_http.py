@@ -100,6 +100,18 @@ class RegistryHttpTests(unittest.TestCase):
         self.assertEqual(code, 200)
         self.assertLessEqual(len(json.loads(body)), 500)
 
+    def test_browser_page_size_covers_all_requirements_exactly(self):
+        cov = json.loads(self.get("/api/coverage")[2])
+        expected = json.loads(srv.routes()["/api/requirements"][0])
+        observed = []
+        for offset in range(0, cov["known_atomic_requirements"], 25):
+            code, headers, body = self.get("/api/requirements?limit=25&offset=" + str(offset))
+            self.assertEqual(code, 200)
+            self.assertEqual(len(body), int(headers["Content-Length"]))
+            observed.extend(json.loads(body))
+        self.assertEqual(observed, expected)
+        self.assertEqual(len({r["req_id"] for r in observed}), cov["known_atomic_requirements"])
+
     def test_unknown_route_404_and_generic_errors(self):
         code, _, body = self.get("/api/does-not-exist")
         self.assertEqual(code, 404)
