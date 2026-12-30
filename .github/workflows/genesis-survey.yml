@@ -1,0 +1,46 @@
+name: genesis-survey
+
+# Manual-only (workflow_dispatch) read-only survey used to plan the
+# BATCH-07 implementation audit (item 3) and the CPU training run (item 4).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  survey:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Repository survey
+        run: |
+          echo "== docs/evidence =="
+          ls -l docs/evidence 2>&1 | head -40
+          echo "== advanced_sim classes =="
+          grep -nE "^class |^def " genesis_model/advanced_sim.py 2>&1 | head -30
+          echo "== advanced_sim tests =="
+          grep -nE "^class |def test_" tests/test_advanced_sim.py 2>&1 | head -30
+          echo "== stage9 evidence sample =="
+          for f in docs/evidence/stage9*.json; do echo "-- $f"; head -c 400 "$f"; echo; done
+          echo "== data/sft =="
+          ls -l data/sft 2>&1 | head -20
+          for f in data/sft/*.jsonl; do echo "$f $(wc -l < "$f") lines"; done
+          echo "== train script usage =="
+          head -40 scripts/local_train.py 2>&1
+          echo "== requirements files =="
+          ls pyproject.toml requirements*.txt 2>&1
+          grep -nE "torch|numpy|dependencies" pyproject.toml 2>&1 | head -20
+      - name: F015 shard source fields overview
+        run: |
+          python - <<'PY'
+          import glob, json
+          for f in sorted(glob.glob("registry/requirements/shard-*.json")):
+              d = json.load(open(f, encoding="utf-8"))
+              src = d.get("source", {})
+              secs = sorted({r.get("source_section") for r in d.get("requirements", [])})
+              print(f, "sections", secs[:4], "...", "digest", src.get("content_digest"), "note", src.get("digest_note"))
+          PY
