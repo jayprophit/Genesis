@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Genesis native Hive Mind / Singular Mind / Smart Mesh foundation.
 
-Derived from the owner-original jayprophit/hive-mind-rea-template principles:
+Derived from the owner-original jayprophit/hive-mind principles (formerly hive-mind-rea-template):
 local-first, hardware-aware model selection, idempotent activity records,
 preflight checks, graceful degradation, shared blackboard with provenance,
 explicit role-based collaboration, cooperating logical worktree leases, checkpoint/resume,
