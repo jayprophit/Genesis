@@ -1,0 +1,48 @@
+{
+  "experiment": "phase04b-1 same-horizon deterministic resume (current checkpoint format)",
+  "horizon_steps": 44,
+  "interrupt_step": 39,
+  "seed": 42,
+  "A_steps_this_run": 44,
+  "A_steps": 44,
+  "B_steps_this_run": 5,
+  "B_start_step": 39,
+  "tensors": 39,
+  "tensors_differing": 39,
+  "digest_A": "45bd134305e9a72ca488ef5af82ccde20b5b094f8277cf3a77b039dceccc5160",
+  "digest_B": "347117b723ac7b6fd50cef2b7e8bfa4949e86c69fc43b863083c3811b0023812",
+  "max_abs_param_diff": 0.0014953278005123138,
+  "tolerance_declared": 1e-06,
+  "within_tolerance": false,
+  "optimizer_state_max_abs_diff": 0.0020694821141660213,
+  "worst_tensors": [
+    [
+      "lm_head.weight",
+      0.0014953278005123138
+    ],
+    [
+      "token_embedding.weight",
+      0.0014953278005123138
+    ],
+    [
+      "blocks.2.mlp.down.weight",
+      0.000993248075246811
+    ],
+    [
+      "blocks.3.mlp.down.weight",
+      0.0007370375096797943
+    ],
+    [
+      "blocks.1.mlp.down.weight",
+      0.0006442938465625048
+    ]
+  ],
+  "lr_trace_38_to_43": {
+    "38": 0.00042764487938425213,
+    "39": 0.0003890782532110603,
+    "40": 0.00035723919012365215,
+    "41": 0.0003322975652994985,
+    "42": 0.0003143864530986012,
+    "43": 0.0003036014170542053
+  }
+}
