@@ -1,6 +1,6 @@
 name: genesis-cpu-train
 
-# Manual-only (workflow_dispatch) bounded CPU training / evaluation runner.
+# Manual-only (workflow_dispatch) bounded CPU training / evaluation runner.
 # Pinned CPU torch; no GPU; no weights committed to git (artifacts only).
 on:
   workflow_dispatch:
@@ -25,7 +25,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install pinned CPU/dependencies
+      - name: Install pinned CPU dependencies
         run: |
           python -m pip install --upgrade pip
           python -m pip install "torch==${TORCH_VERSION}" --index-url https://download.pytorch.org/whl/cpu
