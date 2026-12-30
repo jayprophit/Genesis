@@ -140,29 +140,33 @@ class Consensus:
 
 
 def detect_deadlock(wait_for: dict[str, str]) -> list[str]:
-    """Return one cycle path if agents wait on each other, else []."""
-    state: dict[str, int] = {}
-    path: list[str] = []
+    """Return one deterministic cycle in a declared local wait-for graph.
 
-    def visit(node: str) -> list[str]:
-        if state.get(node) == 1:
-            idx = path.index(node)
-            return path[idx:] + [node]
-        if state.get(node) == 2:
-            return []
-        state[node] = 1; path.append(node)
-        nxt = wait_for.get(node)
-        if nxt is not None:
-            found = visit(nxt)
-            if found:
-                return found
-        path.pop(); state[node] = 2
-        return []
+    A target without an outgoing edge is terminal. This is graph analysis,
+    not a live observation of remote worker state or permission to intervene.
+    """
+    def named(value):
+        return type(value) is str and bool(value.strip()) and value == value.strip()
 
-    for node in sorted(wait_for):
-        found = visit(node)
-        if found:
-            return found
+    if type(wait_for) is not dict or not all(named(k) and named(v) for k, v in wait_for.items()):
+        raise ValueError("wait-for graph requires nonempty canonical string endpoints")
+    # Copy the topology and use iterative traversal: a long legitimate chain
+    # must not fail due to the host Python recursion limit.
+    graph = dict(wait_for)
+    finished = set()
+    for start in sorted(graph):
+        if start in finished:
+            continue
+        path = []
+        positions = {}
+        node = start
+        while node in graph and node not in finished:
+            if node in positions:
+                return path[positions[node]:] + [node]
+            positions[node] = len(path)
+            path.append(node)
+            node = graph[node]
+        finished.update(path)
     return []
 
 

@@ -41,5 +41,25 @@ class CoordinationTests(unittest.TestCase):
         self.assertEqual(r.rejected, ["y", "x"])
 
 
+    def test_deadlock_long_chain_and_cycle_without_recursion_overflow(self):
+        chain={"node-%05d"%i:"node-%05d"%(i+1) for i in range(5000)}
+        self.assertEqual(detect_deadlock(chain),[])
+        chain["node-05000"]="node-04998"
+        self.assertEqual(detect_deadlock(chain),["node-04998","node-04999","node-05000","node-04998"])
+
+    def test_deadlock_rejects_malformed_edges_even_in_unrelated_component(self):
+        for graph in ([], {"a":None},{"a":True},{"a":["b"]},{"": "a"},
+                      {"a":" a"}, {"a":"a","b":None}, {1:"a"}):
+            with self.assertRaises(ValueError):
+                detect_deadlock(graph)
+
+    def test_deadlock_deterministic_self_cycle_and_shared_terminal_paths(self):
+        graph={"z":"z","b":"a","a":"b","m":"done","n":"m"}
+        self.assertEqual(detect_deadlock(graph),["a","b","a"])
+        self.assertEqual(detect_deadlock(dict(reversed(list(graph.items())))),["a","b","a"])
+        self.assertEqual(detect_deadlock({"z":"z"}),["z","z"])
+        self.assertEqual(detect_deadlock({"a":"done","b":"a","c":"b"}),[])
+
+
 if __name__ == "__main__":
     unittest.main()
