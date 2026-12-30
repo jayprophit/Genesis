@@ -95,6 +95,12 @@ def main() -> int:
                         help="target training tokens; 0 uses the preset budget")
     parser.add_argument("--steps", type=int, default=0,
                         help="override the computed number of optimizer steps")
+    parser.add_argument("--target-steps", type=int, default=0,
+                        help="train until this absolute global step (resume-aware)")
+    parser.add_argument("--additional-steps", type=int, default=0,
+                        help="resume and run this many additional optimizer steps")
+    parser.add_argument("--require-progress", action="store_true",
+                        help="fail if the run performs zero optimizer steps")
     parser.add_argument("--batch-size", type=int, default=0)
     parser.add_argument("--seq-len", type=int, default=0)
     parser.add_argument("--grad-accum", type=int, default=1)
@@ -112,6 +118,18 @@ def main() -> int:
                         help="allow reusing a corpus.bin that has no provenance "
                              "manifest; the plan records the shard as unverified")
     args = parser.parse_args()
+    if sum(1 for v in (args.steps, args.target_steps, args.additional_steps) if v) > 1:
+        parser.error("--steps, --target-steps and --additional-steps are mutually exclusive")
+    if args.additional_steps and not args.resume:
+        parser.error("--additional-steps requires --resume")
+    if args.require_progress and not args.resume:
+        parser.error("--require-progress requires --resume")
+    resume_steps = 0
+    if args.resume:
+        from genesis_model.checkpoint import load_checkpoint as _load_meta
+
+        _, _, _resume_meta = _load_meta(args.resume, map_location="cpu")
+        resume_steps = int(getattr(_resume_meta, "steps", 0) or 0)
 
     started = time.time()
     corpus = expand_paths(args.corpus)
@@ -248,7 +266,16 @@ def main() -> int:
         batch_size = max_batch
     target_tokens = args.tokens or TOKEN_BUDGETS[args.preset]
     tokens_per_step = batch_size * seq_len * args.grad_accum
-    steps = args.steps or max(1, target_tokens // tokens_per_step)
+    if args.steps:
+        steps = args.steps
+    elif args.target_steps:
+        steps = args.target_steps
+    elif args.additional_steps:
+        steps = resume_steps + args.additional_steps
+    else:
+        steps = max(1, target_tokens // tokens_per_step)
+    print(f"steps: target={steps} resume_from_step={resume_steps} "
+          f"additional={max(0, steps - resume_steps) if args.resume else steps}", flush=True)
     model = ModelConfig.from_dict({**preset.to_dict(), "max_seq_len": max(seq_len, preset.max_seq_len)})
 
     sft_path = ROOT / "data" / "sft" / "tool_use.jsonl"
@@ -325,6 +352,9 @@ def main() -> int:
         ),
     }
     print(json.dumps(summary, indent=2), flush=True)
+    if args.require_progress and manifest["steps_this_run"] <= 0:
+        print("error: --require-progress set but no optimizer steps ran", flush=True)
+        return 2
     if manifest["timed_out"]:
         print("time limit reached; re-run the same command with --resume "
               f"\"{manifest['checkpoint']}\"", flush=True)
