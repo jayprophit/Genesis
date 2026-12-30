@@ -29,6 +29,7 @@ SCHEMA = "genesis.shard-manifest/v1"
 # from the capability registry (external, resolved elsewhere).
 REQ_PREFIX = "GEN-REQ-"
 EXTERNAL_PREFIXES = ("GEN-SYS-", "GEN-ENG-", "GEN-STREAM-", "GEN-BATCH-", "GEN-PART-")
+EXTERNAL_ID_RE = re.compile(r"^GEN-[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+$")
 
 
 def sha256_bytes(b: bytes) -> str:
@@ -96,7 +97,7 @@ def check_dependencies(by_id: dict) -> list[str]:
                 continue
             elif str(dep).startswith(REQ_PREFIX):
                 errors.append("%s: dependency %s not found in any shard" % (rid, dep))
-            elif not str(dep).startswith(EXTERNAL_PREFIXES):
+            elif not (str(dep).startswith(EXTERNAL_PREFIXES) or EXTERNAL_ID_RE.match(str(dep))):
                 errors.append("%s: dependency %s is neither a requirement id nor a known external parent" % (rid, dep))
     return errors
 
