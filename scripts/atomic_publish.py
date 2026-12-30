@@ -98,7 +98,7 @@ def main(argv=None):
         blobs.append({"path": rel, "mode": "100644", "type": "blob", "sha": r["sha"]})
         print("blob %s %s" % (r["sha"][:10], rel))
 
-    code, ref = _req("GET", "%s/repos/js/git/ref/heads/%s" % (API, a.repo, a.branch), token)
+    code, ref = _req("GET", "%s/repos¯%s/git/ref/heads/%s" % (API, a.repo, a.branch), token)
     if code != 200 or not isinstance(ref, dict):
         print("cannot read branch head: HTTP %s" % code)
         return 1
