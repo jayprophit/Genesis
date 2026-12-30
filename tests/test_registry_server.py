@@ -25,6 +25,16 @@ class RegistryServerTests(unittest.TestCase):
         self.assertNotIn("http://", page)
         self.assertNotIn("https://", page)  # no external assets: page stays offline-safe
 
+    def test_requirements_browser_has_accessible_pagination_and_failure_state(self):
+        page = self.routes["/"][0]
+        for mark in ('name="viewport"', 'id="req-prev"', 'id="req-next"',
+                     'id="req-retry"', 'aria-live="polite"', 'aria-busy="true"',
+                     'id="requirements"', 'Acceptance criterion', 'r.ok',
+                     'Previous results, if any, are unchanged',
+                     'Registry status is not independent verification'):
+            self.assertIn(mark, page)
+        self.assertNotIn("innerHTML", page)
+
     def test_coverage_with_isolated_audit_states(self):
         complete = dict(req_type="capability", audited=True, impl_status="IMPLEMENTED",
                         ladder_state="INDEPENDENTLY_VERIFIED")
