@@ -7,6 +7,7 @@ from unittest.mock import patch
 from genesis_model.native_hive import (
     HiveError, NativeHiveMind, RoleRegistry, Role, Specialist, Task, TaskBoard,
     Fact, SharedBlackboard, IdempotentActivityLog, WorktreeLeases,
+    ModelOption, HardwareProfile, select_model_stack,
 )
 from genesis_model.runtime import GenesisRuntime
 
@@ -19,6 +20,55 @@ def hive_fixture():
     hive.register_specialist(Specialist("worker", "engineering", "local", {"engineering"}, {"workspace"}))
     hive.register_specialist(Specialist("critic", "review", "local", {"review"}, {"review"}))
     return hive
+
+
+class ModelSelectionIntegrityTests(unittest.TestCase):
+    def test_local_option_precedes_remote_even_without_tools(self):
+        profile=HardwareProfile(4)
+        local=ModelOption("local","offline",2,True,False)
+        remote=ModelOption("remote","fixture",1,False,True)
+        answer=select_model_stack(profile,[remote,local],True)
+        self.assertEqual(answer["selected"],"local")
+        self.assertEqual(answer["fallbacks"],["remote"])
+        self.assertTrue(answer["degraded"])
+        self.assertTrue(answer["local"])
+        self.assertFalse(answer["inference_executed"])
+        self.assertFalse(answer["external_execution_authorized"])
+        self.assertFalse(answer["provider_availability_verified"])
+
+    def test_explicit_cloud_fallback_only_when_no_local_fits(self):
+        models=[ModelOption("oversize","offline",8),ModelOption("remote","fixture",0,False,True)]
+        no=select_model_stack(HardwareProfile(4),models)
+        self.assertFalse(no["ok"])
+        yes=select_model_stack(HardwareProfile(4),models,True)
+        self.assertEqual(yes["selected"],"remote")
+        self.assertFalse(yes["local"])
+        self.assertFalse(yes["external_execution_authorized"])
+        for flag in ("false",1,None,[],{}):
+            with self.assertRaises(HiveError):
+                select_model_stack(HardwareProfile(4),models,flag)
+
+    def test_invalid_metadata_rejected_before_ranking(self):
+        profile=HardwareProfile(4)
+        good=ModelOption("local","offline",2)
+        for ram in (-1,0,True,float("nan"),float("inf"),10**1000):
+            with self.assertRaises(HiveError):
+                select_model_stack(profile,[ModelOption("bad","offline",ram)])
+        for bad in (ModelOption("bad","offline",2,"false"),ModelOption("bad","offline",2,True,1),
+                    ModelOption("bad","",2), ModelOption("local","other",1)):
+            with self.assertRaises(HiveError):
+                select_model_stack(profile,[good,bad])
+        for bad in (HardwareProfile(True),HardwareProfile(4,0),HardwareProfile(4,2,-1),HardwareProfile(4,2,1,"false")):
+            with self.assertRaises(HiveError):
+                select_model_stack(bad,[good])
+
+    def test_deterministic_local_ranking_and_policy_filtered_fallbacks(self):
+        models=[ModelOption("c","offline",1),ModelOption("b","offline",2,True,True),
+                ModelOption("a","offline",2,True,True),ModelOption("remote","fixture",0,False,True)]
+        result=select_model_stack(HardwareProfile(4),models)
+        self.assertEqual(result["selected"],"a")
+        self.assertEqual(result["fallbacks"],["b","c"])
+        self.assertEqual(result,select_model_stack(HardwareProfile(4),list(reversed(models))))
 
 
 class WorktreeLeaseIntegrityTests(unittest.TestCase):
