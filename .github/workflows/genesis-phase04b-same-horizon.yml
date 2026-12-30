@@ -6,6 +6,10 @@ name: genesis-phase04b-same-horizon
 # in a fresh process (B), identical horizon/seed/corpus/tokenizer/batch/env.
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/genesis-phase04b-same-horizon.yml'
 
 permissions:
   contents: write
@@ -78,7 +82,7 @@ jobs:
               for k in sorted(sd):
                   t = sd[k].detach().cpu()
                   h.update(k.encode()); h.update(str(tuple(t.shape)).encode()); h.update(str(t.dtype).encode())
-                  h.update(t.to(torch.float32).numpy().tobytes())
+                  h.update(t.contiguous().reshape(-1).view(torch.uint8).numpy().tobytes())
               return h.hexdigest()
 
           oa, ob = pa.get("optimizer"), pb.get("optimizer")
@@ -109,7 +113,7 @@ jobs:
               "lr_trace_38_to_43": lrs,
           }
           ev = Path("docs/evidence/phase04b_same_horizon.json")
-          ev.parent.mkddirs(parents=True, exist_ok=True)
+          ev.parent.mkdir(parents=True, exist_ok=True)
           ev.write_text(json.dumps(out, indent=2), encoding="utf-8")
           print(json.dumps(out, indent=1)[:3500])
           PY
