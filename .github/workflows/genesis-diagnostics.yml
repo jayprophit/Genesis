@@ -1,0 +1,41 @@
+name: genesis-diagnostics
+
+# Manual-only diagnostic runner (workflow_dispatch). Read-only; prints the
+# information needed to diagnose registry data corruption and test failures.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Scan registry requirements for suspicious characters
+        run: |
+          echo "== files =="
+          ls -l registry/requirements
+          echo "== '@' inside requirement values =="
+          grep -rnF '@' registry/requirements || echo "none"
+          echo "== impl_status values =="
+          python - <<'PY'
+          import glob, json, collections
+          c = collections.Counter()
+          for f in sorted(glob.glob("registry/requirements/shard-*.json")):
+              d = json.load(open(f, encoding="utf-8"))
+              for r in d.get("requirements", []):
+                  c[(f, r.get("impl_status"))] += 1
+                  bad = [k for k, v in r.items() if isinstance(v, str) and "@" in v]
+                  if bad:
+                      print("BAD", f, r.get("req_id"), bad)
+          for k, v in sorted(c.items()):
+              print(v, k[0], k[1])
+          PY
+      - name: Failing suites with detail
+        run: |
+          python -m unittest tests.test_capability_registry tests.test_registry_server_http tests.test_cognitive_registry 2>&1 | tail -120
