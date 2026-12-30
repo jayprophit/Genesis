@@ -182,6 +182,35 @@ class CalibrationIntegrityTests(unittest.TestCase):
             finally:
                 rt.close()
 
+    def test_contradiction_rejects_lossy_json_coercion_and_duplicate_claim_identity(self):
+        def claim(value,identity="a"):
+            return {"subject":"s","predicate":"p","id":identity,"value":value}
+        for value in ({1:"x"},("x",),float("nan"),"\ud800"):
+            with self.assertRaises(ValueError):
+                mc.detect_contradictions([claim(value),claim({"1":"x"},"b")])
+        for identity in ("a",True,"",[]):
+            with self.assertRaises(ValueError):
+                mc.detect_contradictions([claim(1),claim(2,identity)])
+
+    def test_runtime_contradiction_retains_per_claim_value_binding_without_verified_sources(self):
+        from genesis_model.runtime import GenesisRuntime
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            rt=GenesisRuntime(td)
+            try:
+                claims=[{"subject":"s","predicate":"p","value":{"elements":[1]},"id":"a"},
+                        {"subject":"s","predicate":"p","value":{"elements":[2]}}]
+                result=rt.contradictions(claims)[0]
+                self.assertFalse(result["truth_verified"])
+                self.assertFalse(result["source_identity_verified"])
+                self.assertEqual(result["claim_references"],[
+                    {"input_index":0,"claim_id":"a","value":{"elements":[1]}},
+                    {"input_index":1,"claim_id":None,"value":{"elements":[2]}}])
+                claims[0]["value"]["elements"].append(3)
+                self.assertEqual(result["claim_references"][0]["value"],{"elements":[1]})
+            finally:
+                rt.close()
+
     def test_contradiction_preserves_value_types_and_not_truth(self):
         r = mc.detect_contradictions([{"subject":"s","predicate":"p","value":1,"id":"a"},
                                       {"subject":"s","predicate":"p","value":"1","id":"b"}])
