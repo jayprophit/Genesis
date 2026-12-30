@@ -2,15 +2,17 @@
 active-learning prioritisation and reflection logs (stdlib only)."""
 from __future__ import annotations
 
+import copy
 import json
 import math
 import time
 from dataclasses import dataclass, field
 from typing import Any
+from threading import RLock
 
 
 def _prob(value: Any) -> float:
-    if type(value) not in (int, float) or not math.isfinite(value) or not 0 <= value <= 1:
+    if type(value) not in (int, float) or not 0 <= value <= 1 or not math.isfinite(value):
         raise ValueError("confidence must be a finite numeric probability")
     return float(value)
 
@@ -104,38 +106,58 @@ class Reflection:
 
 class ReflectionLog:
     def __init__(self):
-        self.entries: list[Reflection] = []
+        self._entries: list[Reflection] = []
+        self._lock = RLock()
+
+    @property
+    def entries(self) -> list[Reflection]:
+        with self._lock:
+            return copy.deepcopy(self._entries)
 
     def add(self, decision: str, predicted_confidence: float, outcome_correct: bool, notes: str = "") -> Reflection:
         if not isinstance(decision, str) or not decision.strip() or type(outcome_correct) is not bool or not isinstance(notes, str):
             raise ValueError("decision, explicit boolean outcome and notes required")
         r = Reflection(decision, _prob(predicted_confidence), outcome_correct, notes)
-        self.entries.append(r)
-        return r
+        with self._lock:
+            self._entries.append(r)
+        return copy.deepcopy(r)
+
+    @staticmethod
+    def _summary(entries) -> dict[str, Any]:
+        scope = {"outcome_basis": "caller_declared_local_outcomes",
+                 "persistent": False, "independent_acceptance": False}
+        if not entries:
+            return dict(scope, count=0, accuracy=None, brier=None, ece=None)
+        pairs = [(e.predicted_confidence, e.outcome_correct) for e in entries]
+        return dict(scope, count=len(entries), accuracy=sum(1 for _, y in pairs if y) / len(pairs),
+                    brier=brier_score(pairs), ece=expected_calibration_error(pairs))
 
     def summary(self) -> dict[str, Any]:
-        if not self.entries:
-            return {"count": 0, "accuracy": None, "brier": None, "ece": None}
-        pairs = [(e.predicted_confidence, e.outcome_correct) for e in self.entries]
-        return {"count": len(self.entries),
-                "accuracy": sum(1 for _, y in pairs if y) / len(pairs),
-                "brier": brier_score(pairs),
-                "ece": expected_calibration_error(pairs)}
+        return self._summary(self.entries)
+
+    @staticmethod
+    def _issues(entries) -> list[str]:
+        if not entries:
+            return ["No decisions recorded yet."]
+        avg_conf = sum(e.predicted_confidence for e in entries) / len(entries)
+        acc = sum(1 for e in entries if e.outcome_correct) / len(entries)
+        issues = []
+        if avg_conf - acc > 0.15:
+            issues.append("overconfidence: predicted confidence exceeds declared accuracy by >0.15")
+        if acc < 0.5:
+            issues.append("low accuracy: review evidence and abstain more")
+        if any(not e.notes for e in entries):
+            issues.append("some decisions lack review notes/evidence")
+        return issues or ["declared calibration within tolerance; continue independent verification"]
 
     def adversarial_review(self) -> list[str]:
         """Return prompts for self-critique; never asserts truth by itself."""
-        if not self.entries:
-            return ["No decisions recorded yet."]
-        avg_conf = sum(e.predicted_confidence for e in self.entries) / len(self.entries)
-        acc = sum(1 for e in self.entries if e.outcome_correct) / len(self.entries)
-        issues = []
-        if avg_conf - acc > 0.15:
-            issues.append("overconfidence: predicted confidence exceeds observed accuracy by >0.15")
-        if acc < 0.5:
-            issues.append("low accuracy: review evidence and abstain more")
-        if any(not e.notes for e in self.entries):
-            issues.append("some decisions lack review notes/evidence")
-        return issues or ["calibration within tolerance; continue independent verification"]
+        return self._issues(self.entries)
+
+    def report(self) -> dict[str, Any]:
+        """Metrics and review from the same detached local observation."""
+        entries = self.entries
+        return {"summary": self._summary(entries), "issues": self._issues(entries)}
 
 
 __all__ = ["brier_score", "expected_calibration_error", "should_abstain", "select_active_learning",

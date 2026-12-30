@@ -145,6 +145,43 @@ class CalibrationIntegrityTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             mc.select_active_learning([{"id":"a","confidence":float("nan")}])
 
+    def test_reflection_history_cannot_be_replaced_through_public_views(self):
+        log=mc.ReflectionLog()
+        entry=log.add("fixture",0.9,False)
+        log.entries[:]=[mc.Reflection("forged",1.0,True)]
+        object.__setattr__(entry,"outcome_correct",True)
+        view=log.entries
+        object.__setattr__(view[0],"outcome_correct",True)
+        report=log.report()
+        self.assertEqual(report["summary"]["count"],1)
+        self.assertEqual(report["summary"]["accuracy"],0.0)
+        self.assertAlmostEqual(report["summary"]["brier"],0.81)
+        self.assertEqual(report["summary"]["outcome_basis"],"caller_declared_local_outcomes")
+        self.assertFalse(report["summary"]["independent_acceptance"])
+        self.assertFalse(report["summary"]["persistent"])
+        self.assertTrue(any("overconfidence" in x for x in report["issues"]))
+        with self.assertRaises(ValueError):
+            log.add("invalid",10**1000,True)
+        self.assertEqual(log.summary()["count"],1)
+
+    def test_runtime_reflection_reports_local_declared_scope_and_does_not_claim_persistence(self):
+        from genesis_model.runtime import GenesisRuntime
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            rt=GenesisRuntime(td)
+            result=rt.reflect("benign fixture",0.8,False)
+            self.assertFalse(result["summary"]["independent_acceptance"])
+            self.assertEqual(result["summary"]["accuracy"],0.0)
+            rt.reflections.entries.clear()
+            self.assertEqual(rt.snapshot()["reflections"]["count"],1)
+            rt.close()
+            rt=GenesisRuntime(td)
+            try:
+                self.assertEqual(rt.snapshot()["reflections"]["count"],0)
+                self.assertFalse(rt.snapshot()["reflections"]["persistent"])
+            finally:
+                rt.close()
+
     def test_contradiction_preserves_value_types_and_not_truth(self):
         r = mc.detect_contradictions([{"subject":"s","predicate":"p","value":1,"id":"a"},
                                       {"subject":"s","predicate":"p","value":"1","id":"b"}])
