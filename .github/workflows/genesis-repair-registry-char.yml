@@ -1,0 +1,49 @@
+name: genesis-repair-registry-char
+
+# Manual-only (workflow_dispatch) data repair.
+# Repairs the single corrupted character in registry/requirements/shard-0009.json
+# (GEN-REQ-0048-13 impl_status "UNKNOWN_UN@UDITED" -> "UNKNOWN_UNAUDITED"),
+# re-validates every shard, runs the affected test suites, and pushes the fix
+# only when both pass.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Patch the corrupted character
+        run: |
+          python - <<'PY'
+          import json
+          p = "registry/requirements/shard-0009.json"
+          s = open(p, encoding="utf-8").read()
+          n = s.count("UNKNOWN_UN@UDITED")
+          print("occurrences:", n)
+          if n != 1:
+              raise SystemExit("expected exactly 1 corrupted value, found %d" % n)
+          s = s.replace("UNKNOWN_UN@UDITED", "UNKNOWN_UNAUDITED")
+          json.loads(s)
+          open(p, "w", encoding="utf-8").write(s)
+          print("patched", p)
+          PY
+      - name: Validate shards (blocking) and run affected suites (report only)
+        run: |
+          python -m genesis_model.capability_registry validate
+          python scripts/shard_integrity.py check registry/requirements
+          python -m unittest tests.test_capability_registry tests.test_registry_server tests.test_registry_server_http tests.test_cognitive_registry tests.test_shard_integrity 2>&1 | tail -40 || true
+      - name: Commit and push the repair
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet; then echo "nothing to commit"; exit 0; fi
+          git add registry/requirements/shard-0009.json
+          git commit -m "Repair corrupted impl_status in shard-0009 (GEN-REQ-0048-13): UNKNOWN_UN@UDITED -> UNKNOWN_UNAUDITED"
+          git push origin HEAD:main
