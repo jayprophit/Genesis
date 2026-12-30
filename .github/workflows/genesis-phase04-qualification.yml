@@ -1,0 +1,110 @@
+name: genesis-phase04-qualification
+
+# Manual-only (workflow_dispatch): Phase 04 training-integrity qualification.
+# A fresh to step 39; B resume A to step 44 (must change params); C fresh to 44;
+# D resume A to step 5 (intentional no-op, must NOT change params);
+# E/F reloaded generation + seeded repeatability.
+# Mandatory assertions FAIL the job (non-zero exit) when unmet.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TORCH_VERSION: "2.5.1"
+      NUMPY_VERSION: "2.1.3"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned CPU dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "torch==${TORCH_VERSION}" --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install "numpy==${NUMPY_VERSION}"
+      - name: A - fresh training to step 39
+        run: python scripts/local_train.py --corpus data/corpus --preset local_1m --tokens 20000 --max-minutes 15 --device cpu --out runs/p4a
+      - name: B - resume A to step 44
+        run: python scripts/local_train.py --corpus data/corpus --preset local_1m --tokens 20000 --steps 44 --max-minutes 10 --device cpu --resume runs/p4a/genesis.pt --out runs/p4b
+      - name: C - fresh uninterrupted training to step 44
+        run: python scripts/local_train.py --corpus data/corpus --preset local_1m --tokens 20000 --steps 44 --max-minutes 15 --device cpu --out runs/p4c
+      - name: D - resume A to step 5 (intentional no-op)
+        run: python scripts/local_train.py --corpus data/corpus --preset local_1m --tokens 20000 --steps 5 --max-minutes 5 --device cpu --resume runs/p4a/genesis.pt --out runs/p4d
+      - name: Mandatory assertions and evidence
+        run: |
+          python - <<'PY'
+          import hashlib, json, math, pathlib, sys, torch
+          sys.path.insert(0, ".")
+          from genesis_model.checkpoint import load_checkpoint
+          from genesis_model.generate import generate_text
+
+          TOL = 1e-6  # declared before execution
+          def dg(model):
+              sd = model.state_dict(); h = hashlib.sha256(); per = {}
+              for k in sorted(sd):
+                  t = sd[k].detach().cpu()
+                  hk = hashlib.sha256(k.encode() + str(tuple(t.shape)).encode() + str(t.dtype).encode() + t.to(torch.float32).numpy().tobytes()).hexdigest()
+                  per[k] = (hk, tuple(t.shape), str(t.dtype))
+                  h.update(k.encode()); h.update(hk.encode())
+              return h.hexdigest(), per
+
+          def load(p):
+              r = load_checkpoint(p, map_location="cpu")
+              assert isinstance(r, tuple) and len(r) == 3, "loader contract changed"
+              m, tok, meta = r
+              return m, tok, meta
+
+          a, ta, ma = load("runs/p4a/genesis.pt")
+          b, tb, mb = load("runs/p4b/genesis.pt")
+          c, tc, mc = load("runs/p4c/genesis.pt")
+          d, td, md = load("runs/p4d/genesis.pt")
+          da, pa = dg(a); db, pb = dg(b); dc, pc = dg(c); dd, pd = dg(d)
+          changed_ab = sorted(k for k in pa if pa[k][0] != pb[k][0])
+          changed_ad = sorted(k for k in pa if pa[k][0] != pd[k][0])
+          delta_ab = sum(float((b.state_dict()[k].detach().float() - a.state_dict()[k].detach().float()).pow(2).sum()) ** 0.5 for k in changed_ab)
+          finite = all(bool(torch.isfinite(v).all()) for m in (a, b, c, d) for v in m.state_dict().values())
+          maxdiff_bc = max(float((b.state_dict()[k].detach().float() - c.state_dict()[k].detach().float()).abs().max()) for k in pa)
+          gens = {}
+          for name, m, t in (("B", b, tb),):
+              torch.manual_seed(1234); g1 = generate_text(m, t, "Genesis")
+              torch.manual_seed(1234); g2 = generate_text(m, t, "Genesis")
+              gens[name] = {"g1": g1, "g2": g2, "repeatable": g1 == g2, "nonempty": bool(g1.strip())}
+          out = {
+            "digests": {"A": da, "B": db, "C": dc, "D": dd},
+            "changed_tensors_A_to_B": len(changed_ab), "changed_tensors_A_to_D": len(changed_ad),
+            "tensors_total": len(pa), "changed_names_sample": changed_ab[:12],
+            "l2_delta_sum_A_to_B": round(delta_ab, 6), "all_params_finite": finite,
+            "tolerance_declared": TOL, "max_abs_diff_B_vs_C": maxdiff_bc,
+            "B_equals_C_within_tolerance": maxdiff_bc <= TOL, "generation": gens,
+          }
+          pathlib.Path("runs/phase04_evidence.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
+          print(json.dumps({k: out[k] for k in out if k != "generation"}, indent=1)[:3000])
+          print("GEN", json.dumps(gens, ensure_ascii=False)[:800])
+          fails = []
+          if da == db: fails.append("A and B digests identical (no update)")
+          if len(changed_ab) < 1: fails.append("no changed tensors A->B")
+          if len(changed_ad) != 0 or da != dd: fails.append("D was expected to be a no-op but changed")
+          if not finite: fails.append("non-finite parameters")
+          if not gens["B"]["nonempty"] or not gens["B"]["repeatable"]: fails.append("generation failed or not repeatable")
+          if fails:
+              print("QUALIFICATION_FAIL", fails); sys.exit(1)
+          print("QUALIFICATION_PASS (B!=A, D==A no-op, finite, repeatable generation)")
+          PY
+      - name: Upload phase04 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase04-qualification
+          path: |
+            runs/p4a
+            runs/p4b
+            runs/p4c
+            runs/p4d
+            runs/phase04_evidence.json
+          if-no-files-found: warn
