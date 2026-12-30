@@ -33,14 +33,41 @@ class HardwareProfile:
     gpu: bool = False
 
 def select_model_stack(profile: HardwareProfile, models: list[ModelOption], cloud_allowed: bool = False) -> dict[str, Any]:
-    """Hardware-aware local-first selection with optional provider fallback."""
+    """Rank declared options only; no provider calls, availability or spend approval."""
+    def valid_number(value, minimum, *, inclusive):
+        if type(value) not in (int, float):
+            return False
+        try:
+            return math.isfinite(value) and (value >= minimum if inclusive else value > minimum)
+        except OverflowError:
+            return False
+
+    if (not isinstance(profile, HardwareProfile)
+            or not valid_number(profile.ram_gb, 0, inclusive=False)
+            or type(profile.cpu_cores) is not int or profile.cpu_cores <= 0
+            or not valid_number(profile.disk_gb, 0, inclusive=True) or type(profile.gpu) is not bool
+            or type(cloud_allowed) is not bool or type(models) is not list):
+        raise HiveError("typed hardware profile, model list and explicit cloud policy required")
+    names = set()
+    for m in models:
+        if (not isinstance(m, ModelOption) or not _named(m.name) or not _named(m.provider)
+                or type(m.local) is not bool or type(m.tool_calling) is not bool
+                or not valid_number(m.ram_gb, 0, inclusive=not m.local) or m.name in names):
+            raise HiveError("invalid or duplicate declared model option")
+        names.add(m.name)
     candidates = [m for m in models if m.ram_gb <= profile.ram_gb and (m.local or cloud_allowed)]
-    candidates.sort(key=lambda m: (not m.tool_calling, not m.local, m.ram_gb, m.name))
+    # A fit local option always precedes a remote one, even where remote
+    # advertises tools. Within each locality prefer tools, then lower RAM.
+    candidates.sort(key=lambda m: (not m.local, not m.tool_calling, m.ram_gb, m.name))
+    scope = {"selection_scope": "declared_metadata_only", "inference_executed": False,
+             "provider_availability_verified": False, "external_execution_authorized": False}
     if not candidates:
-        return {"ok": False, "selected": None, "fallbacks": [], "degraded": True, "reason": "no model fits hardware or policy"}
+        return dict(scope, ok=False, selected=None, fallbacks=[], degraded=True,
+                    reason="no model fits hardware or policy")
     selected = candidates[0]
-    fallbacks = candidates[1:]
-    return {"ok": True, "selected": selected.name, "provider": selected.provider, "fallbacks": [m.name for m in fallbacks], "degraded": not selected.tool_calling}
+    return dict(scope, ok=True, selected=selected.name, provider=selected.provider,
+                local=selected.local, fallbacks=[m.name for m in candidates[1:]],
+                degraded=not selected.tool_calling)
 
 def _named(value):
     return isinstance(value, str) and bool(value.strip()) and value == value.strip()
