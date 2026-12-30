@@ -45,7 +45,7 @@ def main():
     paths = {r["scoped_evidence"]["implementation"] for r in rows}
     paths.update(ref.split(":")[0] for ref in refs)
     paths.update(str(p.relative_to(ROOT)) for p in (ROOT / "registry/requirements").glob("shard-000[67].json"))
-    paths.update(["genesis_model/identity.py","genesis_model/ghost.py","genesis_model/runtime.py","genesis_model/native_hive.py","genesis_model/tools.py","genesis_model/hybrid_memory.py","genesis_model/memory_layers.py","scripts/qualify_identity_continuity.py", ".github/workflows/genesis-registry-ci.yml"])
+    paths.update(["genesis_model/identity.py","genesis_model/ghost.py","genesis_model/runtime.py","genesis_model/platform_services.py","genesis_model/native_hive.py","genesis_model/tools.py","genesis_model/hybrid_memory.py","genesis_model/memory_layers.py","scripts/qualify_identity_continuity.py", ".github/workflows/genesis-registry-ci.yml"])
     report = {
         "schema": "genesis.identity-continuity-qualification/v1",
         "commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),

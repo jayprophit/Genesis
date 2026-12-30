@@ -9,11 +9,14 @@ No real payment rails, bank connections, custody, live trading or network calls.
 """
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import time
 from dataclasses import dataclass, field
 from typing import Any, Callable
+from threading import RLock
+from .identity import canonical, IdentityError
 
 
 class ServiceError(ValueError):
@@ -86,21 +89,66 @@ class StorageService:
 
 
 class EventBus:
-    """In-process messaging/event bus with subscriber isolation and audit log."""
+    """Trusted-local, in-process events with isolated subscriber copies.
 
+    Receipt reports callback returns/errors only, not verified side effects.
+    No automatic replay, durable queue or authenticated sender claim.
+    """
     def __init__(self):
-        self.subscribers: dict[str, list[Callable[[dict[str, Any]], None]]] = {}
-        self.events: list[dict[str, Any]] = []
+        self._subscribers: dict[str, list[Callable[[dict[str, Any]], None]]] = {}
+        self._events: list[dict[str, Any]] = []
+        self._lock = RLock()
+
+    @staticmethod
+    def _named(value):
+        return type(value) is str and bool(value.strip()) and value == value.strip()
+
+    @property
+    def subscribers(self):
+        with self._lock:
+            return {topic: list(handlers) for topic, handlers in self._subscribers.items()}
+
+    @property
+    def events(self):
+        with self._lock:
+            return copy.deepcopy(self._events)
 
     def subscribe(self, topic: str, handler: Callable[[dict[str, Any]], None]) -> None:
-        self.subscribers.setdefault(topic, []).append(handler)
+        if not self._named(topic) or not callable(handler):
+            raise ServiceError("event subscription requires topic and callable handler")
+        with self._lock:
+            self._subscribers.setdefault(topic, []).append(handler)
 
     def publish(self, topic: str, payload: dict[str, Any], sender: str) -> dict[str, Any]:
-        event = {"topic": topic, "payload": dict(payload), "sender": sender, "seq": len(self.events) + 1}
-        self.events.append(event)
-        for handler in self.subscribers.get(topic, []):
-            handler(event)
-        return event
+        if not self._named(topic) or not self._named(sender) or type(payload) is not dict:
+            raise ServiceError("event requires topic, sender and object payload")
+        try:
+            canonical({"topic":topic,"sender":sender,"payload":payload})
+        except IdentityError as exc:
+            raise ServiceError("event requires bounded typed JSON") from exc
+        with self._lock:
+            event = {"topic":topic,"payload":copy.deepcopy(payload),"sender":sender,
+                     "seq":len(self._events)+1}
+            handlers = tuple(self._subscribers.get(topic, []))
+            record = dict(copy.deepcopy(event), delivery={"status":"dispatching","attempted":0,
+                          "returned":0,"failed":[],"side_effects_verified":False})
+            self._events.append(record)
+        failures = []
+        returned = 0
+        for index, handler in enumerate(handlers):
+            try:
+                handler(copy.deepcopy(event))
+            except Exception as exc:
+                # Never expose handler exception text or re-execute callbacks.
+                failures.append({"handler_index":index,"error_type":type(exc).__name__})
+            else:
+                returned += 1
+        receipt = {"status":"partial_failure" if failures else ("returned" if handlers else "no_subscribers"),
+                   "attempted":len(handlers),"returned":returned,"failed":failures,
+                   "side_effects_verified":False}
+        with self._lock:
+            record["delivery"] = receipt
+            return copy.deepcopy(record)
 
 
 class SearchService:

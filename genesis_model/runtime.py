@@ -617,7 +617,9 @@ class GenesisRuntime:
             embodied = self.embodied.step({"probe": actuator_force})
             sensors = self.embodied.read_sensors(max_range_m=5.0)
             spikes = self.connectome.step([1.0] + [0.0] * (self.connectome.n_neurons - 1))
-            self.event_bus.publish("runtime.cycle", {"cycle": cycle, "goal": goal}, sender="genesis")
+            event = self.event_bus.publish("runtime.cycle", {"cycle": cycle, "goal": goal}, sender="genesis")
+            if event["delivery"]["failed"]:
+                raise RuntimeIntegrationError("local event subscriber failure; reconciliation required")
             ghost = self.observe_ghost({"cycle": cycle, "task_id": task_id})
             self._save()
             self.hive.tasks.complete(task_id, {"goal": goal, "identity_head": self.identity.current.hash,
