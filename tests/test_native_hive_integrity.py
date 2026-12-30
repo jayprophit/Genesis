@@ -22,6 +22,42 @@ def hive_fixture():
     return hive
 
 
+class NativeConsensusIntegrityTests(unittest.TestCase):
+    def test_invalid_weights_and_evidence_leave_history_unchanged(self):
+        hive=NativeHiveMind()
+        for bad in (True,-1,"2",float("nan"),float("inf"),10**1000):
+            with self.assertRaises(HiveError):
+                hive.consensus({"a":{"votes":1},"b":{"votes":bad}})
+            self.assertEqual(hive.minority_opinions,[])
+        for proposal in ({"a":{}},{"a":{"votes":1,"evidence":object()}},{"a":{"votes":1,"extra":True}}):
+            with self.assertRaises(HiveError):
+                hive.consensus(proposal)
+            self.assertEqual(hive.minority_opinions,[])
+
+    def test_majority_is_claimed_aggregate_only_and_dissent_is_detached(self):
+        hive=NativeHiveMind()
+        source={"a":{"votes":2,"evidence":{"claim":"unverified"}},
+                "b":{"votes":1,"evidence":{"nested":[1]}}}
+        result=hive.consensus(source)
+        self.assertEqual(result["decision"],"a")
+        self.assertFalse(result["truth_verified"])
+        self.assertFalse(result["independent_acceptance"])
+        self.assertEqual(result["trust_basis"],"caller_declared_aggregate_weights")
+        source["b"]["evidence"]["nested"].append(2)
+        result["minority"][0]["evidence"]["nested"].append(3)
+        hive.minority_opinions[0]["evidence"]["nested"].append(4)
+        self.assertEqual(hive.minority_opinions[0]["evidence"],{"nested":[1]})
+
+    def test_tie_and_no_support_preserve_every_proposal_deterministically(self):
+        for weights,status in (([1,1],"unresolved_disagreement"),([0,0],"no_support")):
+            hive=NativeHiveMind()
+            result=hive.consensus({"b":{"votes":weights[0]},"a":{"votes":weights[1]}})
+            self.assertIsNone(result["decision"])
+            self.assertEqual(result["status"],status)
+            self.assertEqual([x["proposal"] for x in result["minority"]],["a","b"])
+            self.assertEqual(hive.minority_opinions,result["minority"])
+
+
 class ModelSelectionIntegrityTests(unittest.TestCase):
     def test_local_option_precedes_remote_even_without_tools(self):
         profile=HardwareProfile(4)
