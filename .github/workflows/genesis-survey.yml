@@ -2,6 +2,7 @@ name: genesis-survey
 
 # Manual-only (workflow_dispatch) read-only survey used to plan the
 # BATCH-07 implementation audit (item 3) and the CPU training run (item 4).
+# Optional files are checked explicitly, so genuine command failures stay visible.
 on:
   workflow_dispatch:
 
@@ -18,22 +19,22 @@ jobs:
           python-version: "3.12"
       - name: Repository survey
         run: |
+          set -u
           echo "== docs/evidence =="
-          ls -l docs/evidence 2>&1 | head -40
-          echo "== advanced_sim classes =="
-          grep -nE "^class |^def " genesis_model/advanced_sim.py 2>&1 | head -30
-          echo "== advanced_sim tests =="
-          grep -nE "^class |def test_" tests/test_advanced_sim.py 2>&1 | head -30
-          echo "== stage9 evidence sample =="
-          for f in docs/evidence/stage9*.json; do echo "-- $f"; head -c 400 "$f"; echo; done
+          ls -1 docs/evidence
           echo "== data/sft =="
-          ls -l data/sft 2>&1 | head -20
-          for f in data/sft/*.jsonl; do echo "$f $(wc -l < "$f") lines"; done
-          echo "== train script usage =="
-          head -40 scripts/local_train.py 2>&1
-          echo "== requirements files =="
-          ls pyproject.toml requirements*.txt 2>&1
-          grep -nE "torch|numpy|dependencies" pyproject.toml 2>&1 | head -20
+          for f in data/sft/*.jsonl; do
+            if [ -f "$f" ]; then echo "$f $(wc -l < "$f") lines"; fi
+          done
+          echo "== pyproject dependencies =="
+          python -c "import tomllib; d=tomllib.load(open('pyproject.toml','rb')); print('dependencies:', d.get('project',{}).get('dependencies')); print('requires-python:', d.get('project',{}).get('requires-python'))"
+          echo "== optional requirements files =="
+          for f in requirements.txt requirements-dev.txt; do
+            if [ -e "$f" ]; then echo "present: $f"; else echo "absent (by design): $f"; fi
+          done
+          echo "== training bounds =="
+          python -c "import tomllib; d=tomllib.load(open('pyproject.toml','rb')); print('scripts:', d.get('project',{}).get('scripts'))"
+          if python -c "import torch" 2>/dev/null; then echo "torch: installed"; else echo "torch: not installed in this job"; fi
       - name: F015 shard source fields overview
         run: |
           python - <<'PY'
@@ -42,5 +43,29 @@ jobs:
               d = json.load(open(f, encoding="utf-8"))
               src = d.get("source", {})
               secs = sorted({r.get("source_section") for r in d.get("requirements", [])})
-              print(f, "sections", secs[:4], "...", "digest", src.get("content_digest"), "note", src.get("digest_note"))
+              print(f, "sections", secs[0], "-", secs[-1], "| count", len(d.get("requirements", [])),
+                    "| digest", src.get("content_digest"), "| note", src.get("digest_note"))
+          PY
+      - name: Model and training script signatures
+        run: |
+          python - <<'PY'
+          import ast, pathlib
+          for path in ["scripts/local_train.py", "genesis_model/model.py", "genesis_model/train.py",
+                       "genesis_model/tokenizer.py", "genesis_model/config.py"]:
+              p = pathlib.Path(path)
+              if not p.exists():
+                  print(path, "ABSENT")
+                  continue
+              tree = ast.parse(p.read_text(encoding="utf-8"))
+              names = [n.name for n in tree.body if isinstance(n, (ast.ClassDef, ast.FunctionDef))]
+              print(path, "->", ", ".join(names[:25]))
+          print("config presets:")
+          import sys
+          sys.path.insert(0, ".")
+          try:
+              from genesis_model.config import PRESETS
+              for k, v in PRESETS.items():
+                  print(" ", k)
+          except Exception as exc:
+              print("  (PRESETS import failed:", type(exc).__name__, str(exc)[:120], ")")
           PY
