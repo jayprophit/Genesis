@@ -1,5 +1,6 @@
 import json, sys, unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -34,14 +35,32 @@ class RegistryServerTests(unittest.TestCase):
             self.assertIn("objective", b, b.get("id"))
             self.assertIn("state", b)
 
+    def test_coverage_route_tracks_engineering_audits(self):
+        research = dict(req_type="research", audited=True, impl_status="IMPLEMENTED",
+                        ladder_state="INDEPENDENTLY_VERIFIED")
+        partial = dict(research, req_type="capability", impl_status="PARTIAL")
+        verified = dict(research, req_type="capability")
+        for rows, count, fraction in (
+            ([research], 0, None),
+            ([research, partial], 0, 0.0),
+            ([research, partial, verified], 1, 0.5),
+        ):
+            with self.subTest(rows=len(rows)), patch.object(srv, "_cache", {}), \
+                    patch.object(srv, "load_requirement_shards", return_value=rows):
+                cov = json.loads(srv.routes()["/api/coverage"][0])
+                self.assertEqual(cov["verified_implementation_count"], count)
+                self.assertEqual(cov["verified_implementation_fraction"], fraction)
+
     def test_requirements_and_coverage_are_consistent(self):
         reqs = json.loads(self.routes["/api/requirements"][0])
         cov = json.loads(self.routes["/api/coverage"][0])
         self.assertGreaterEqual(len(reqs), 21)
         self.assertEqual(cov["known_atomic_requirements"], len(reqs))
         self.assertEqual(cov["research_only_requirements"] + cov["engineering_requirements"], len(reqs))
-        self.assertEqual(cov["verified_implementation_count"], 0)
-        self.assertIsNone(cov["verified_implementation_fraction"])
+        expected = srv.CapabilityRegistry.load(srv.DEFAULT_PATH).coverage(reqs)
+        for key in ("audited_engineering_requirements", "verified_implementation_count",
+                    "verified_implementation_fraction"):
+            self.assertEqual(cov[key], expected[key], key)
         self.assertEqual(cov["actual_implementation_coverage"], "UNKNOWN_UNAUDITED")
         sec45 = [r for r in reqs if r["source_section"] == 45]
         self.assertEqual(len(sec45), 21)
