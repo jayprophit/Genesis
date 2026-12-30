@@ -1,0 +1,38 @@
+name: genesis-shard-integrity-ci
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "registry/requirements/**"
+      - "scripts/shard_integrity.py"
+      - "scripts/transcript_to_sft.py"
+      - "tests/test_shard_integrity.py"
+      - "tests/test_transcript_to_sft.py"
+      - ".github/workflows/genesis-shard-integrity-ci.yml"
+  pull_request:
+    paths:
+      - "registry/requirements/**"
+      - "scripts/shard_integrity.py"
+      - "scripts/transcript_to_sft.py"
+      - "tests/test_shard_integrity.py"
+      - "tests/test_transcript_to_sft.py"
+      - ".github/workflows/genesis-shard-integrity-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  shard-integrity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Shard integrity + transcript converter tests
+        run: python -m unittest tests.test_shard_integrity tests.test_transcript_to_sft -v
+      - name: Cross-shard dependency and cycle check (F015/F016/F018)
+        run: python scripts/shard_integrity.py check registry/requirements
+      - name: Manifest preview (digests of every shard)
+        run: python scripts/shard_integrity.py manifest registry/requirements
