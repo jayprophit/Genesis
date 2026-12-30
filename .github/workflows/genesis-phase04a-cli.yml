@@ -1,0 +1,133 @@
+name: genesis-phase04a-cli
+
+# Manual-only (workflow_dispatch): Phase 04A - unambiguous step semantics.
+# Adds --target-steps / --additional-steps / --require-progress to
+# scripts/local_train.py with exact-anchor patches, runs functional checks
+# (fresh, additional, intentional no-op failing under --require-progress,
+# conflicting arguments rejected), and pushes only when every check passes.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TORCH_VERSION: "2.5.1"
+      NUMPY_VERSION: "2.1.3"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned CPU dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "torch==${TORCH_VERSION}" --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install "numpy==${NUMPY_VERSION}"
+      - name: Apply Phase 04A anchors to scripts/local_train.py
+        run: |
+          python - <<'PY'
+          import pathlib, sys
+          p = pathlib.Path("scripts/local_train.py")
+          s = p.read_text(encoding="utf-8")
+          patches = []
+          patches.append(("A1-args",
+          '''    parser.add_argument("--steps", type=int, default=0,
+                                  help="override the computed number of optimizer steps")''',
+          '''    parser.add_argument("--steps", type=int, default=0,
+                                  help="override the computed number of optimizer steps")
+              parser.add_argument("--target-steps", type=int, default=0,
+                                  help="train until this absolute global step (resume-aware)")
+              parser.add_argument("--additional-steps", type=int, default=0,
+                                  help="resume and run this many additional optimizer steps")
+              parser.add_argument("--require-progress", action="store_true",
+                                  help="fail if the run performs zero optimizer steps")'''))
+          patches.append(("A2-validate",
+          '''    args = parser.parse_args()
+
+              started = time.time()''',
+          '''    args = parser.parse_args()
+              if sum(1 for v in (args.steps, args.target_steps, args.additional_steps) if v) > 1:
+                  parser.error("--steps, --target-steps and --additional-steps are mutually exclusive")
+              if args.additional_steps and not args.resume:
+                  parser.error("--additional-steps requires --resume")
+              if args.require_progress and not args.resume:
+                  parser.error("--require-progress requires --resume")
+              resume_steps = 0
+              if args.resume:
+                  from genesis_model.checkpoint import load_checkpoint as _load_meta
+
+                  _, _, _resume_meta = _load_meta(args.resume, map_location="cpu")
+                  resume_steps = int(getattr(_resume_meta, "steps", 0) or 0)
+
+              started = time.time()'''))
+          patches.append(("A3-steps",
+          '''    steps = args.steps or max(1, target_tokens // tokens_per_step)''',
+          '''    if args.steps:
+                  steps = args.steps
+              elif args.target_steps:
+                  steps = args.target_steps
+              elif args.additional_steps:
+                  steps = resume_steps + args.additional_steps
+              else:
+                  steps = max(1, target_tokens // tokens_per_step)
+              print(f"steps: target={steps} resume_from_step={resume_steps} "
+                    f"additional={max(0, steps - resume_steps) if args.resume else steps}", flush=True)'''))
+          patches.append(("A4-progress",
+          '''    print(json.dumps(summary, indent=2), flush=True)
+              if manifest["timed_out"]:''',
+          '''    print(json.dumps(summary, indent=2), flush=True)
+              if args.require_progress and manifest["steps_this_run"] <= 0:
+                  print("error: --require-progress set but no optimizer steps ran", flush=True)
+                  return 2
+              if manifest["timed_out"]:'''))
+          missing = []
+          for name, old, new in patches:
+              n = s.count(old)
+              if n != 1:
+                  missing.append([name, n])
+                  continue
+              s = s.replace(old, new)
+          if missing:
+              print("ANCHOR_MISS", missing)
+              sys.exit(3)
+          p.write_text(s, encoding="utf-8")
+          print("patched scripts/local_train.py (4 anchors)")
+          PY
+          python -m py_compile scripts/local_train.py
+      - name: Functional checks of step semantics
+        run: |
+          python scripts/local_train.py --corpus data/corpus --preset local_1m --tokens 2000 --steps 3 --device cpu --out runs/t1
+          python scripts/local_train.py --corpus data/corpus --preset local_1m --tokens 2000 --additional-steps 2 --device cpu --resume runs/t1/genesis.pt --out runs/t2
+          python - <<'PY'
+          import json
+          m = json.loads(open("runs/t2/training_manifest.json", encoding="utf-8").read())
+          print("t2 steps:", m["steps"], "steps_this_run:", m["steps_this_run"], "start_step:", m["start_step"])
+          assert m["steps"] == 5, m["steps"]
+          assert m["steps_this_run"] == 2, m["steps_this_run"]
+          assert m["start_step"] == 3, m["start_step"]
+          PY
+          set +e
+          python scripts/local_train.py --corpus data/corpus --preset local_1m --tokens 2000 --target-steps 3 --require-progress --device cpu --resume runs/t1/genesis.pt --out runs/t3
+          noop_rc=$?
+          python scripts/local_train.py --corpus data/corpus --preset local_1m --steps 3 --additional-steps 2 --device cpu --out runs/t4
+          conflict_rc=$?
+          python scripts/local_train.py --corpus data/corpus --preset local_1m --additional-steps 2 --device cpu --out runs/t5
+          noresume_rc=$?
+          set -e
+          echo "noop_rc=$noop_rc conflict_rc=$conflict_rc noresume_rc=$noresume_rc"
+          test "$noop_rc" = "2"
+          test "$conflict_rc" = "2"
+          test "$noresume_rc" = "2"
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add scripts/local_train.py
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "Phase 04A: --target-steps/--additional-steps/--require-progress with mutual-exclusion validation and no-op guard"
+          git push origin HEAD:main
