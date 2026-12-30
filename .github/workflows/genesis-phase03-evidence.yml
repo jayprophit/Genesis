@@ -1,0 +1,107 @@
+name: genesis-phase03-evidence
+
+# Manual-only (workflow_dispatch): closes Phase 02A evidence gaps.
+# 1. fresh bounded local_1m training (seed 42)
+# 2. parameter digest before/after a resume run (direct mutation proof)
+# 3. checkpoint reload contract inspection + deterministic generation samples
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TORCH_VERSION: "2.5.1"
+      NUMPY_VERSION: "2.1.3"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned CPU dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "torch==${TORCH_VERSION}" --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install "numpy==${NUMPY_VERSION}"
+      - name: Fresh training (A)
+        run: |
+          python scripts/local_train.py --corpus data/corpus --preset local_1m --tokens 20000 --max-minutes 15 --device cpu --out runs/p3a
+      - name: Resume training (B) from A checkpoint
+        run: |
+          python scripts/local_train.py --corpus data/corpus --preset local_1m --tokens 20000 --steps 5 --max-minutes 10 --device cpu --resume runs/p3a/genesis.pt --out runs/p3b
+      - name: Parameter digests, reload contract, deterministic inference
+        run: |
+          python - <<'PY'
+          import hashlib, inspect, json, pathlib, sys, torch
+          sys.path.insert(0, ".")
+          from genesis_model.checkpoint import load_checkpoint
+          from genesis_model.generate import generate_text
+          from genesis_model.tokenizer import Tokenizer
+
+          def digest_state(model):
+              sd = model.state_dict()
+              h = hashlib.sha256()
+              per = {}
+              for k in sorted(sd):
+                  b = sd[k].detach().cpu().to(torch.float32).numpy().tobytes()
+                  hk = hashlib.sha256(b).hexdigest()
+                  per[k] = hk
+                  h.update(k.encode()); h.update(b)
+              return h.hexdigest(), per
+
+          def split(res):
+              model = None; tok = None
+              items = res if isinstance(res, (tuple, list)) else (res,)
+              for x in items:
+                  if model is None and isinstance(x, torch.nn.Module):
+                      model = x
+                  if tok is None and isinstance(x, Tokenizer):
+                      tok = x
+              return model, tok, items
+
+          out = {}
+          ra = load_checkpoint("runs/p3a/genesis.pt", map_location="cpu")
+          rb = load_checkpoint("runs/p3b/genesis.pt", map_location="cpu")
+          ma, ta, ia = split(ra)
+          mb, tb, ib = split(rb)
+          print("contract A:", [type(x).__name__ for x in ia])
+          print("contract B:", [type(x).__name__ for x in ib])
+          da, pa = digest_state(ma)
+          db, pb = digest_state(mb)
+          changed = [k for k in pa if pa[k] != pb.get(k)]
+          delta = sum(float((mb.state_dict()[k].detach().float() - ma.state_dict()[k].detach().float()).pow(2).sum()) ** 0.5 for k in changed) if changed else 0.0
+          out["param_digest_A"] = da
+          out["param_digest_B"] = db
+          out["tensors_total"] = len(pa)
+          out["tensors_changed"] = len(changed)
+          out["changed_names_sample"] = changed[:12]
+          out["l2_delta_sum_changed"] = round(delta, 6)
+          print(json.dumps({k: out[k] for k in ("param_digest_A","param_digest_B","tensors_total","tensors_changed","l2_delta_sum_changed")}, indent=1))
+          print("generate_text signature:", inspect.signature(generate_text))
+          tok = ta or Tokenizer.load("runs/p3a/tokenizer.json")
+          prompts = ["Genesis", "The model"]
+          gens = {}
+          for p in prompts:
+              try:
+                  torch.manual_seed(1234)
+                  g = generate_text(ma, tok, p)
+                  gens[p] = g if isinstance(g, str) else str(g)
+              except Exception as exc:
+                  gens[p] = "ERR " + type(exc).__name__ + ": " + str(exc)[:200]
+          out["inference"] = gens
+          print("INFERENCE", json.dumps(gens, ensure_ascii=False)[:1200])
+          pathlib.Path("runs/phase03_evidence.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
+          PY
+      - name: Upload evidence and checkpoints
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase03-evidence
+          path: |
+            runs/p3a
+            runs/p3b
+            runs/phase03_evidence.json
+          if-no-files-found: error
