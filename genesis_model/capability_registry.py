@@ -184,6 +184,7 @@ class CapabilityRegistry:
         total = len(self.parts)
         drafted = len(self.drafted_parts())
         reqs = list(requirements or [])
+        research = sum(r.get("req_type") == "research" for r in reqs)
         audited = sum(1 for r in reqs if r.get("audited") is True)
         audited_engineering = [r for r in reqs if r.get("audited") is True
                                and r.get("req_type") not in (None, "research")]
@@ -205,6 +206,8 @@ class CapabilityRegistry:
             "batches_total": len(self.queue),
             "batches_complete": len(self.batches_by_state("COMPLETE")),
             "known_atomic_requirements": len(reqs),
+            "research_only_requirements": research,
+            "engineering_requirements": len(reqs) - research,
             "audited_requirements": audited,
             "audited_engineering_requirements": len(audited_engineering),
             "verified_implementation_count": verified,

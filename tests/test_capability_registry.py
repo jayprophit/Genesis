@@ -177,8 +177,15 @@ class CapabilityRegistryTests(unittest.TestCase):
         reg = CapabilityRegistry.load(REG_PATH)
         cov = reg.coverage(reqs)
         self.assertEqual(cov["known_atomic_requirements"], len(reqs))
-        self.assertEqual(cov["verified_implementation_count"], 0)
-        self.assertIsNone(cov["verified_implementation_fraction"])
+        audited = [r for r in reqs if r.get("audited") is True and r["req_type"] != "research"]
+        verified = sum(r["impl_status"] == "IMPLEMENTED" and
+                       r["ladder_state"] in {"INDEPENDENTLY_VERIFIED", "PRODUCTION_QUALIFIED"}
+                       for r in audited)
+        self.assertEqual(cov["audited_engineering_requirements"], len(audited))
+        self.assertIs(type(cov["verified_implementation_count"]), int)
+        self.assertEqual(cov["verified_implementation_count"], verified)
+        self.assertEqual(cov["verified_implementation_fraction"],
+                         round(verified / len(audited), 4) if audited else None)
         sec45 = [r for r in reqs if r["source_section"] == 45]
         self.assertEqual(len(sec45), 21)
         with self.assertRaises(RegistryError):

@@ -58,9 +58,6 @@ def _snapshot() -> dict:
     reg = CapabilityRegistry.load(DEFAULT_PATH)
     reqs = load_requirement_shards(DEFAULT_PATH.parent / "requirements")
     cov = reg.coverage(reqs)
-    research = sum(1 for r in reqs if r.get("req_type") == "research")
-    cov["research_only_requirements"] = research
-    cov["engineering_requirements"] = len(reqs) - research
     snap = {"schema": reg.schema, "parts": reg.parts, "engines": reg.engines,
             "streams": reg.streams, "queue": reg.queue, "ladder": reg.ladder,
             "requirements": reqs, "coverage": cov,

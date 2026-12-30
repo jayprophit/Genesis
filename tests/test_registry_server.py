@@ -1,4 +1,5 @@
 import json, sys, unittest
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,6 +25,27 @@ class RegistryServerTests(unittest.TestCase):
         self.assertNotIn("http://", page)
         self.assertNotIn("https://", page)  # no external assets: page stays offline-safe
 
+    def test_coverage_with_isolated_audit_states(self):
+        complete = dict(req_type="capability", audited=True, impl_status="IMPLEMENTED",
+                        ladder_state="INDEPENDENTLY_VERIFIED")
+        research = dict(complete, req_type="research")
+        partial = dict(complete, impl_status="PARTIAL", ladder_state="TESTED")
+        cases = [
+            ([research, dict(complete, audited=False)], 0, 0, None),
+            ([research, partial], 1, 0, 0.0),
+            ([research, complete, partial], 2, 1, 0.5),
+        ]
+        for rows, audited, verified, fraction in cases:
+            with self.subTest(audited=audited), patch.object(srv, "_cache", {}), \
+                    patch.object(srv, "load_requirement_shards", return_value=rows):
+                cov = json.loads(srv.routes()["/api/coverage"][0])
+                self.assertEqual(cov["research_only_requirements"], 1)
+                self.assertEqual(cov["engineering_requirements"], len(rows) - 1)
+                self.assertEqual(cov["audited_engineering_requirements"], audited)
+                self.assertEqual(cov["verified_implementation_count"], verified)
+                self.assertEqual(cov["verified_implementation_fraction"], fraction)
+                self.assertEqual(cov["verification_basis"], "REGISTRY_STATUS_ONLY_NOT_INDEPENDENT_PROOF")
+
     def test_registry_json_shape(self):
         data = json.loads(self.routes["/api/registry"][0])
         self.assertEqual(len(data["parts"]), 12)
@@ -40,8 +62,14 @@ class RegistryServerTests(unittest.TestCase):
         self.assertGreaterEqual(len(reqs), 21)
         self.assertEqual(cov["known_atomic_requirements"], len(reqs))
         self.assertEqual(cov["research_only_requirements"] + cov["engineering_requirements"], len(reqs))
-        self.assertEqual(cov["verified_implementation_count"], 0)
-        self.assertIsNone(cov["verified_implementation_fraction"])
+        self.assertEqual(cov, srv.CapabilityRegistry.load().coverage(reqs))
+        self.assertEqual(cov["research_only_requirements"], sum(r["req_type"] == "research" for r in reqs))
+        count = cov["verified_implementation_count"]
+        audited = cov["audited_engineering_requirements"]
+        self.assertIs(type(count), int)
+        self.assertGreaterEqual(count, 0)
+        self.assertLessEqual(count, audited)
+        self.assertEqual(cov["verified_implementation_fraction"], round(count / audited, 4) if audited else None)
         self.assertEqual(cov["actual_implementation_coverage"], "UNKNOWN_UNAUDITED")
         sec45 = [r for r in reqs if r["source_section"] == 45]
         self.assertEqual(len(sec45), 21)
