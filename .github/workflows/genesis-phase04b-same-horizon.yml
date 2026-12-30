@@ -1,0 +1,136 @@
+name: genesis-phase04b-same-horizon
+
+# Manual-only (workflow_dispatch): Phase 04B-1 same-horizon deterministic resume
+# experiment using the CURRENT checkpoint format (no RNG persistence yet).
+# Uninterrupted 44-step run (A) vs 44-step run interrupted at step 39 and resumed
+# in a fresh process (B), identical horizon/seed/corpus/tokenizer/batch/env.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  same-horizon:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TORCH_VERSION: "2.5.1"
+      NUMPY_VERSION: "2.1.3"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned CPU dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "torch==${TORCH_VERSION}" --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install "numpy==${NUMPY_VERSION}"
+      - name: Prepare tokenizer and shard once
+        run: python scripts/local_train.py --corpus data/corpus --preset local_1m --tokens 2000 --steps 1 --device cpu --out runs/p4b_data
+      - name: Write the Phase 04B-1 probe script
+        run: |
+          cat > scripts/phase04b_probe.py <<'PY'
+          """Phase 04B-1: same-horizon deterministic resume experiment (current checkpoint format)."""
+          import hashlib, json, sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+          import torch
+          from genesis_model.config import PRESETS, ModelConfig
+          from genesis_model.train import TrainConfig, train, _lr_at
+
+          ROOT = Path(__file__).resolve().parents[1]
+          DATA = Path("runs/p4b_data")
+          H44 = Path("runs/p4b_h44")
+          RES = Path("runs/p4b_resume")
+          H44.mkdir(parents=True, exist_ok=True)
+          RES.mkdir(parents=True, exist_ok=True)
+          sft = ROOT / "data" / "sft" / "tool_use.jsonl"
+          sft_paths = [sft] if sft.exists() else None
+          preset = PRESETS["local_1m"]
+
+          def cfg(out, save_every):
+              model = ModelConfig.from_dict({**preset.to_dict(), "max_seq_len": max(256, preset.max_seq_len)})
+              return TrainConfig(
+                  steps=44, batch_size=2, seq_len=256, lr=3e-3,
+                  warmup_steps=max(1, min(200, 44 // 100)), grad_accum=1,
+                  log_every=2, save_every=save_every, max_seconds=0.0,
+                  out_dir=str(out), device="cpu",
+                  sft_weight=0.05 if sft_paths else 0.0, vision_weight=0.0,
+                  shard_path=str(DATA / "corpus.bin"), tokenizer_path=str(DATA / "tokenizer.json"),
+                  model=model, notes="phase04b same-horizon experiment",
+              )
+
+          a_manifest = train(cfg(H44, 39), sft_paths=sft_paths, resume_from=None)
+          b_manifest = train(cfg(RES, 50), sft_paths=sft_paths, resume_from=str(H44 / "step_39.pt"))
+
+          pa = torch.load(H44 / "genesis.pt", map_location="cpu", weights_only=True)
+          pb = torch.load(RES / "genesis.pt", map_location="cpu", weights_only=True)
+          sa, sb = pa["state_dict"], pb["state_dict"]
+          keys = sorted(sa)
+          per = {k: float((sa[k].float() - sb[k].float()).abs().max()) for k in keys}
+          max_diff = max(per.values()) if per else 0.0
+          changed = [k for k, v in per.items() if v > 0.0]
+
+          def digest(sd):
+              h = hashlib.sha256()
+              for k in sorted(sd):
+                  t = sd[k].detach().cpu()
+                  h.update(k.encode()); h.update(str(tuple(t.shape)).encode()); h.update(str(t.dtype).encode())
+                  h.update(t.to(torch.float32).numpy().tobytes())
+              return h.hexdigest()
+
+          oa, ob = pa.get("optimizer"), pb.get("optimizer")
+          opt_diff = None
+          if isinstance(oa, dict) and isinstance(ob, dict):
+              best = 0.0
+              try:
+                  for (ka, va), (kb, vb) in zip(oa["state"].items(), ob["state"].items()):
+                      for name, ta in va.items():
+                          tb = vb[name]
+                          if torch.is_tensor(ta) and torch.is_tensor(tb):
+                              best = max(best, float((ta.float() - tb.float()).abs().max()))
+                  opt_diff = best
+              except Exception as exc:
+                  opt_diff = "ERR " + str(exc)[:120]
+          lrs = {str(s): _lr_at(s, cfg(H44, 39)) for s in range(38, 44)}
+          out = {
+              "experiment": "phase04b-1 same-horizon deterministic resume (current checkpoint format)",
+              "horizon_steps": 44, "interrupt_step": 39, "seed": 42,
+              "A_steps_this_run": a_manifest.get("steps_this_run"), "A_steps": a_manifest.get("steps"),
+              "B_steps_this_run": b_manifest.get("steps_this_run"), "B_start_step": b_manifest.get("start_step"),
+              "tensors": len(keys), "tensors_differing": len(changed),
+              "digest_A": digest(sa), "digest_B": digest(sb),
+              "max_abs_param_diff": max_diff, "tolerance_declared": 1e-6,
+              "within_tolerance": max_diff <= 1e-6,
+              "optimizer_state_max_abs_diff": opt_diff,
+              "worst_tensors": sorted(per.items(), key=lambda kv: -kv[1])[:5],
+              "lr_trace_38_to_43": lrs,
+          }
+          ev = Path("docs/evidence/phase04b_same_horizon.json")
+          ev.parent.mkddirs(parents=True, exist_ok=True)
+          ev.write_text(json.dumps(out, indent=2), encoding="utf-8")
+          print(json.dumps(out, indent=1)[:3500])
+          PY
+      - name: Run the same-horizon experiment
+        run: python scripts/phase04b_probe.py
+      - name: Upload experiment checkpoints
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase04b-same-horizon
+          path: |
+            runs/p4b_data
+            runs/p4b_h44
+            runs/p4b_resume
+            docs/evidence/phase04b_same_horizon.json
+          if-no-files-found: warn
+      - name: Commit probe and evidence
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add scripts/phase04b_probe.py docs/evidence/phase04b_same_horizon.json
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "Phase 04B-1: same-horizon resume probe and measured equivalence evidence"
+          git push origin HEAD:main
