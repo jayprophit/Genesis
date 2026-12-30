@@ -135,7 +135,8 @@ class ToolSpec:
         return {
             "name": self.name,
             "description": self.description,
-            "parameters": self.parameters,
+            "parameters": copy.deepcopy(self.parameters),
+            "requires_approval": self.requires_approval or self.risk == "high",
             "risk": self.risk,
         }
 
@@ -146,14 +147,30 @@ class ToolRegistry:
         for tool in tools or []:
             self.register(tool)
 
+    @staticmethod
+    def _view(tool: ToolSpec) -> ToolSpec:
+        # The callable is trusted registration input; copy the declarative
+        # policy/metadata, not the callable or its private implementation state.
+        return replace(tool, parameters=copy.deepcopy(tool.parameters))
+
     def register(self, tool: ToolSpec) -> None:
+        if (not isinstance(tool, ToolSpec) or type(tool.name) is not str or not tool.name.strip()
+                or tool.name != tool.name.strip() or type(tool.description) is not str
+                or type(tool.parameters) is not dict or not callable(tool.handler)
+                or tool.risk not in ("low", "medium", "high")
+                or type(tool.requires_approval) is not bool or type(tool.enabled) is not bool):
+            raise ValueError("invalid tool specification or policy")
+        try:
+            canonical(tool.parameters)
+        except IdentityError as exc:
+            raise ValueError("tool schema must be bounded typed JSON") from exc
         if tool.name in self._tools:
             raise ValueError(f"tool already registered: {tool.name}")
-        self._tools[tool.name] = tool
+        self._tools[tool.name] = self._view(tool)
 
     def get(self, name: str) -> ToolSpec:
         try:
-            return self._tools[name]
+            return self._view(self._tools[name])
         except KeyError as exc:
             raise ToolError("unknown_tool", f"no such tool: {name}") from exc
 
