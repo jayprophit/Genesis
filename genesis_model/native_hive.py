@@ -584,7 +584,8 @@ class NativeHiveMind:
         self.activity = IdempotentActivityLog()
         self.leases = WorktreeLeases()
         self._checkpoints: list[dict[str, Any]] = []
-        self.minority_opinions: list[dict[str, Any]] = []
+        self._minority_opinions: list[dict[str, Any]] = []
+        self._lock = RLock()
     @property
     def specialists(self):
         return copy.deepcopy(self._specialists)
@@ -637,19 +638,43 @@ class NativeHiveMind:
         return {"resumed": True, "label": cp["label"], "state": copy.deepcopy(cp["state"]),
                 "task_count": len(cp["tasks"]), "scope": "matching_local_checkpoint_only"}
 
+    @property
+    @_board_lock
+    def minority_opinions(self):
+        return copy.deepcopy(self._minority_opinions)
+
+    @_board_lock
     def consensus(self, proposals: dict[str, dict[str, Any]]) -> dict[str, Any]:
-        """Evidence-based vote; preserves minority opinions rather than deleting them."""
-        if not proposals: return {"decision": None, "status": "no_proposals", "minority": []}
-        votes = {k: float(v.get("votes", 0)) for k, v in proposals.items()}
-        total = sum(max(0.0, x) for x in votes.values())
-        if total <= 0: return {"decision": None, "status": "no_support", "minority": [{"proposal": k, "reason": "no votes"} for k in proposals]}
-        best = max(votes, key=votes.get)
-        share = votes[best] / total
-        minority = [{"proposal": k, "votes": votes[k], "evidence": proposals[k].get("evidence")} for k in proposals if k != best]
-        self.minority_opinions.extend(minority)
-        if share > 0.5:
-            return {"decision": best, "status": "consensus", "share": share, "minority": minority, "evidence": proposals[best].get("evidence")}
-        return {"decision": None, "status": "unresolved_disagreement", "minority": minority}
+        """Aggregate caller-declared weights, not authenticated voters or verified truth."""
+        scope = {"trust_basis": "caller_declared_aggregate_weights",
+                 "truth_verified": False, "independent_acceptance": False}
+        if type(proposals) is not dict:
+            raise HiveError("proposal mapping required")
+        if not proposals:
+            return dict(scope, decision=None, status="no_proposals", minority=[])
+        _task_json(proposals)
+        retained = []
+        for key, proposal in sorted(proposals.items()):
+            if (not _named(key) or type(proposal) is not dict
+                    or not {"votes"} <= set(proposal) <= {"votes", "evidence"}):
+                raise HiveError("proposal requires identity, declared vote weight and optional evidence")
+            weight = proposal["votes"]
+            if type(weight) not in (int, float) or not 0 <= weight <= 10**12 or not math.isfinite(weight):
+                raise HiveError("declared vote weight must be finite and nonnegative")
+            retained.append({"proposal": key, "votes": float(weight),
+                             "evidence": copy.deepcopy(proposal.get("evidence"))})
+        total = math.fsum(row["votes"] for row in retained)
+        best = max(retained, key=lambda row: row["votes"])
+        share = best["votes"] / total if total else 0.0
+        decision = best["proposal"] if share > 0.5 else None
+        # No majority means every submitted view remains unresolved.
+        minority = [row for row in retained if row["proposal"] != decision]
+        self._minority_opinions.extend(copy.deepcopy(minority))
+        status = "consensus" if decision is not None else ("no_support" if not total else "unresolved_disagreement")
+        result = dict(scope, decision=decision, status=status, minority=minority, share=share)
+        if decision is not None:
+            result["evidence"] = copy.deepcopy(best["evidence"])
+        return result
     def independent_review(self, implementer_id: str, reviewer_id: str, artifact: Any) -> dict[str, Any]:
         if implementer_id == reviewer_id:
             raise HiveError("independent reviewer must differ from implementer")
