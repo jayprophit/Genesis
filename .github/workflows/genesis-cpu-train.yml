@@ -1,14 +1,14 @@
 name: genesis-cpu-train
 
 # Manual-only (workflow_dispatch) bounded CPU training / evaluation runner.
-# Pinned CPU torch; no GPU; no weights committed to git (artifacts only).
+# Pinned CPU torch; no GPU; weights go to artifacts only, never git.
 on:
   workflow_dispatch:
     inputs:
       phase:
-        description: "phase01 = env + interface + dataset + smoke; phase02 = local_1m train"
+        description: "phase01 = env/smoke; phase02 = bounded local_1m training + reload probes"
         required: true
-        default: "phase01"
+        default: "phase02"
 
 permissions:
   contents: read
@@ -33,44 +33,44 @@ jobs:
       - name: Environment record
         run: |
           python -V
-          python -c "import torch, numpy, platform; print('torch', torch.__version__); print('numpy', numpy.__version__); print('cuda', torch.cuda.is_available()); print('threads', torch.get_num_threads()); print('machine', platform.machine())"
-          nproc; free -m | head -2; df -h / | tail -1
-      - name: Interfaces (local_train, eval, smoke)
+          python -c "import torch, numpy; print('torch', torch.__version__, 'numpy', numpy.__version__, 'cuda', torch.cuda.is_available())"
+      - name: Phase 02A - bounded local_1m training on data/corpus
+        if: ${{ inputs.phase == 'phase02' }}
         run: |
-          python scripts/local_train.py --help
-          if [ -f scripts/eval.py ]; then python scripts/eval.py --help; else echo "scripts/eval.py absent"; fi
-      - name: Dataset inventory and structure validation
+          set -x
+          du -sb data/corpus
+          python scripts/local_train.py --corpus data/corpus --preset local_1m --tokens 20000 --max-minutes 20 --device cpu --out runs/cpu_local_1m
+          ls -la runs/cpu_local_1m
+          for f in runs/cpu_local_1m/*.json; do echo "== $f"; head -c 4000 "$f"; echo; done
+      - name: Phase 02A - reload and inference probes
+        if: ${{ inputs.phase == 'phase02' }}
         run: |
           python - <<'PY'
-          import json, os, pathlib
-          roots = ["data"]
-          seen = {}
-          for root in roots:
-              for p in sorted(pathlib.Path(root).rglob("*")):
-                  if p.is_file() and p.suffix in (".jsonl", ".json", ".txt", ".md"):
-                      print(p, p.stat().st_size, "bytes")
-          for p in sorted(pathlib.Path("data").rglob("*.jsonl")):
-              lines = p.read_text(encoding="utf-8").splitlines()
-              bad = 0
-              keys = set()
-              texts = {}
-              dupe = 0
-              for i, line in enumerate(lines):
-                  try:
-                      rec = json.loads(line)
-                  except Exception:
-                      bad += 1
-                      continue
-                  keys.update(rec.keys())
-                  blob = json.dumps(rec, sort_keys=True)
-                  if blob in texts:
-                      dupe += 1
-                  texts[blob] = i
-              print(p, "records", len(lines), "invalid_json", bad, "keys", sorted(keys), "exact_dupes", dupe)
+          import inspect, pathlib, json
+          out = pathlib.Path("runs/cpu_local_1m")
+          for name in ("checkpoint", "generate", "tokenizer", "config"):
+              mod = __import__("genesis_model." + name, fromlist=["*"])
+              print("MODULE", name, [n for n in dir(mod) if not n.startswith("_")][:25])
+          from genesis_model import checkpoint
+          lc = checkpoint.load_checkpoint
+          print("load_checkpoint signature:", inspect.signature(lc))
+          ck = out / "genesis.pt"
+          print("checkpoint candidates:", sorted(p.name for p in out.glob("*")))
+          target = ck if ck.exists() else next(out.glob("*.pt"), None)
+          if target is not None:
+              res = lc(str(target), map_location="cpu") if "map_location" in inspect.signature(lc).parameters else lc(str(target))
+              print("loaded type:", type(res).__name__)
+              if isinstance(res, dict):
+                  print("loaded keys:", sorted(res.keys()))
+                  for k, v in res.items():
+                      if isinstance(v, dict) and "config" in v:
+                          print("config section:", list(v.keys())[:15])
           PY
-      - name: Tiny / smoke functional check
-        run: |
-          if [ -f scripts/smoke_test.py ]; then python scripts/smoke_test.py; else echo "smoke_test.py absent"; fi
-      - name: Phase 02 placeholder (no-op unless phase02)
+          python scripts/qualify_tiny_infer.py --help 2>&1 | head -30
+      - name: Upload phase 02 artifacts (checkpoints are not committed)
         if: ${{ inputs.phase == 'phase02' }}
-        run: echo "phase02 not yet parameterised; see runbook"
+        uses: actions/upload-artifact@v4
+        with:
+          name: cpu-local-1m-run
+          path: runs/cpu_local_1m
+          if-no-files-found: error
