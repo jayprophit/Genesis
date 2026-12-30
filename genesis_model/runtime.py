@@ -478,8 +478,7 @@ class GenesisRuntime:
 
     def reflect(self, decision: str, confidence: float, correct: bool, notes: str = "") -> dict[str, Any]:
         entry = self.reflections.add(decision, confidence, correct, notes)
-        return {"decision": entry.decision, "summary": self.reflections.summary(),
-                "issues": self.reflections.adversarial_review()}
+        return {"decision": entry.decision, **self.reflections.report()}
 
     def contradictions(self, claims: list[dict[str, Any]]) -> list[dict[str, Any]]:
         return detect_contradictions(claims)
