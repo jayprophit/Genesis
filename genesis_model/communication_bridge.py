@@ -189,29 +189,52 @@ class ATSMAdapter:
 
 
 class MCPAdapter:
-    """MCP JSON-RPC tool call/message <-> ATSM adapter (shape only; no transport)."""
+    """Bounded MCP JSON-RPC tools/call shape translation, never execution.
+
+    Unsupported extensions and authority-bearing envelope metadata cannot
+    silently disappear into a bare tool call.
+    """
     language = "mcp"
 
+    @staticmethod
+    def _request_fields(request_id, name, arguments):
+        if (type(request_id) not in (str, int)
+                or (type(request_id) is str and not _identifier(request_id))
+                or not _identifier(name) or type(arguments) is not dict):
+            raise EnvelopeError("MCP call requires string/integer id, tool name and object arguments")
+        canonical_json({"id": request_id, "name": name, "arguments": arguments})
+
     def to_at_sm(self, raw: dict[str, Any], **context: Any) -> dict[str, Any]:
-        if raw.get("jsonrpc") != "2.0" or raw.get("method") != "tools/call":
-            raise EnvelopeError("unsupported MCP message; expected tools/call")
-        params = raw.get("params") or {}
-        name = params.get("name")
-        if not name:
-            raise EnvelopeError("MCP tools/call needs params.name")
+        if (type(raw) is not dict or set(raw) != {"jsonrpc", "id", "method", "params"}
+                or raw["jsonrpc"] != "2.0" or raw["method"] != "tools/call"):
+            raise EnvelopeError("unsupported MCP request shape; expected tools/call")
+        canonical_json(raw)
+        params = raw["params"]
+        if type(params) is not dict or not {"name"} <= set(params) <= {"name", "arguments"}:
+            raise EnvelopeError("unsupported MCP call params")
+        name, arguments = params["name"], params.get("arguments", {})
+        self._request_fields(raw["id"], name, arguments)
         return make_envelope(
             sender=context.get("sender", "mcp-client"),
             receiver=context.get("receiver", "mcp-server"),
-            payload={"jsonrpc_id": raw.get("id"), "name": name, "arguments": params.get("arguments") or {}},
-            language="mcp", performative="request", capability="mcp:" + str(name),
+            payload={"jsonrpc_id": raw["id"], "name": name, "arguments": arguments},
+            language="mcp", performative="request", capability="mcp:" + name,
             permissions_requested=context.get("permissions_requested", []),
         )
 
     def from_at_sm(self, env: dict[str, Any]) -> dict[str, Any]:
         validate_envelope(env)
         p = env["payload"]
-        return {"jsonrpc": "2.0", "id": p.get("jsonrpc_id"), "method": "tools/call",
-                "params": {"name": p.get("name"), "arguments": p.get("arguments", {})}}
+        if (env["language"] != "mcp" or env["performative"] != "request"
+                or env["status"] != "proposed" or env["permissions_requested"]
+                or env["approval"].get("decision") is not None
+                or set(p) != {"jsonrpc_id", "name", "arguments"}):
+            raise EnvelopeError("MCP conversion requires a proposed unprivileged MCP request")
+        self._request_fields(p["jsonrpc_id"], p["name"], p["arguments"])
+        if env.get("capability") != "mcp:" + p["name"]:
+            raise EnvelopeError("MCP capability does not match requested tool")
+        return {"jsonrpc": "2.0", "id": p["jsonrpc_id"], "method": "tools/call",
+                "params": {"name": p["name"], "arguments": copy.deepcopy(p["arguments"])}}
 
 
 class A2AAdapter:
