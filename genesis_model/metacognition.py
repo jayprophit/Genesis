@@ -9,6 +9,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any
 from threading import RLock
+from .identity import canonical, IdentityError
 
 
 def _prob(value: Any) -> float:
@@ -73,25 +74,41 @@ def select_active_learning(items: list[dict[str, Any]], k: int = 1) -> list[str]
 
 
 def detect_contradictions(claims: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Find same (subject, predicate) with different value."""
-    grouped: dict[tuple[str, str], list[tuple[dict[str, Any], str]]] = {}
-    if not isinstance(claims, list):
+    """Find typed value disagreements; claimed identities are not verified sources."""
+    if type(claims) is not list:
         raise ValueError("claims must be a list")
-    for c in claims:
-        if (not isinstance(c, dict) or "value" not in c
-                or not all(isinstance(c.get(key), str) and c[key].strip() for key in ("subject", "predicate"))):
+    try:
+        # Validate bounded typed JSON before grouping; Python JSON coercions
+        # otherwise collapse non-string keys and tuple/list distinctions.
+        canonical(claims)
+    except IdentityError as exc:
+        raise ValueError("claims require bounded typed JSON") from exc
+    grouped = {}
+    known_ids = set()
+    def named(value):
+        return type(value) is str and bool(value.strip()) and value == value.strip()
+
+    for index, c in enumerate(claims):
+        if (type(c) is not dict or "value" not in c
+                or not all(named(c.get(key)) for key in ("subject", "predicate"))):
             raise ValueError("claim requires subject, predicate and value")
-        try:
-            canonical = json.dumps(c["value"], sort_keys=True, separators=(",", ":"), allow_nan=False)
-        except (TypeError, ValueError) as exc:
-            raise ValueError("claim value must be finite JSON") from exc
-        grouped.setdefault((c["subject"], c["predicate"]), []).append((c, canonical))
+        claim_id = c.get("id")
+        if "id" in c and (not named(claim_id) or claim_id in known_ids):
+            raise ValueError("explicit claim IDs must be unique nonempty strings")
+        if claim_id is not None:
+            known_ids.add(claim_id)
+        value = canonical(c["value"])
+        grouped.setdefault((c["subject"], c["predicate"]), []).append((index, claim_id, value))
     out = []
     for (s, p), rows in sorted(grouped.items()):
-        values = [json.loads(v) for v in sorted({canonical for _, canonical in rows})]
+        values = [json.loads(v) for v in sorted({value for _, _, value in rows})]
         if len(values) > 1:
             out.append({"subject": s, "predicate": p, "values": values,
-                        "claim_ids": [r.get("id") for r, _ in rows], "truth_verified": False})
+                        "claim_ids": [claim_id for _, claim_id, _ in rows],
+                        "claim_references": [{"input_index": index, "claim_id": claim_id,
+                                              "value": json.loads(value)}
+                                             for index, claim_id, value in rows],
+                        "truth_verified": False, "source_identity_verified": False})
     return out
 
 
