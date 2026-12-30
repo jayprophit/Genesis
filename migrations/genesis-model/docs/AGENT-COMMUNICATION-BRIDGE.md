@@ -2,7 +2,7 @@
 
 **Status:** design + routing map · **Date:** 2026-12-23
 **Shared owners:** `Genesis-Model`, `Aetherius-OS` and `Aetherius_One`
-**Absorbed repo:** `jayprophit/hive-mind-rea-template` → merged into Genesis as the communication bridge, then shared/integrated into Aetherius-OS and Aetherius One; old repo becomes deletable after all three integrations are verified.
+**Absorbed repo:** [`jayprophit/hive-mind`](https://github.com/jayprophit/hive-mind) (formerly `hive-mind-rea-template`) → merged into Genesis as the communication bridge, then shared/integrated into Aetherius-OS and Aetherius One; old repo becomes deletable after all three integrations are verified.
 
 ## Purpose
 
@@ -81,7 +81,7 @@ At least five structured channels are required before calling it complete: ATSM,
 - **Failure handling:** offline queue, retry with jitter, idempotency, partition simulation, kill switch, audit log in Genesis/SQLite.
 - **No default listeners:** loopback/in-process first; network transports off until explicit capability grant.
 
-## Absorption plan from hive-mind-rea-template
+## Absorption plan from hive-mind
 
 1. Preserve the hive-mind knowledge base/vault and local-stack docs as Genesis reference modules (`communication_bridge/`, `knowledge/`).
 2. Implement `at-sm-v1` schema + validation tests (stdlib JSON schema fixture).
@@ -89,7 +89,7 @@ At least five structured channels are required before calling it complete: ATSM,
 4. Implement adapters in order: ATSM → MCP → A2A → FIPA-ACL/KQML → AgentSpeak/Jason → Gobble (when spec supplied) → optional external protocols.
 5. Route every request through Agent-Bridge policy/approval; record audit events.
 6. Test with simulated partitions/retries/duplicate delivery/malicious messages; then controlled loopback live test; then owner-approved cross-device/live relay test.
-7. Verify no unique hive-mind content remains outside Genesis; then delete old `hive-mind-rea-template` repository.
+7. Verify no unique hive-mind content remains outside Genesis; then delete old `hive-mind` repository.
 
 ## Verification checklist
 
