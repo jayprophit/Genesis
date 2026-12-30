@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from genesis_model.native_hive import HiveError, Preflight
 from genesis_model.runtime import GenesisRuntime, RuntimeIntegrationError
-from genesis_model.tools import ToolContext, ToolError, default_registry
+from genesis_model.tools import ToolContext, ToolError, ToolRegistry, ToolSpec, default_registry
 
 
 class RuntimeAdmissionTests(unittest.TestCase):
@@ -153,6 +153,44 @@ class ToolWorkspaceTests(unittest.TestCase):
             accepted=registry.call("write_file",arguments,ToolContext(root,approver=lambda *args: True))
             self.assertTrue(accepted.ok)
             self.assertEqual((root/"approved.txt").read_text(),"original fixture")
+
+    def test_public_tool_views_cannot_downgrade_actual_registry_approval(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td)
+            registry=default_registry()
+            view=registry.get("write_file")
+            view.risk="low";view.requires_approval=False
+            view.parameters["required"].clear()
+            schema=next(x for x in registry.schemas() if x["name"]=="write_file")
+            schema["risk"]="low";schema["requires_approval"]=False
+            schema["parameters"]["required"].clear()
+            actual=registry.get("write_file")
+            self.assertEqual(actual.risk,"high")
+            self.assertTrue(actual.requires_approval)
+            self.assertEqual(actual.parameters["required"],["path","content"])
+            result=registry.call("write_file",{"path":"fixture.txt","content":"benign"},ToolContext(root))
+            self.assertFalse(result.ok)
+            self.assertEqual(result.error_code,"approval_required")
+            self.assertFalse((root/"fixture.txt").exists())
+
+    def test_registered_spec_source_and_disabled_view_cannot_alter_authority(self):
+        registry=ToolRegistry()
+        calls=[]
+        spec=ToolSpec("fixture","bounded fixture",{"type":"object","properties":{}},
+                      lambda args,ctx:calls.append(args),risk="high",requires_approval=True)
+        registry.register(spec)
+        spec.risk="low";spec.requires_approval=False;spec.handler=lambda *args:"replacement"
+        registry.get("fixture").handler=lambda *args:"replacement again"
+        with tempfile.TemporaryDirectory() as td:
+            ctx=ToolContext(Path(td))
+            self.assertEqual(registry.call("fixture",{},ctx).error_code,"approval_required")
+            self.assertEqual(calls,[])
+            result=registry.call("fixture",{},ToolContext(Path(td),approver=lambda *args:True))
+            self.assertTrue(result.ok)
+            self.assertEqual(calls,[{}])
+        for kwargs in ({"risk":"unknown"},{"enabled":1},{"requires_approval":"false"}):
+            with self.assertRaises(ValueError):
+                registry.register(ToolSpec("invalid","fixture",{},lambda *args:None,**kwargs))
 
     def test_path_tools_do_not_expose_linked_outside_fixture(self):
         with tempfile.TemporaryDirectory() as td:
