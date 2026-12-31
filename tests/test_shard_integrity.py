@@ -97,6 +97,26 @@ class ShardIntegrityTests(unittest.TestCase):
         self.assertTrue(any("unexpected file" in e for e in errors), errors)
         self.assertIn("shard-0002.json.tmp", si.build_manifest(self.dir)["ignored_unexpected_files"])
 
+    def test_repository_manifest_matches_current_shards(self):
+        stored = json.loads((si.DEFAULT_DIR / si.MANIFEST).read_text(encoding="utf-8"))
+        self.assertEqual(stored, si.build_manifest(si.DEFAULT_DIR, strict=True),
+                         "Regenerate with python scripts/shard_integrity.py manifest --write")
+
+    def test_invalid_snapshot_preserves_last_good_manifest(self):
+        shard = write_shard(self.dir, 1, [req("GEN-REQ-0047-01")])
+        manifest = si.write_manifest(self.dir)
+        original = manifest.read_bytes()
+        for rows in ([None], [dict(req("A"), dependencies=[{}])],
+                     [req("A", ["GEN-REQ-MISSING"])], [req("A", ["B"]), req("B", ["A"])]):
+            with self.subTest(rows=rows):
+                write_shard(self.dir, 1, rows)
+                with self.assertRaises(ValueError):
+                    si.write_manifest(self.dir)
+                self.assertEqual(manifest.read_bytes(), original)
+        shard.unlink()
+        self.assertEqual(si.main(["manifest", str(self.dir), "--write"]), 3)
+        self.assertEqual(manifest.read_bytes(), original)
+
     def test_cli_exit_codes(self):
         write_shard(self.dir, 1, [req("GEN-REQ-0047-01")])
         self.assertEqual(si.main(["check", str(self.dir)]), 0)
