@@ -57,12 +57,17 @@ def load_shards(shard_dir: Path) -> tuple[dict, dict, list[str]]:
     per_file: dict[str, dict] = {}
     errors: list[str] = []
     shards, _ = list_shards(shard_dir)
+    if not shards:
+        errors.append("no requirement shards found in %s" % shard_dir)
     for p in shards:
         raw = p.read_bytes()
         try:
             data = json.loads(raw.decode("utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
             errors.append("%s: invalid JSON (%s)" % (p.name, exc))
+            continue
+        if not isinstance(data, dict):
+            errors.append("%s: expected shard object" % p.name)
             continue
         reqs = data.get("requirements")
         if not isinstance(reqs, list) or not reqs:
@@ -76,9 +81,13 @@ def load_shards(shard_dir: Path) -> tuple[dict, dict, list[str]]:
             "count": len(reqs),
         }
         for r in reqs:
-            rid = r.get("req_id")
-            if not rid:
+            rid = r.get("req_id") if isinstance(r, dict) else None
+            if not isinstance(rid, str) or not rid.strip():
                 errors.append("%s: requirement without req_id" % p.name)
+                continue
+            deps = r.get("dependencies")
+            if not isinstance(deps, list) or not all(isinstance(d, str) and d.strip() for d in deps):
+                errors.append("%s: invalid dependencies for %s" % (p.name, rid))
                 continue
             if rid in by_id:
                 errors.append("duplicate requirement id %s (%s and %s)" % (rid, by_id[rid][1], p.name))
@@ -133,7 +142,7 @@ def find_cycles(by_id: dict) -> list[list[str]]:
     return cycles
 
 
-def check(shard_dir: Path) -> tuple[list[str], dict]:
+def _inspect(shard_dir: Path) -> tuple[list[str], dict, dict, list[str]]:
     by_id, per_file, errors = load_shards(shard_dir)
     errors = list(errors)
     errors += check_dependencies(by_id)
@@ -142,12 +151,18 @@ def check(shard_dir: Path) -> tuple[list[str], dict]:
     _, junk = list_shards(shard_dir)
     for name in junk:
         errors.append("unexpected file in shard directory (leftover from an interrupted publish?): %s" % name)
+    return errors, by_id, per_file, junk
+
+
+def check(shard_dir: Path) -> tuple[list[str], dict]:
+    errors, _, per_file, _ = _inspect(shard_dir)
     return errors, per_file
 
 
-def build_manifest(shard_dir: Path) -> dict:
-    by_id, per_file, _ = load_shards(shard_dir)
-    _, junk = list_shards(shard_dir)
+def build_manifest(shard_dir: Path, *, strict: bool = False) -> dict:
+    errors, by_id, per_file, junk = _inspect(shard_dir)
+    if strict and errors:
+        raise ValueError("; ".join(errors))
     digest_src = "".join("%s:%s\n" % (name, per_file[name]["sha256"]) for name in sorted(per_file))
     return {
         "schema": SCHEMA,
@@ -160,7 +175,7 @@ def build_manifest(shard_dir: Path) -> dict:
 
 def write_manifest(shard_dir: Path) -> Path:
     """Atomic write: temp file in the same directory, then os.replace."""
-    man = build_manifest(shard_dir)
+    man = build_manifest(shard_dir, strict=True)
     target = shard_dir / MANIFEST
     tmp = shard_dir / (MANIFEST + ".tmp")
     tmp.write_text(json.dumps(man, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -183,12 +198,14 @@ def main(argv=None) -> int:
         print("checked %d shards, %d requirements, %d error(s)" % (len(per_file), n, len(errors)))
         return 3 if errors else 0
 
-    man = build_manifest(args.shard_dir)
-    if args.write:
-        p = write_manifest(args.shard_dir)
-        print("wrote %s" % p)
-    else:
-        print(json.dumps(man, indent=2, sort_keys=True))
+    try:
+        if args.write:
+            print("wrote %s" % write_manifest(args.shard_dir))
+        else:
+            print(json.dumps(build_manifest(args.shard_dir, strict=True), indent=2, sort_keys=True))
+    except (ValueError, OSError) as exc:
+        print("ERROR: %s" % exc, file=sys.stderr)
+        return 3
     return 0
 
 
