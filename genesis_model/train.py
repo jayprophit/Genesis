@@ -279,9 +279,10 @@ def train(
             _move_optimizer_state(optimizer, device)
 
     started = time.time()
-    text_iter = _cycle(text_loader)
-    vision_iter = _cycle(vision_loader) if vision_loader is not None else None
-    sft_iter = _cycle(sft_loader) if sft_loader is not None else None
+    # Reconstruct each independent shuffled stream from its absolute batch index.
+    text_iter = _cycle(text_loader, config.seed + 101, start_step * config.grad_accum)
+    vision_iter = _cycle(vision_loader, config.seed + 202, start_step * config.grad_accum) if vision_loader is not None else None
+    sft_iter = _cycle(sft_loader, config.seed + 303, start_step * config.grad_accum) if sft_loader is not None else None
 
     model.train()
     completed_steps = start_step
@@ -289,6 +290,10 @@ def train(
     if device.type == "cuda":
         torch.cuda.reset_peak_memory_stats()
     for step in range(start_step, config.steps):
+        # Step-addressed randomness makes stochastic model operations resume-safe.
+        step_seed = (config.seed + 1000003 * (step + 1)) % (2**63)
+        random.seed(step_seed)
+        torch.manual_seed(step_seed)
         lr = _lr_at(step, config)
         step_started = time.time()
         step_text_tokens = 0
@@ -332,8 +337,7 @@ def train(
 
         if bad_batch:
             optimizer.zero_grad(set_to_none=True)
-            print(json.dumps({"step": step + 1, "skipped": "non_finite_loss"}), flush=True)
-            continue
+            raise FloatingPointError(f"non-finite loss at step {step + 1}; cannot preserve batch cursor")
 
         scaler.unscale_(optimizer)
         torch.nn.utils.clip_grad_norm_(model.parameters(), config.clip_grad)
@@ -395,6 +399,7 @@ def train(
         "corpus_sha256": digest,
         "config": asdict(config),
         "history": history,
+        "sampling_policy": "step-addressed-v1",
     }
     (out_dir / "training_manifest.json").write_text(
         json.dumps(manifest, indent=2), encoding="utf-8"
@@ -413,10 +418,22 @@ def _save(model, tokenizer, config, out_dir, history, tokens_seen, digest, *, st
     return save_checkpoint(out_dir / name, model, tokenizer, meta, optimizer)
 
 
-def _cycle(loader):
+def _cycle(loader, seed, start_batch=0):
+    """Independent epoch permutations, reconstructed without consuming model RNG."""
+    batches = len(loader)
+    if batches == 0:
+        raise ValueError("training stream contains no complete batches")
+    epoch, offset = divmod(start_batch, batches)
+    generator = torch.Generator()
+    loader.generator = generator
+    loader.sampler.generator = generator
     while True:
-        for batch in loader:
-            yield batch
+        generator.manual_seed((seed + epoch * 1000003) % (2**63))
+        for index, batch in enumerate(loader):
+            if index >= offset:
+                yield batch
+        epoch += 1
+        offset = 0
 
 
 def demo_sft_records() -> list[dict]:
