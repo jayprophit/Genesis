@@ -1,0 +1,77 @@
+name: genesis-phase04b-verify-streams
+on:
+  push:
+    branches: [fix/phase04b-deterministic-streams]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned CPU dependencies
+        run: |
+          python -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install numpy==2.1.3
+      - name: Prepare shared training data
+        run: python scripts/local_train.py --corpus data/corpus --preset local_1m --tokens 2000 --steps 1 --device cpu --out runs/p4b_data
+      - name: Run controlled same-horizon probe
+        run: python scripts/phase04b_probe.py
+      - name: Strict numerical qualification
+        run: |
+          python - <<'PY'
+          import json, math, subprocess
+          from pathlib import Path
+          import torch
+          ev = Path("docs/evidence/phase04b_same_horizon.json")
+          report = json.loads(ev.read_text())
+          report["candidate_commit"] = subprocess.check_output(["git","rev-parse","HEAD"], text=True).strip()
+          errors = []
+          def compare(a,b,path):
+              if type(a) != type(b):
+                  errors.append(path + ": type mismatch")
+                  return float("inf")
+              if torch.is_tensor(a):
+                  if a.shape != b.shape or a.dtype != b.dtype or not torch.isfinite(a).all() or not torch.isfinite(b).all():
+                      errors.append(path + ": invalid tensor")
+                      return float("inf")
+                  return float((a.double()-b.double()).abs().max()) if a.numel() else 0.0
+              if isinstance(a,dict):
+                  if a.keys()!=b.keys():
+                      errors.append(path + ": keys mismatch")
+                      return float("inf")
+                  return max((compare(a[k],b[k],path+"/"+str(k)) for k in a),default=0.0)
+              if isinstance(a,(list,tuple)):
+                  if len(a)!=len(b):
+                      errors.append(path + ": length mismatch")
+                      return float("inf")
+                  return max((compare(x,y,path+"/"+str(i)) for i,(x,y) in enumerate(zip(a,b))),default=0.0)
+              if a != b or (isinstance(a,float) and not math.isfinite(a)):
+                  errors.append(path + ": scalar mismatch")
+                  return float("inf")
+              return 0.0
+          a=torch.load("runs/p4b_h44/genesis.pt",map_location="cpu",weights_only=True)
+          b=torch.load("runs/p4b_resume/genesis.pt",map_location="cpu",weights_only=True)
+          p=compare(a["state_dict"],b["state_dict"],"parameters")
+          o=compare(a["optimizer"],b["optimizer"],"optimizer")
+          counts=(report.get("A_steps_this_run"),report.get("B_start_step"),report.get("B_steps_this_run"))
+          ok=counts==(44,39,5) and bool(a["state_dict"]) and bool(a["optimizer"]["state"]) and not errors and math.isfinite(p) and math.isfinite(o) and p<=1e-6 and o<=1e-6
+          report.update(strict_parameter_diff=p if math.isfinite(p) else None,strict_optimizer_diff=o if math.isfinite(o) else None,strict_errors=errors,strict_pass=ok)
+          Path("docs/evidence/phase04b_streams_verification.json").write_text(json.dumps(report,indent=2))
+          print("STREAMS_VERIFICATION", "PASS" if ok else "FAIL", p,o,counts,errors)
+          raise SystemExit(0 if ok else 1)
+          PY
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase04b-streams-verification
+          path: |
+            docs/evidence/phase04b_same_horizon.json
+            docs/evidence/phase04b_streams_verification.json
+          if-no-files-found: error
