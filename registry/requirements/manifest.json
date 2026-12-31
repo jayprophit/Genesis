@@ -81,11 +81,19 @@
       "name": "shard-0010.json",
       "sha256": "fdf6bde5889fdd745c8d44fb91aec18b67bba13fabc91ad557202fdb475f45d8",
       "shard": "shard-0010"
+    },
+    {
+      "batch": "BATCH-03",
+      "bytes": 18238,
+      "count": 24,
+      "name": "shard-0011.json",
+      "sha256": "62af54f3c6a6b7a45650509731f5fed8103935bd70d45a29cfa34384a4316a46",
+      "shard": "shard-0011"
     }
   ],
-  "shards_digest": "3542cdd5fdcc16b871f1957ef67e936d9c7745b092dc8df8b2b5a0fa60dacda2",
+  "shards_digest": "aa34b344559cc369f957d454c6e18ee8739243a288f77e01fd39100c9b9fd0c5",
   "totals": {
-    "requirements": 198,
-    "shards": 10
+    "requirements": 222,
+    "shards": 11
   }
 }

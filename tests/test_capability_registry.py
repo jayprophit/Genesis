@@ -168,6 +168,16 @@ class CapabilityRegistryTests(unittest.TestCase):
             visit(rid)
         self.assertEqual(CapabilityRegistry.load(REG_PATH).coverage(sec46)["verified_implementation_count"], 0)
 
+    def test_section50_behaviour_mappings_keep_interpretation_constraint(self):
+        rows = {r["req_id"]: r for r in load_requirement_shards() if r["source_section"] == 50}
+        guard = "GEN-REQ-0050-24"
+        self.assertEqual(rows[guard]["req_type"], "constraint")
+        for number in range(1, 24):
+            row = rows[f"GEN-REQ-0050-{number:02d}"]
+            self.assertEqual(row["req_type"], "capability")
+            self.assertIn(guard, row["dependencies"], row["name"])
+        self.assertEqual(len({r["acceptance"] for r in rows.values()}), len(rows))
+
     def test_shards_load_cross_validate_and_count(self):
         reqs = load_requirement_shards()
         self.assertGreaterEqual(len(reqs), 21)
