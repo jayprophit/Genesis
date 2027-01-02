@@ -33,7 +33,8 @@ completed:
 partial:
   - "Master prompt full set (115 files, 10,862,227 chars) indexed but not registered in SOURCE-REGISTRY.yaml as sources; subset manifest exists but full registry entry missing"
   - "Conversation transcripts / pasted chat text: not registered or explicitly excluded (remains untracked output)"
-  - "Tool-use SFT quality measurement (dataset exists; held-out validity measurement not run)"
+  - "Held-out tool-call validity measurement (12-case set and SHA-256-reporting evaluator exist; no release-checkpoint result yet)"
+  - "Checkpoint rollback (loading a previous saved checkpoint restores exact model state; no active deployment rollback operation is defined)"
   - "Vision/text dataset beyond synthetic (tower exists; no licensed real-world image-text dataset integrated)"
   - "Multi-hour stability / thermal test (longest run so far is 866.2 s = 14.4 min; longer runs planned)"
   - "`local_3m` / `local_6m` / `local_15m` / `local_30m` full-token-budget runs not completed (`local_3m` smoke attempted: `--preset local_3m --steps 1 --batch-size 4 --seq-len 384 --max-minutes 10 --out runs/local_3m_stage5`; tokenizer on `5,359,343` chars exceeded timeout; previous resource contention possible)."

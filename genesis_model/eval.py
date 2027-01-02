@@ -10,6 +10,7 @@ understanding; the report labels every metric with its dataset.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import time
@@ -23,7 +24,20 @@ from .checkpoint import load_checkpoint
 from .generate import generate_text
 from .model import GenesisModel
 from .tokenizer import EOS, Tokenizer
-from .tools import parse_tool_calls
+from .tools import TOOL_CALL_RE
+
+
+def _unique_json_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON object key")
+        result[key] = value
+    return result
+
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"invalid JSON constant: {value}")
 
 
 @dataclass
@@ -97,14 +111,15 @@ def tool_format_accuracy(
     tokenizer: Tokenizer,
     cases: Sequence[dict],
     *,
-    max_cases: int = 8,
+    max_cases: int | None = None,
     max_new_tokens: int = 96,
 ) -> dict:
     valid = 0
     named = 0
     attempted = 0
     details = []
-    for case in cases[:max_cases]:
+    selected_cases = cases if max_cases is None else cases[:max_cases]
+    for case in selected_cases:
         prompt = case["prompt"]
         expected = case["expected_tool"]
         output = generate_text(
@@ -113,14 +128,39 @@ def tool_format_accuracy(
             tools=case["tools"],
             temperature=0.0, top_k=None,
         )
-        calls = parse_tool_calls(output)
+        matches = list(TOOL_CALL_RE.finditer(output))
+        call = None
+        if (len(matches) == 1
+                and not output[:matches[0].start()].strip()
+                and not output[matches[0].end():].strip()):
+            try:
+                payload = json.loads(
+                    matches[0].group(1),
+                    object_pairs_hook=_unique_json_object,
+                    parse_constant=_reject_json_constant,
+                )
+            except (json.JSONDecodeError, ValueError):
+                payload = None
+            available_names = {tool["name"] for tool in case["tools"]}
+            if (isinstance(payload, dict)
+                    and set(payload) == {"name", "arguments"}
+                    and isinstance(payload["name"], str)
+                    and isinstance(payload["arguments"], dict)
+                    and payload["name"] in available_names):
+                call = payload
         attempted += 1
-        if calls:
+        if call is not None:
             valid += 1
-            if calls[0].name == expected:
+            if call["name"] == expected:
                 named += 1
-        details.append({"prompt": prompt, "expected": expected, "output": output,
-                        "parsed": [c.name for c in calls]})
+        details.append({
+            "id": case.get("id"),
+            "prompt": prompt,
+            "expected": expected,
+            "output": output,
+            "format_valid": call is not None,
+            "parsed": call["name"] if call is not None else None,
+        })
     return {
         "cases": attempted,
         "format_valid": valid,
@@ -129,6 +169,48 @@ def tool_format_accuracy(
         "tool_accuracy": round(named / attempted, 4) if attempted else None,
         "details": details,
     }
+
+
+def load_tool_cases(path: str | Path) -> tuple[list[dict], str]:
+    """Load and validate a JSONL tool-evaluation set, returning its SHA-256."""
+    data = Path(path).read_bytes()
+    cases = []
+    seen_ids = set()
+    for line_number, raw_line in enumerate(data.splitlines(), start=1):
+        if not raw_line.strip():
+            continue
+        try:
+            case = json.loads(raw_line)
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"{path}:{line_number}: invalid JSON") from exc
+        if not isinstance(case, dict):
+            raise ValueError(f"{path}:{line_number}: case must be an object")
+        case_id = case.get("id")
+        prompt = case.get("prompt")
+        expected = case.get("expected_tool")
+        tools = case.get("tools")
+        if (not isinstance(case_id, str) or not case_id.strip()
+                or case_id in seen_ids
+                or not isinstance(prompt, str) or not prompt.strip()
+                or not isinstance(expected, str) or not expected.strip()
+                or not isinstance(tools, list) or not tools):
+            raise ValueError(f"{path}:{line_number}: invalid or duplicate case fields")
+        names = []
+        for tool in tools:
+            if (not isinstance(tool, dict)
+                    or not isinstance(tool.get("name"), str)
+                    or not tool["name"].strip()
+                    or not isinstance(tool.get("description"), str)
+                    or not isinstance(tool.get("parameters"), dict)):
+                raise ValueError(f"{path}:{line_number}: invalid tool schema")
+            names.append(tool["name"])
+        if len(names) != len(set(names)) or expected not in names:
+            raise ValueError(f"{path}:{line_number}: expected tool must appear exactly once")
+        seen_ids.add(case_id)
+        cases.append(case)
+    if not cases:
+        raise ValueError(f"{path}: evaluation set is empty")
+    return cases, hashlib.sha256(data).hexdigest()
 
 
 @torch.inference_mode()
@@ -178,19 +260,31 @@ def run_evaluation(
     corpus: str | None = None,
     device: str = "cpu",
     include_tool_cases: bool = True,
+    tool_cases_path: str | Path | None = None,
 ) -> EvalReport:
     model, tokenizer, meta = load_checkpoint(checkpoint, map_location=device)
     model.to(device)
     metrics: dict = {}
     notes = [
         "Perplexity is only comparable on the same tokenizer and held-out corpus.",
-        "Tool-format accuracy measures format compliance and expected tool naming, not task success; single-tool cases do not measure choice among alternatives.",
+        "Tool-format validity requires one exact native call envelope with valid JSON, fields, and an offered tool name; it does not validate argument schemas or execute tools.",
+        "Expected-tool accuracy measures tool selection, not task success.",
         "Synthetic-shape caption scores do not establish real-world visual understanding.",
     ]
     if corpus:
         metrics["text"] = perplexity(model, tokenizer, Path(corpus).read_text(encoding="utf-8"))
     if include_tool_cases:
-        metrics["tool_format"] = tool_format_accuracy(model, tokenizer, TOOL_CASES)
+        cases = TOOL_CASES
+        if tool_cases_path is not None:
+            cases, dataset_sha256 = load_tool_cases(tool_cases_path)
+            metrics["tool_format_dataset"] = {
+                "path": str(tool_cases_path),
+                "sha256": dataset_sha256,
+                "cases": len(cases),
+            }
+        metrics["tool_format"] = tool_format_accuracy(
+            model, tokenizer, cases, max_cases=len(cases)
+        )
     metrics["throughput"] = decode_throughput(model, tokenizer)
     metrics["training"] = {
         "steps": meta.steps,

@@ -18,7 +18,7 @@ Status legend: **DONE** (implemented and tested here), **PARTIAL**, **SPEC** (sp
 | C12 | Real multimodal data | SPEC | — | Licence review + dataset build |
 | C13 | Long context | SPEC | — | RoPE scaling + needle tests |
 | C14 | Alignment/safety | SPEC | — | SFT/DPO/GRPO + red team |
-| C15 | Evaluation harness | PARTIAL | `genesis_model/eval.py` | Task suites, contamination checks |
+| C15 | Evaluation harness | PARTIAL | `genesis_model/eval.py`, `data/evaluation/tool_use_heldout.jsonl` | Run held-out tool evaluation on the release checkpoint; add task suites and independent review |
 | C16 | Memory/retrieval | REUSE | Genesis `memory/`, Agent-Bridge `memory.py` | Unify contract |
 | C17 | Learning/consolidation | REUSE | Genesis `learning/` | Promotion gate + rollback |
 | C18 | Speech | SPEC | — | Corpus, acoustic model, vocoder |
@@ -45,3 +45,16 @@ A release is Genesis-1 only when all of the following are true:
 6. No third-party weights, tokenizer or unlicensed data are present.
 7. The C++ organism can load and use the checkpoint through the runtime seam.
 8. A rollback to the previous checkpoint is tested.
+
+The held-out tool-call gate can be run with
+`genesis-model eval --checkpoint <checkpoint> --tool-cases data/evaluation/tool_use_heldout.jsonl`.
+The report includes the dataset SHA-256 and evaluates every case. The evaluation
+set is kept outside the SFT directory and is not consumed by the repository's
+training scripts. A report still
+requires an available release checkpoint; the fixture alone is not model
+qualification evidence.
+
+`tests/test_checkpoint_rollback.py` verifies that a saved previous checkpoint
+can be loaded with its exact model state. There is no model-promotion or active
+deployment rollback operation in this repository yet, so operational rollback
+is not qualified.

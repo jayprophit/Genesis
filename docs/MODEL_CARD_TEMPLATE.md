@@ -56,7 +56,7 @@ held-out books excluded by name. Result file: `docs/heldout_local_1m_clean.json`
 | Peak VRAM | `783.8` MB | `torch.cuda.max_memory_allocated()` |
 | Training throughput | `28,474.9` tok/s | Last logged step (2,441) |
 | Decode throughput | `5.04` tok/s | 32 tokens in 6.35 s, single-stream generation on the GTX 1050 Ti |
-| Tool format validity | Not measured | Synthetic/held-out measurement still pending (`TODO-GEN-006`) |
+| Tool format validity | Not measured | Held-out harness and 12-case set now exist; evaluation against the release checkpoint is still pending |
 
 The held-out loss is slightly better than the final training loss. That is
 plausible for a model this small that has not memorised the corpus, but it does
@@ -80,8 +80,12 @@ fragments and weak long-range structure. The checkpoint can be resumed
   conversation corpus were fed to this run.
 - The vision tower exists in the architecture but `vision=None` for this preset;
   no real image-text dataset was used.
-- Tool-use format validity on held-out prompts is not measured. The SFT loss is
-  near zero on a tiny synthetic set and is not evidence of tool reliability.
+- Tool-use format validity on held-out prompts is not measured. The
+  `data/evaluation/tool_use_heldout.jsonl` set and
+  `genesis-model eval --tool-cases data/evaluation/tool_use_heldout.jsonl`
+  runner exist, but no checkpoint result has been produced. The
+  SFT loss is near zero on a tiny synthetic set and is not evidence of tool
+  reliability.
 - No multi-hour stability test; thermal behaviour over days is unknown.
 - Single-stream decoding is slow (about 5 tokens/s), so this checkpoint is not
   suitable for interactive use without a better serving path.

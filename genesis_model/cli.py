@@ -89,6 +89,11 @@ def build_parser() -> argparse.ArgumentParser:
     eval_p = sub.add_parser("eval", help="evaluate a checkpoint")
     eval_p.add_argument("--checkpoint", required=True)
     eval_p.add_argument("--corpus", default=None)
+    eval_p.add_argument(
+        "--tool-cases",
+        default=None,
+        help="JSONL held-out tool-call cases; evaluates every case and records its SHA-256",
+    )
     eval_p.add_argument("--out", default=None)
     eval_p.add_argument("--device", default="cpu")
 
@@ -281,7 +286,10 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "eval":
-        report = run_evaluation(args.checkpoint, corpus=args.corpus, device=args.device)
+        report = run_evaluation(
+            args.checkpoint, corpus=args.corpus, device=args.device,
+            tool_cases_path=args.tool_cases,
+        )
         payload = report.to_dict()
         if args.out:
             Path(args.out).write_text(json.dumps(payload, indent=2), encoding="utf-8")
