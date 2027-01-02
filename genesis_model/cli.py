@@ -5,6 +5,7 @@ import argparse
 import json
 import os
 import platform
+import shutil
 import sys
 from pathlib import Path
 
@@ -137,6 +138,14 @@ def _run_doctor() -> int:
         "working_directory": str(Path.cwd()),
         "local_corpus_folder": str(Path("data/local")),
         "local_corpus_exists": Path("data/local").exists(),
+        "agent_backends": {
+            "documented_checkpoint": {
+                "path": "runs/local_1m_clean/genesis.pt",
+                "present": Path("runs/local_1m_clean/genesis.pt").is_file(),
+            },
+            "ollama_command_available": shutil.which("ollama") is not None,
+            "remote_api_key_configured": bool(os.environ.get("GENESIS_API_KEY")),
+        },
     }
     if cuda:
         props = torch.cuda.get_device_properties(0)

@@ -4,6 +4,36 @@
 >
 > AI assistance disclosure: this project is built with the assistance of AI coding assistants under owner direction. All claims below distinguish intended scope from implemented and independently verified functionality.
 
+## Run the agent
+
+Install the package and inspect local agent-backend preflight indicators:
+
+```bash
+python -m pip install -e .
+python -m genesis_model.cli doctor
+```
+
+For a remote OpenAI-compatible model, set `GENESIS_API_KEY` using your
+environment's protected secret manager, then explicitly select its model and
+HTTPS endpoint:
+
+```bash
+python -m genesis_model.cli agent \
+  --api-compatible-model your-provider-model-id \
+  --api-compatible-base-url https://api.openai.com/v1 \
+  --task "Summarize this repository" \
+  --workspace .
+```
+
+This mode sends the conversation and any retrieved workspace content to that
+provider. It is read-only and does not provide shell execution, writes, or
+audio/video. No provider, API key, or model weights are bundled. To run Genesis's
+first-party model, supply an existing checkpoint with `--checkpoint`; the
+checkpoint described in the model card is historical evidence and is not
+included in this checkout. See [`docs/LOCAL_FIRST.md`](docs/LOCAL_FIRST.md) for
+local-checkpoint, Ollama, and provider instructions. The doctor does not
+validate a remote key, provider endpoint, or Ollama server response.
+
 ## Mission
 
 Genesis is a persistent artificial intelligence and digital organism: identity, cognition, memory, learning, native models, embodiment and autonomous existence across models, devices and embodiments. It is not reduced to a chatbot, model-training repository or wrapper; the model subsystem is replaceable while the organism identity, memory and governance persist.
