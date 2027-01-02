@@ -34,6 +34,32 @@ feature name or adding a stub does not establish parity.
 | Governance and operations | Commercial offerings provide some combination of accounts, access controls, cloud isolation, session controls, observability, and managed execution. | Local workspace confinement and explicit approval are useful controls. There is no production authentication, tenant isolation, durable protected audit, streaming/cancellation, or independently reviewed deployment. |
 | Model capability and adoption | Hosted and widely deployed products use large, frequently updated models; public scores and features are versioned and benchmark-specific. | Genesis uses its own small model and has no comparable broad reasoning, coding, multimodal, latency-at-scale, or adoption evidence. Do not assign stars from unit-test pass rates. |
 
+## Face-to-face audiovisual interaction: Tavus Griffin and Nuance Labs
+
+These are useful references for a **specialized real-time interaction layer**,
+not evidence of general-purpose coding-agent or AGI capability. Their focus is
+continuous audio/video perception, conversational timing, interruption handling,
+and expressive media output. Genesis's bounded text/tool loop and synthetic
+vision experiments do not provide this user experience.
+
+| Capability | Tavus Griffin (vendor-published) | Nuance Labs / Nuplex (vendor-published) | Genesis |
+|---|---|---|---|
+| Interaction model | Griffin is described as a full-duplex video-to-video model: perception, turn decisions, and speech/video generation run concurrently. | Nuplex 1.0 and Emma are described as full-duplex audiovisual conversation; the Nuplex Beta API advertises tool handoff for longer tasks while conversation continues. | Text-oriented bounded request/tool/response loop; not continuously listening or speaking. |
+| Perception and timing | The Griffin page describes audio/video context, pauses, gaze, nonverbal cues, interruption and backchannels. Tavus reports Griffin-Lite scores of 3.83/3.73 on VideoFDB generation/perception, 0.43-second average video-generator latency on H100 hardware, and 48% human-identification responses in its one-minute study (n=54). Generator latency is not end-to-end conversation latency. | Nuance reports 89% overlap with human reply timing on 1,785 questions from its own recordings and discusses visual cues and backchannels. | No streaming audio/video input, timestamped turn events, or measured turn-taking/takeover behavior. |
+| Generated presence | Vendor describes streaming speech and 720p video generation. Its page says Griffin is coming soon and describes Griffin-Lite as a research preview for select testers; the cited page does not document a public Griffin inference API. | Emma is a designed persona with licensed face/voice; Nuance describes a Beta API requiring an account. | No speech, avatar, gesture, or video output. Existing expression work is a data descriptor, not a renderer. |
+| Safety boundary | The cited Griffin page describes reference-image/audio conditioning; any likeness or voice feature requires consent and identity safeguards. | Nuance says the beta requires AI disclosure, watermarks API video, restricts face/voice cloning, and imposes content and age limits. These are vendor-described beta controls. | No avatar/voice-cloning feature. Genesis needs explicit consent, AI disclosure, retention rules, and abuse controls before adding such capabilities. |
+| Evidence limits | Vendor-reported studies and benchmark results are tied to Griffin-Lite, sample sizes, selected baselines, and stated hardware; they are not a Genesis comparison. The human-identification study was a short call with 54 participants, not a general measure of trust or capability. | The timing figure is vendor-reported and uses Nuance's own recordings; the company itself says current audiovisual benchmarks do not fully capture user experience. | No comparable, consented AV dataset or real-time end-to-end benchmark. |
+
+The practical gap is not “add a face to the existing agent.” It is a new
+real-time I/O and control subsystem: synchronized timestamped media streams,
+continuous perception while speaking, explicit speak/hold/yield and
+pause/continue/stop decisions, cancellation and backpressure, then licensed
+streaming media generation. The first Genesis step should be a simulated,
+vendor-neutral turn-controller contract and a consented evaluation protocol,
+not training a video foundation model or silently forwarding webcam/microphone
+data to a hosted provider. This is proposed work, not an implemented Genesis
+capability.
+
 ## DeepSeek V4-specific comparison
 
 The comparison below separates DeepSeek's **model/API** from its **DeepSeek
@@ -95,6 +121,10 @@ measurements.
 - [Gemini function calling](https://ai.google.dev/gemini-api/docs/function-calling)
 - [VS Code chat and agent workflows](https://code.visualstudio.com/docs/chat/chat-overview)
 - [OpenHands product and SDK overview](https://docs.openhands.dev/overview/introduction)
+- [Tavus Griffin announcement and technical/evaluation details](https://www.tavus.io/griffin)
+- [Tavus developer documentation](https://docs.tavus.io/sections/introduction)
+- [Nuance Labs overview](https://www.nuancelabs.ai/)
+- [Nuance Labs: Meet Emma and Nuplex Beta API](https://research.nuancelabs.ai/meet-emma-the-first-nuplex-persona)
 - [DeepSeek API model list and integration overview](https://api-docs.deepseek.com/)
 - [DeepSeek model pricing, version names, context, and feature matrix](https://api-docs.deepseek.com/quick_start/pricing)
 - [DeepSeek structured tool calls](https://api-docs.deepseek.com/guides/tool_calls)

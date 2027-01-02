@@ -47,6 +47,7 @@ Rules carried over from the conversation and from repository policy: proposal !=
 | MOD-10 | Expression/FACS descriptor | data-only mapping of FACS action units to blendshape names (no renderer, no claim of emotion detection) | — | affect.behaviour | schema validation; unknown AU rejected |
 | MOD-11 | Evidence ledger hook | record every capability claim with evidence level E0–E9 and link to file/commit | CORE-08 | all | registry entry can only move off NOT_IMPLEMENTED with evidence ref |
 | MOD-12 | Bounded belief-space planner | score short action sequences under a spatial stay/move belief; return a proposal only | CORE-04, CORE-08 | cognitive.functions(prediction) | known-obstacle detour, uncertainty costs, invalid transition rejection, and no execution (`world_model/stage97_planner.py`, `tests/test_stage97_planner.py`) |
+| MOD-13 | Full-duplex turn controller | consume timestamped simulated audio/video events and emit speak/hold/yield plus pause/continue/stop decisions; no media generation | CORE-02, CORE-07, CORE-08, MOD-09 | senses.eye, senses.ear, affect.behaviour | deterministic event traces cover interruption, simultaneous listen/speak, cancellation, and turn recovery; report p50/p95 latency rather than claiming a universal threshold |
 
 ## 4. Plugins (optional, replaceable, permissioned)
 
@@ -68,6 +69,7 @@ Rules carried over from the conversation and from repository policy: proposal !=
 5. MOD-09 sensor contract with simulated sources; MOD-08 adapter contract with a fake robot adapter.
 6. Cores CORE-01/02/06 ratified as interfaces only (no runtime rewrite).
 7. Plugins PLG-01/PLG-02 behind existing seams; PLG-04/PLG-05 only after licence and safety review.
+8. MOD-13 only after the simulated sensor event contract is stable; evaluate with consented, licensed data before any live microphone/camera integration or streaming media generation.
 
 Every step: stdlib-first, CPU-only, no new paid services, tests runnable with `python3 -m unittest`, and an evidence note added before any entry leaves NOT_IMPLEMENTED.
 
@@ -99,3 +101,12 @@ results, not Genesis targets or directly comparable benchmarks:
 - [V-JEPA 2 paper](https://arxiv.org/abs/2506.09985)
 - [V-JEPA 2.1 paper](https://arxiv.org/abs/2603.14482)
 - [LeWorldModel paper](https://arxiv.org/abs/2603.19312)
+
+Tavus Griffin and Nuance Labs/Nuplex are references for full-duplex,
+face-to-face audio/video interaction, not general agent intelligence. Their
+published latency, timing, and human-likeness results are vendor-reported,
+system- and protocol-specific. Genesis has no real-time audio/video turn
+controller or streaming speech/avatar renderer; MOD-13 is a simulated control
+proposal only. Do not collect or transmit microphone, camera, face, or voice
+data without informed consent, a clear retention policy, and a reviewed safety
+boundary. See the [product comparison](./GENESIS_AGENT_COMPARISON.md#face-to-face-audiovisual-interaction-tavus-griffin-and-nuance-labs).
