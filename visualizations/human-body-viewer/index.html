@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101923" />
+    <title>Genesis | Human Anatomy Viewer</title>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">GENESIS / RESEARCH VISUALIZATION</p>
+          <h1>Human anatomy explorer</h1>
+        </div>
+        <span class="status-pill">SCHEMATIC · NOT A SIMULATOR</span>
+      </header>
+
+      <section class="workspace">
+        <aside class="control-panel" aria-label="Anatomy controls">
+          <fieldset>
+            <legend>Appearance</legend>
+            <div class="segmented">
+              <button type="button" data-appearance="masculine" aria-pressed="true">Masculine</button>
+              <button type="button" data-appearance="feminine" aria-pressed="false">Feminine</button>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Reproductive anatomy</legend>
+            <div class="segmented">
+              <button type="button" data-anatomy="male" aria-pressed="true">Male</button>
+              <button type="button" data-anatomy="female" aria-pressed="false">Female</button>
+              <button type="button" data-anatomy="hidden" aria-pressed="false">Hidden</button>
+            </div>
+            <p class="hint">Appearance and anatomical traits can be selected independently.</p>
+          </fieldset>
+
+          <fieldset>
+            <legend>Visible layers</legend>
+            <div id="layer-controls" class="layer-list"></div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Explore a system</legend>
+            <label class="sr-only" for="system-select">Select an anatomy topic</label>
+            <select id="system-select">
+              <option value="overview">Whole-body overview</option>
+              <option value="skin">Skin, hair and eyes</option>
+              <option value="skeleton">Skeleton and bones</option>
+              <option value="circulation">Heart, blood and vessels</option>
+              <option value="organs">Major internal organs</option>
+              <option value="reproduction">Reproductive anatomy</option>
+              <option value="brain">Brain and spinal cord</option>
+              <option value="molecules">Cell, DNA and RNA concepts</option>
+            </select>
+            <div id="topic-card" class="topic-card" aria-live="polite"></div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Brain regions and cognition</legend>
+            <label class="sr-only" for="region-select">Select a brain region</label>
+            <select id="region-select"></select>
+            <div id="region-card" class="topic-card" aria-live="polite"></div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Emotion and expression cues</legend>
+            <label class="sr-only" for="emotion-select">Select a synthetic expression profile</label>
+            <select id="emotion-select"></select>
+            <div id="emotion-card" class="topic-card" aria-live="polite"></div>
+            <p class="hint">Illustrative, user-selected cues only. Expressions are not universal and do not reveal a person's inner state.</p>
+          </fieldset>
+
+          <button type="button" id="reset-view" class="reset-button">Reset view</button>
+        </aside>
+
+        <section class="scene-panel" aria-label="Interactive three-dimensional anatomy scene">
+          <canvas id="anatomy-canvas" aria-label="Rotatable schematic adult human anatomy"></canvas>
+          <div class="scene-caption">
+            <span>Drag to rotate</span>
+            <span>Scroll to zoom</span>
+            <span>Illustrative proportions</span>
+          </div>
+          <div id="scene-error" class="scene-error" hidden>
+            This browser could not start WebGL. Try a current browser with hardware acceleration enabled.
+          </div>
+        </section>
+      </section>
+
+      <footer class="disclaimer">
+        <strong>Scope:</strong> this is a procedural concept visualization of selected adult anatomy.
+        It does not map every tissue or cell, reproduce a biological body, simulate physiology,
+        represent a complete connectome, or emulate a brain or consciousness. Not for medical use.
+      </footer>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

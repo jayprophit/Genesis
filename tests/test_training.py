@@ -3,9 +3,66 @@ from pathlib import Path
 
 from genesis_model.checkpoint import load_checkpoint
 from genesis_model.config import ModelConfig, VisionConfig
+from genesis_model.data import ChatSFTDataset
 from genesis_model.eval import run_evaluation
 from genesis_model.tokenizer import Tokenizer
 from genesis_model.train import TrainConfig, train
+
+
+def test_chat_sft_targets_predict_the_next_assistant_token():
+    record = {
+        "messages": [
+            {"role": "system", "content": "You are Genesis."},
+            {"role": "user", "content": "Say the distinctive marker."},
+            {"role": "assistant", "content": "marker-response"},
+        ],
+        "tools": [],
+    }
+    tokenizer = Tokenizer.train(
+        [message["content"] for message in record["messages"]],
+        vocab_size=400,
+    )
+    dataset = ChatSFTDataset([record], tokenizer, block_size=256)
+    inputs, targets = dataset[0]
+    sequence = tokenizer.apply_chat_template(
+        record["messages"], tools=record["tools"], add_generation_prompt=False
+    )
+    assistant_start = sequence.index(tokenizer.id_of("<|assistant|>"))
+    first_response = assistant_start + 1
+
+    assert inputs.tolist() == sequence[:-1]
+    assert targets.tolist()[:assistant_start] == [-100] * assistant_start
+    assert targets[assistant_start].item() == sequence[first_response]
+    assert targets[-1].item() == tokenizer.id_of("<|end|>")
+
+
+def test_chat_sft_preserves_tool_calls_before_long_tool_results():
+    record = {
+        "tools": [{"name": "now", "description": "Get the current time", "parameters": {}}],
+        "messages": [
+            {"role": "system", "content": "You are Genesis."},
+            {"role": "user", "content": "What time is it in UTC?"},
+            {"role": "assistant", "content": '<|tool_call|>{"name":"now","arguments":{}}<|/tool_call|>'},
+            {"role": "tool", "name": "now", "content": '{"utc":"' + "12:00," * 40 + '"}'},
+            {"role": "assistant", "content": "The time tool returned a result."},
+        ],
+    }
+    tokenizer = Tokenizer.train(
+        [message["content"] for message in record["messages"]] + ["Get the current time"],
+        vocab_size=400,
+    )
+    serialized = tokenizer.apply_chat_template(
+        record["messages"], tools=record["tools"], add_generation_prompt=False
+    )
+    assert len(serialized) > 64
+
+    dataset = ChatSFTDataset([record], tokenizer, block_size=64)
+
+    assert len(dataset) == 2
+    call_targets = [token for token in dataset[0][1].tolist() if token != -100]
+    answer_targets = [token for token in dataset[1][1].tolist() if token != -100]
+    assert tokenizer.decode(call_targets).startswith("<|tool_call|>")
+    assert "The time tool returned a result." in tokenizer.decode(answer_targets)
 
 
 def test_training_reduces_loss_and_reloads(tmp_path):

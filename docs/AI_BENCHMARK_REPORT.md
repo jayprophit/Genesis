@@ -6,14 +6,22 @@ results are reported by their publishers and were not reproduced by Genesis.
 ## Executive result
 
 Genesis is an early local research model and agent runtime, not a
-mass-adoption-equivalent assistant. The current 768,256-parameter checkpoint
-was trained for 200 steps on 102,400 tokens. Its included smoke evaluation
-produced valid tool calls in **0 of 4** elementary cases (0% format validity,
-0% correct tool selection). A 32-token CPU decode measured **641.43 tokens/s**
-in this single run; that throughput is not directly comparable with hosted
-products or other hardware.
-This checkpoint predates the later SFT-tokenizer/provenance correction, so it
-does not validate that newer training path.
+mass-adoption-equivalent assistant. The latest measured experiment used an
+850,304-parameter checkpoint trained for 1,000 steps on 512,000 tokens. On the
+same four elementary, single-tool smoke cases, it emitted valid, correctly
+named tool calls in **2 of 4** cases (50%); the calculator and directory-list
+outputs were malformed. A 32-token CPU decode measured **494.14 tokens/s** in
+this run. Both measurements are single-run local evidence, not product
+benchmarks or comparisons with hosted models.
+
+The checkpoint and its generated outputs are temporary local artifacts, not
+shipped model weights. SFT now shifts targets for next-token prediction and
+builds separate samples for each assistant turn. The prior tail-truncation bug
+was confirmed on a 167-token trace: at block size 128, the first tool-call
+marker at token 34 was removed when truncation retained tokens from index 39.
+Regression tests cover both target alignment and preserving an early tool call.
+The corrected data pipeline improved this tiny smoke score but did not make
+tool use reliable.
 
 No HLE score is available: the HLE dataset is not present locally, and its
 official dataset page requires accepting access conditions and says not to
@@ -25,7 +33,7 @@ HLE-tested or five-star.
 | Area | Implemented evidence | Honest status |
 |---|---|---|
 | Narrow language model | First-party decoder-only checkpoint and local inference | Experimental; no uncontaminated general-knowledge score |
-| Agent/tool use | Proposal/policy/execution loop, workspace-scoped tools, approval-gated writes, audit metadata | Safety controls have tests; checkpoint tool selection is 0/4 |
+| Agent/tool use | Proposal/policy/execution loop, workspace-scoped tools, approval-gated writes, audit metadata | Safety controls have tests; latest 4-case smoke score is 2/4, with malformed calls remaining |
 | Generative text | Local text backend adapter and modality dispatch contract | Text dispatch exists; generation quality is not qualified |
 | Image understanding | Synthetic-shape training path and vision components | Not real-world image or video understanding |
 | Image/audio/music/video/3D generation | Extensible modality contracts | No generation backend or model weights installed |
@@ -70,12 +78,12 @@ silently treated as zero or five.
 
 | Dimension | Evidence-based status |
 |---|---|
-| Elementary tool selection | 0/4 correct in the current checkpoint's smoke set |
+| Elementary tool formatting and expected tool name | 2/4 correct in the latest checkpoint's four-case smoke set; two outputs were malformed |
 | HLE reasoning | Not measured; authorized dataset absent |
 | Held-out text quality | Not measured on a locally available uncontaminated corpus |
 | Real-image/video understanding | Not measured on licensed real-world data |
 | Audio/video generation | Not available |
-| Local decode speed | 641.43 tokens/s, one 32-token CPU measurement; not a cross-model ranking |
+| Local decode speed | 494.14 tokens/s, one 32-token CPU measurement; not a cross-model ranking |
 | Safety controls | Unit-tested local controls; production and independent review remain open |
 
 Five stars should require a declared rubric, a held-out evaluation set,
@@ -94,9 +102,10 @@ quality stars.
    dataset manifest without publishing question content.
 3. **Establish non-HLE held-out sets.** Use licensed text, image, audio, and
    video data with source hashes and a strict training/evaluation split.
-4. **Improve task capability before scaling stars.** Fix tool-call formatting
-   and selection first; then measure task completion, factuality, refusal
-   boundaries, latency, and resource use.
+4. **Improve task capability before scaling stars.** Continue from the SFT
+   alignment and turn-preservation fixes; improve formatting and selection on
+   held-out multi-tool prompts, then measure execution success, factuality,
+   refusal boundaries, latency, and resource use.
 5. **Add modalities only with real backends and consented data.** Keep
    generated identities clearly labeled as AI, use licensed/consented
    likenesses and voices, and do not optimize for deceiving people.

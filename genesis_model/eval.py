@@ -109,6 +109,8 @@ def tool_format_accuracy(
         expected = case["expected_tool"]
         output = generate_text(
             model, tokenizer, prompt, max_new_tokens=max_new_tokens,
+            system="You are Genesis.",
+            tools=case["tools"],
             temperature=0.0, top_k=None,
         )
         calls = parse_tool_calls(output)
@@ -147,10 +149,26 @@ def decode_throughput(
 
 
 TOOL_CASES = [
-    {"prompt": "What is 12 * 9?", "expected_tool": "calculator"},
-    {"prompt": "List the files in the current folder.", "expected_tool": "list_dir"},
-    {"prompt": "Read README.md.", "expected_tool": "read_file"},
-    {"prompt": "What time is it in UTC?", "expected_tool": "now"},
+    {
+        "prompt": "What is 12 * 9?",
+        "expected_tool": "calculator",
+        "tools": [{"name": "calculator", "description": "Evaluate arithmetic."}],
+    },
+    {
+        "prompt": "List the files in the current folder.",
+        "expected_tool": "list_dir",
+        "tools": [{"name": "list_dir", "description": "List a directory inside the workspace."}],
+    },
+    {
+        "prompt": "Read README.md.",
+        "expected_tool": "read_file",
+        "tools": [{"name": "read_file", "description": "Read a file inside the workspace."}],
+    },
+    {
+        "prompt": "What time is it in UTC?",
+        "expected_tool": "now",
+        "tools": [{"name": "now", "description": "Return the current UTC time."}],
+    },
 ]
 
 
@@ -166,7 +184,7 @@ def run_evaluation(
     metrics: dict = {}
     notes = [
         "Perplexity is only comparable on the same tokenizer and held-out corpus.",
-        "Tool-format accuracy measures format compliance and tool selection, not task success.",
+        "Tool-format accuracy measures format compliance and expected tool naming, not task success; single-tool cases do not measure choice among alternatives.",
         "Synthetic-shape caption scores do not establish real-world visual understanding.",
     ]
     if corpus:

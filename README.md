@@ -44,6 +44,32 @@ Native tool-call protocol; Agent Bridge optional integration; hybrid/brain-inspi
 - Not yet independently verified: full cognitive/organism architecture, Minimal Living Loop, Organism/Physical Safety Kernel, interoception, Hive Mind/Smart Mesh runtime and embodied systems.
 - QEMU/emulation and tests are not physical validation; local tests are implementer-run unless an independent reviewer records acceptance.
 
+## Decentralized read-only integrations
+
+The optional `genesis_model.decentralized` adapters expose bounded reads from
+explicitly configured Nostr relays, EVM JSON-RPC endpoints, and an IPFS
+gateway. Register only the networks the host intends to allow:
+
+```python
+from genesis_model.decentralized import DecentralizedConfig, register_decentralized_tools
+from genesis_model.tools import default_registry
+
+registry = default_registry()
+register_decentralized_tools(registry, DecentralizedConfig(
+    nostr_relays={"public": "wss://relay.example"},
+    evm_rpc_endpoints={"sepolia": "https://rpc.example"},
+    ipfs_gateway="https://gateway.example",
+))
+```
+
+Pass the registry to `GenesisAgent` with `allow_network=True` only when the user
+has enabled network access. The adapters never accept endpoints from model
+arguments, do not sign or publish, reject HTTP redirects, and cap response
+sizes. Nostr/IPFS content remains untrusted; event signatures and CID integrity
+are not verified. Install the optional WebSocket client with
+`pip install 'genesis-model[nostr]'` to use Nostr reads. No relay, RPC endpoint,
+private key, wallet, or transaction capability is enabled by default.
+
 ## Repository layout
 
 - `genesis_model/` — native model/agent runtime subtree (absorbed Genesis-Model components).

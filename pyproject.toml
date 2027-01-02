@@ -16,6 +16,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+nostr = ["websockets>=12"]
 
 [project.scripts]
 genesis-model = "genesis_model.cli:main"

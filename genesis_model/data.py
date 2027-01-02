@@ -118,41 +118,47 @@ class ChatSFTDataset(Dataset):
 
     Loss is applied only to assistant tokens (prompt and tool-result tokens are
     masked with -100), so the model learns to answer and call tools rather than
-    to reproduce the system prompt.
+    to reproduce the system prompt. Each assistant turn is a separate sample so
+    a long tool trace cannot truncate away its earlier tool-call target.
     """
 
     def __init__(self, records: Sequence[dict], tokenizer: Tokenizer, block_size: int) -> None:
+        if block_size < 2:
+            raise ValueError("SFT block_size must be at least 2")
         self.samples: list[tuple[torch.Tensor, torch.Tensor]] = []
         for record in records:
             messages = record.get("messages", [])
             tools = record.get("tools", [])
-            ids = tokenizer.apply_chat_template(messages, tools=tools, add_generation_prompt=False)
-            labels = list(ids)
-            # Mask everything up to and including each assistant marker; unmask
-            # the assistant content and its terminating <|end|>.
-            in_assistant = False
-            for i, token in enumerate(ids):
-                if token == tokenizer.id_of("<|assistant|>"):
-                    in_assistant = True
-                    labels[i] = -100
+            for index, message in enumerate(messages):
+                if message.get("role") != "assistant":
                     continue
-                if in_assistant and token == tokenizer.id_of("<|end|>"):
-                    labels[i] = token
-                    in_assistant = False
+
+                prefix = tokenizer.apply_chat_template(
+                    messages[:index], tools=tools, add_generation_prompt=True
+                )
+                complete = tokenizer.apply_chat_template(
+                    messages[:index + 1], tools=tools, add_generation_prompt=False
+                )
+                if complete[:len(prefix)] != prefix:
+                    raise ValueError("chat template changed the assistant generation prefix")
+
+                target = complete[len(prefix):]
+                if not target:
                     continue
-                if not in_assistant:
-                    labels[i] = -100
-            if len(ids) < 2:
-                continue
-            if len(ids) > block_size:
-                # Keep the tail: SFT is response-focused, and the assistant
-                # span is at the end of each turn. Dropping the head is better
-                # than truncating away every supervised token.
-                ids = ids[-block_size:]
-                labels = labels[-block_size:]
-            if all(label == -100 for label in labels):
-                continue
-            self.samples.append((torch.tensor(ids), torch.tensor(labels)))
+                target_limit = block_size - 1
+                if len(target) > target_limit:
+                    target = target[:target_limit - 1] + [tokenizer.id_of("<|end|>")]
+
+                context_limit = block_size - len(target)
+                context = prefix[-context_limit:]
+                ids = context + target
+                labels = [-100] * len(context) + target
+                if len(ids) < 2 or all(label == -100 for label in labels):
+                    continue
+                self.samples.append((
+                    torch.tensor(ids[:-1]),
+                    torch.tensor(labels[1:]),
+                ))
 
     def __len__(self) -> int:
         return len(self.samples)
