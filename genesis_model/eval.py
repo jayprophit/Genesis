@@ -178,6 +178,7 @@ def run_evaluation(
         "steps": meta.steps,
         "tokens_seen": meta.tokens_seen,
         "corpus_sha256": meta.corpus_sha256,
+        "sft_sha256": meta.sft_sha256,
     }
     return EvalReport(
         checkpoint=str(checkpoint),

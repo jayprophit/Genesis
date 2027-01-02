@@ -72,3 +72,49 @@ def test_training_from_memmap_shard(tmp_path):
     assert manifest["tokens_seen"] > 0
     assert Path(manifest["checkpoint"]).exists()
 
+
+def test_sft_records_contribute_to_tokenizer_and_checkpoint_provenance(tmp_path):
+    from genesis_model.checkpoint import corpus_digest
+
+    corpus = tmp_path / "corpus.txt"
+    corpus.write_text("Genesis learns from first-party data. " * 8, encoding="utf-8")
+    sft_path = tmp_path / "tool-use.jsonl"
+    marker = "hyperlocalizationalpha"
+    sft_path.write_text(json.dumps({
+        "messages": [
+            {"role": "user", "content": "Repeat the distinctive token."},
+            {"role": "assistant", "content": (marker + " ") * 8},
+        ],
+        "tools": [],
+    }) + "\n", encoding="utf-8")
+
+    config = TrainConfig(
+        steps=1,
+        batch_size=1,
+        seq_len=64,
+        lr=1e-3,
+        warmup_steps=0,
+        log_every=1,
+        out_dir=str(tmp_path / "run"),
+        device="cpu",
+        seed=3,
+        vision_weight=0.0,
+        sft_weight=1.0,
+        model=ModelConfig(
+            vocab_size=512,
+            d_model=32,
+            n_layers=1,
+            n_heads=4,
+            n_kv_heads=1,
+            d_ff=96,
+            max_seq_len=64,
+            vision=None,
+        ),
+    )
+    manifest = train(config, corpus_paths=[corpus], sft_paths=[sft_path])
+    _, tokenizer, meta = load_checkpoint(manifest["checkpoint"])
+
+    assert len(tokenizer.encode(marker)) == 1
+    assert manifest["sft_sha256"] == corpus_digest([sft_path])
+    assert meta.sft_sha256 == manifest["sft_sha256"]
+

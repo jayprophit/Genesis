@@ -1,26 +1,18 @@
 # Dataset registry
 
-Every dataset used for training must have one record here before it is used.
-A missing licence or hash is a CI failure. This file is a template: replace the
-examples with real records as data is acquired.
+Every dataset used for training must have a record here. The listed hashes are
+for the exact checked-in bytes; token counts vary by tokenizer and are recorded
+in each run manifest. These first-party fixtures support pipeline and protocol
+experiments, not general language capability.
 
-```json
-{
-  "id": "ds-example-0001",
-  "name": "Example corpus",
-  "uri": "https://example.org/data",
-  "licence": "CC-BY-4.0",
-  "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-  "retrieved_at": "2026-10-23",
-  "tokens": 0,
-  "languages": ["en"],
-  "modality": "text",
-  "allowed_use": "training",
-  "consent_basis": "public licence",
-  "contamination_notes": "",
-  "redistribution": "allowed with attribution"
-}
-```
+| ID | Source | SHA-256 | Data/licence status | Allowed use |
+|---|---|---|---|---|
+| `genesis-seed-v1` | `data/corpus/genesis_seed.txt` (1,568 bytes) | `9eb2d2b9fd52d394e6918d275f7450ea7b0ded60fad1f7e9159e1f20268d8279` | First-party project text; no separate data licence declared | Local owner-directed training; external model release requires review |
+| `genesis-tool-use-v1` | `data/sft/tool_use.jsonl` (143,543 bytes; 174 records) | `fbd5497471564b28eee2d59994578ec7717ffe6f5aa7dfd5d1db4351794e4330` | First-party synthetic tool traces; no separate data licence declared | Local owner-directed training; external model release requires review |
+
+`data/sft/tool_use.jsonl.seed5.bak` is a backup, not a training source. It is
+excluded unless separately registered. The project does not treat arbitrary
+repository documents, chat transcripts, or other repositories as training data.
 
 ## Rules
 
@@ -31,3 +23,7 @@ examples with real records as data is acquired.
    explicit training consent. It is never assumed from product use.
 5. Keep a held-out split that the training job cannot read.
 6. Re-check upstream terms before every public release.
+
+For first-party files, use the repository-relative path as the source URI and
+mark retrieval as not applicable. A local training run is not a public release
+or an independent licence determination.

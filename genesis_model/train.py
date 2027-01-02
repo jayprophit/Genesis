@@ -12,6 +12,7 @@ the same step semantics with sharded data and distributed launch.
 from __future__ import annotations
 
 import json
+import hashlib
 import math
 import random
 import time
@@ -136,6 +137,18 @@ def train(
     tokens_seen = 0
     history: list[dict] = []
     resume_meta = None
+    sft_records: list[dict] = []
+    for path in sft_paths or []:
+        sft_records.extend(read_jsonl(path))
+    if not sft_records:
+        sft_records = demo_sft_records()
+    sft_digest = (
+        corpus_digest([Path(path) for path in sft_paths])
+        if sft_paths
+        else hashlib.sha256(
+            json.dumps(sft_records, ensure_ascii=False, sort_keys=True).encode("utf-8")
+        ).hexdigest()
+    )
 
     # -- corpus -------------------------------------------------------------
     texts: list[str] = []
@@ -189,7 +202,11 @@ def train(
         model = GenesisModel(model_config).to(device)
         model.train()
     else:
-        tokenizer = _build_tokenizer(texts, config.model.vocab_size)
+        tokenizer_texts = [
+            *texts,
+            *(json.dumps(record, ensure_ascii=False, sort_keys=True) for record in sft_records),
+        ]
+        tokenizer = _build_tokenizer(tokenizer_texts, config.model.vocab_size)
         model_config = ModelConfig.from_dict(
             {**config.model.to_dict(), "vocab_size": tokenizer.vocab_size}
         )
@@ -223,12 +240,6 @@ def train(
             tokenizer,
         )
 
-    sft_dataset = None
-    sft_records: list[dict] = []
-    for path in sft_paths or []:
-        sft_records.extend(read_jsonl(path))
-    if not sft_records:
-        sft_records = demo_sft_records()
     candidate = ChatSFTDataset(sft_records, tokenizer, config.seq_len)
     sft_dataset = candidate if len(candidate) else None
 
@@ -357,7 +368,7 @@ def train(
             print(json.dumps(record), flush=True)
 
         if config.save_every and (step + 1) % config.save_every == 0:
-            _save(model, tokenizer, config, out_dir, history, tokens_seen, digest,
+            _save(model, tokenizer, config, out_dir, history, tokens_seen, digest, sft_digest,
                   steps=completed_steps, name=f"step_{step + 1}.pt", optimizer=optimizer)
 
         if config.max_seconds and time.time() - started >= config.max_seconds:
@@ -370,7 +381,7 @@ def train(
             break
 
     checkpoint = _save(
-        model, tokenizer, config, out_dir, history, tokens_seen, digest,
+        model, tokenizer, config, out_dir, history, tokens_seen, digest, sft_digest,
         steps=completed_steps, name=config.checkpoint_name, optimizer=optimizer,
     )
     manifest = {
@@ -393,6 +404,7 @@ def train(
         ),
         "duration_s": round(time.time() - started, 2),
         "corpus_sha256": digest,
+        "sft_sha256": sft_digest,
         "config": asdict(config),
         "history": history,
     }
@@ -402,11 +414,15 @@ def train(
     return manifest
 
 
-def _save(model, tokenizer, config, out_dir, history, tokens_seen, digest, *, steps, name, optimizer):
+def _save(
+    model, tokenizer, config, out_dir, history, tokens_seen, digest, sft_digest,
+    *, steps, name, optimizer,
+):
     meta = CheckpointMeta(
         steps=steps,
         tokens_seen=tokens_seen,
         corpus_sha256=digest,
+        sft_sha256=sft_digest,
         training_history=history,
         notes=config.notes or "Genesis seed training run",
     )

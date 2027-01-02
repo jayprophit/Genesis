@@ -160,6 +160,38 @@ python scripts\local_train.py `
 
 Resume restores the model, tokenizer, optimizer state, step count, token count
 and history. It verifies that the shard and tokenizer match the checkpoint.
+When `--sft` is supplied, its text is included in tokenizer training and its
+SHA-256 is recorded separately in the checkpoint and training manifest.
+
+An experimental ternary path is available for decoder linear layers:
+
+```powershell
+python -m genesis_model.cli train `
+  --preset local_1m `
+  --quantization bitnet_1_58 `
+  --corpus data\local\books `
+  --sft data\sft\tool_use.jsonl `
+  --steps 200 `
+  --out runs\bitnet_local_1m
+```
+
+This uses BitNet-style absmean ternary weights, int8-range activations and a
+straight-through estimator. Master weights and checkpoints remain floating
+point; this is quantization-aware training, not a packed 1.58-bit inference
+runtime. It makes no speed, memory, or quality claim until a matched benchmark
+compares it with the unquantized model on held-out data.
+
+Genesis also includes bounded research simulations for a classical
+state-vector quantum toy, balanced ternary arithmetic, a Floquet-inspired
+spin toy, a LIF neural network, an abstract nano-agent swarm, and a
+superfluid-light-inspired field. These are software models, not quantum or
+nanotechnology hardware, biological brain emulations, or evidence of physical
+time-crystalline or superfluid-light behavior.
+
+The `GenerativeSkills` registry can adapt an existing text backend. It defines
+explicit modalities for image, sound, music, video, 3D, and extensible output,
+but raises a clear unavailable-capability error until a backend is installed
+and registered. No media-generation weights or hosted provider are bundled.
 
 ## 6. Use it
 

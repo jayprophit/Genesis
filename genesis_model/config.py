@@ -41,6 +41,7 @@ class ModelConfig:
     dropout: float = 0.0
     tie_embeddings: bool = True
     norm_eps: float = 1e-6
+    quantization: str = "none"
     # Multimodal is optional. A text-only checkpoint sets vision=None.
     vision: VisionConfig | None = None
 
@@ -51,6 +52,8 @@ class ModelConfig:
             raise ValueError("n_heads must be a multiple of n_kv_heads")
         if self.d_model % 2:
             raise ValueError("d_model must be even for rotary embeddings")
+        if self.quantization not in {"none", "bitnet_1_58"}:
+            raise ValueError("quantization must be 'none' or 'bitnet_1_58'")
 
     @property
     def head_dim(self) -> int:

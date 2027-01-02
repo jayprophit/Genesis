@@ -16,12 +16,14 @@ from __future__ import annotations
 
 import ast
 import copy
+import hashlib
 import json
 import math
 import operator
 import os
 import stat
 import re
+import threading
 import time
 from dataclasses import dataclass, field, replace
 from pathlib import Path
@@ -144,8 +146,46 @@ class ToolSpec:
 class ToolRegistry:
     def __init__(self, tools: Iterable[ToolSpec] | None = None) -> None:
         self._tools: dict[str, ToolSpec] = {}
+        self._audit_lock = threading.RLock()
+        self._audit: list[dict[str, Any]] = []
         for tool in tools or []:
             self.register(tool)
+
+    @property
+    def audit(self) -> list[dict[str, Any]]:
+        with self._audit_lock:
+            return copy.deepcopy(self._audit)
+
+    def verify_audit(self) -> bool:
+        with self._audit_lock:
+            previous = "GENESIS"
+            for entry in self._audit:
+                if entry.get("prev") != previous:
+                    return False
+                body = {key: value for key, value in entry.items() if key != "hash"}
+                try:
+                    digest = hashlib.sha256(canonical(body).encode("utf-8")).hexdigest()
+                except IdentityError:
+                    return False
+                if digest != entry.get("hash"):
+                    return False
+                previous = entry["hash"]
+            return True
+
+    def _record_audit(self, name: Any, result: ToolResult) -> None:
+        safe_name = name if type(name) is str else type(name).__name__
+        with self._audit_lock:
+            entry = {
+                "sequence": len(self._audit) + 1,
+                "timestamp_ns": time.time_ns(),
+                "tool": safe_name,
+                "ok": result.ok,
+                "error_code": result.error_code,
+                "duration_ms": result.duration_ms,
+                "prev": self._audit[-1]["hash"] if self._audit else "GENESIS",
+            }
+            entry["hash"] = hashlib.sha256(canonical(entry).encode("utf-8")).hexdigest()
+            self._audit.append(entry)
 
     @staticmethod
     def _view(tool: ToolSpec) -> ToolSpec:
@@ -205,21 +245,23 @@ class ToolRegistry:
                     raise ToolError("approval_scope_changed", "approval modified the proposed tool or arguments")
             context.assert_workspace()
             output = tool.handler(authorized_arguments, context)
-            return ToolResult(
+            result = ToolResult(
                 name=name, ok=True, output=output,
                 duration_ms=int((time.perf_counter() - started) * 1000),
             )
         except ToolError as exc:
-            return ToolResult(
+            result = ToolResult(
                 name=name, ok=False, error=exc.message, error_code=exc.code,
                 duration_ms=int((time.perf_counter() - started) * 1000),
             )
         except Exception as exc:  # handler bug or unexpected value
-            return ToolResult(
+            result = ToolResult(
                 name=name, ok=False, error=f"{type(exc).__name__}: {exc}",
                 error_code="tool_failed",
                 duration_ms=int((time.perf_counter() - started) * 1000),
             )
+        self._record_audit(name, result)
+        return result
 
 
 # -- schema validation -------------------------------------------------------

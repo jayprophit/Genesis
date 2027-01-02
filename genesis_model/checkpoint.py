@@ -35,6 +35,7 @@ class CheckpointMeta:
     steps: int = 0
     tokens_seen: int = 0
     corpus_sha256: str = ""
+    sft_sha256: str = ""
     training_history: list[dict] = field(default_factory=list)
     notes: str = ""
 
@@ -46,6 +47,7 @@ class CheckpointMeta:
             "steps": self.steps,
             "tokens_seen": self.tokens_seen,
             "corpus_sha256": self.corpus_sha256,
+            "sft_sha256": self.sft_sha256,
             "training_history": self.training_history,
             "notes": self.notes,
         }

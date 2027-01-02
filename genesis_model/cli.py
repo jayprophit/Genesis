@@ -28,6 +28,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     train_p = sub.add_parser("train", help="train a model from random initialisation")
     train_p.add_argument("--preset", choices=sorted(PRESETS), default="tiny")
+    train_p.add_argument(
+        "--quantization",
+        choices=("none", "bitnet_1_58"),
+        default="none",
+        help="optional experimental BitNet-style quantization-aware training",
+    )
     train_p.add_argument("--steps", type=int, default=200)
     train_p.add_argument("--batch-size", type=int, default=4)
     train_p.add_argument("--seq-len", type=int, default=128)
@@ -220,7 +226,10 @@ def main(argv: list[str] | None = None) -> int:
             seed=args.seed,
             shard_path=args.shard,
             tokenizer_path=args.tokenizer,
-            model=PRESETS[args.preset],
+            model=ModelConfig.from_dict({
+                **PRESETS[args.preset].to_dict(),
+                "quantization": args.quantization,
+            }),
         )
         manifest = train(
             config, corpus_paths=args.corpus or None, sft_paths=args.sft or None,

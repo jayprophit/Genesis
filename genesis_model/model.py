@@ -16,8 +16,14 @@ import torch
 from torch import nn
 import torch.nn.functional as F
 
+from .bitnet import BitLinear
 from .config import ModelConfig, VisionConfig
 from .tokenizer import EOS
+
+
+def _decoder_linear(config: ModelConfig, in_features: int, out_features: int) -> nn.Linear:
+    layer = BitLinear if config.quantization == "bitnet_1_58" else nn.Linear
+    return layer(in_features, out_features, bias=False)
 
 
 class RMSNorm(nn.Module):
@@ -92,10 +98,10 @@ class Attention(nn.Module):
         self.n_kv_heads = config.n_kv_heads
         self.head_dim = config.head_dim
         self.dropout = config.dropout
-        self.q_proj = nn.Linear(config.d_model, self.n_heads * self.head_dim, bias=False)
-        self.k_proj = nn.Linear(config.d_model, self.n_kv_heads * self.head_dim, bias=False)
-        self.v_proj = nn.Linear(config.d_model, self.n_kv_heads * self.head_dim, bias=False)
-        self.o_proj = nn.Linear(self.n_heads * self.head_dim, config.d_model, bias=False)
+        self.q_proj = _decoder_linear(config, config.d_model, self.n_heads * self.head_dim)
+        self.k_proj = _decoder_linear(config, config.d_model, self.n_kv_heads * self.head_dim)
+        self.v_proj = _decoder_linear(config, config.d_model, self.n_kv_heads * self.head_dim)
+        self.o_proj = _decoder_linear(config, self.n_heads * self.head_dim, config.d_model)
 
     def forward(
         self,
@@ -145,9 +151,9 @@ class Attention(nn.Module):
 class SwiGLU(nn.Module):
     def __init__(self, config: ModelConfig) -> None:
         super().__init__()
-        self.gate = nn.Linear(config.d_model, config.d_ff, bias=False)
-        self.up = nn.Linear(config.d_model, config.d_ff, bias=False)
-        self.down = nn.Linear(config.d_ff, config.d_model, bias=False)
+        self.gate = _decoder_linear(config, config.d_model, config.d_ff)
+        self.up = _decoder_linear(config, config.d_model, config.d_ff)
+        self.down = _decoder_linear(config, config.d_ff, config.d_model)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         return self.down(F.silu(self.gate(x)) * self.up(x))
