@@ -60,6 +60,30 @@ not training a video foundation model or silently forwarding webcam/microphone
 data to a hosted provider. This is proposed work, not an implemented Genesis
 capability.
 
+## Voice, avatar, and video-agent platforms: ElevenLabs and HeyGen
+
+These references cover production components around an agent—speech
+recognition/synthesis, conversation orchestration, real-time avatar rendering,
+and video-production tools. They are complementary services, not evidence that
+Genesis's underlying model has those capabilities.
+
+| Capability | ElevenLabs | HeyGen / LiveAvatar | Genesis |
+|---|---|---|---|
+| Voice agent runtime | ElevenAgents documents ASR, a selectable/custom LLM, TTS, and a turn-taking model, with workflows, tools, channels, SDKs, testing, analytics, and retention controls. | LiveAvatar's FULL mode can manage the conversation; LITE mode is a media layer for an existing voice agent, with integration paths for other agent stacks. | Genesis has a text request/tool loop, but no speech recognition, speech synthesis, streaming session, or turn-taking controller. |
+| Voice and media generation | ElevenLabs exposes speech-to-text, expressive text-to-speech, and other audio APIs/SDKs; voice cloning is also a product capability and requires a separate consent and abuse review before any Genesis use. | HeyGen provides generated video/avatar products; LiveAvatar documents real-time lip-synced avatar streaming from an agent's audio. | No audio/video generation or vendor media adapter. |
+| Agent workspace and skills | ElevenAgents offers hosted configuration, workflows, integrations, tests, and operational analytics. | HeyGen Computer advertises a workspace for files, memory, avatars, brand assets, reusable video skills, and editing, callable through supported external agents. This is a hosted video-production environment, not Genesis's local workspace. | Local tools are limited to read-only workspace access in remote-provider mode; no video editing, persistent creative workspace, or external skill bridge. |
+| Integration and evidence | Official docs describe LLM-agnostic agent setup and SDK/API surfaces. Product-page performance figures are vendor claims and exclude some application/network latency. | LiveAvatar docs distinguish FULL/LITE modes and show its API/session lifecycle. Website performance, pricing, and scale numbers are vendor claims, not Genesis measurements. | Only the generic non-streaming OpenAI-compatible Chat Completions adapter is implemented; it is not an ElevenLabs or HeyGen integration and does not pass audio/video. |
+
+Build implication: keep **agent reasoning**, **speech I/O**, **avatar/video
+rendering**, and **creative editing** behind separate optional adapters. First
+qualify a simulated turn controller (MOD-13), then define a streaming audio
+contract and cancellation/backpressure behavior. A later ElevenLabs or LiveAvatar
+connector must be explicit, protect keys, disclose every remote media transfer,
+enforce user/likeness consent, track usage cost, and include deterministic mocked
+tests before any paid or live call. HeyGen Computer's hosted workspace/skills
+should be treated as an external tool integration with its own approvals and
+data boundary, not as permission for Genesis to upload repository files.
+
 ## DeepSeek V4-specific comparison
 
 The comparison below separates DeepSeek's **model/API** from its **DeepSeek
@@ -125,6 +149,11 @@ measurements.
 - [Tavus developer documentation](https://docs.tavus.io/sections/introduction)
 - [Nuance Labs overview](https://www.nuancelabs.ai/)
 - [Nuance Labs: Meet Emma and Nuplex Beta API](https://research.nuancelabs.ai/meet-emma-the-first-nuplex-persona)
+- [ElevenLabs voice and agent platform](https://elevenlabs.io/agents)
+- [ElevenAgents architecture, tools, turn-taking, SDKs, and evaluation](https://elevenlabs.io/docs/eleven-agents/overview)
+- [ElevenLabs API overview](https://elevenlabs.io/docs/overview/intro)
+- [HeyGen Computer](https://www.heygen.com/heygen-computer)
+- [LiveAvatar real-time avatar API](https://docs.liveavatar.com/)
 - [DeepSeek API model list and integration overview](https://api-docs.deepseek.com/)
 - [DeepSeek model pricing, version names, context, and feature matrix](https://api-docs.deepseek.com/quick_start/pricing)
 - [DeepSeek structured tool calls](https://api-docs.deepseek.com/guides/tool_calls)

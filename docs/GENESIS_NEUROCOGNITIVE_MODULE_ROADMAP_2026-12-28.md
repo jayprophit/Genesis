@@ -110,3 +110,9 @@ controller or streaming speech/avatar renderer; MOD-13 is a simulated control
 proposal only. Do not collect or transmit microphone, camera, face, or voice
 data without informed consent, a clear retention policy, and a reviewed safety
 boundary. See the [product comparison](./GENESIS_AGENT_COMPARISON.md#face-to-face-audiovisual-interaction-tavus-griffin-and-nuance-labs).
+
+ElevenLabs and HeyGen/LiveAvatar are potential optional infrastructure
+integrations, not required Genesis model components: speech/agent runtime,
+avatar/video rendering, and hosted video-editing workspaces must remain separate
+permissioned plugins. No provider SDK, key, paid call, voice, or avatar asset was
+added or used for this comparison.
