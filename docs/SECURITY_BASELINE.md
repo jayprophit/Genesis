@@ -6,6 +6,10 @@ security certification, legal opinion, or claim of production readiness.
 ## Implemented controls
 
 - Tool calls validate bounded JSON arguments against registered schemas.
+- The native agent instructs the model to treat tool outputs as untrusted data,
+  not instructions or authorization, and stops instead of treating malformed
+  native tool-call markers as an ordinary answer. These are prompt/runtime
+  safeguards, not a guarantee against prompt injection or model misbehavior.
 - Workspace file tools reject paths outside the selected workspace and refuse
   symlinks, special files, and hard-linked files.
 - File writes and network requests require explicit approval; network access is

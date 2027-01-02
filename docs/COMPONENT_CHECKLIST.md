@@ -11,7 +11,7 @@ Status legend: **DONE** (implemented and tested here), **PARTIAL**, **SPEC** (sp
 | C05 | Vision tower | DONE (synthetic) | `genesis_model/model.py` | Real licensed image-text data |
 | C06 | Native tool protocol | DONE | `genesis_model/tools.py` | Constrained JSON decoding |
 | C07 | Native tool registry | DONE | `genesis_model/tools.py` | More tools; OS sandbox |
-| C08 | Agent loop | DONE | `genesis_model/agent.py` | Wire to C++ authority |
+| C08 | Agent loop | DONE | `genesis_model/agent.py` | Add recovery policy, session continuity, and wire to C++ authority |
 | C09 | Training engine | DONE (single device; local presets verified on GTX 1050 Ti; resume) | `genesis_model/train.py`, `scripts/local_train.py` | Distributed launch, sharding |
 | C10 | Checkpoint/registry | DONE | `genesis_model/checkpoint.py` | Replace `MODEL-NONE` after eval |
 | C11 | Inference runtime | PARTIAL | `genesis_model/model.py`, `server.py`, CLI `chat` | Preallocated cache, streaming, batching |
@@ -58,3 +58,8 @@ qualification evidence.
 can be loaded with its exact model state. There is no model-promotion or active
 deployment rollback operation in this repository yet, so operational rollback
 is not qualified.
+
+The agent appends an instruction boundary marking tool results as untrusted and
+stops explicitly when it emits malformed native-call markers; focused tests are
+in `tests/test_agent.py`. See [the agent capability comparison](./GENESIS_AGENT_COMPARISON.md)
+for the broader gap analysis against widely used products.
