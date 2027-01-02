@@ -416,19 +416,7 @@ def http_get(arguments: dict[str, Any], context: ToolContext) -> dict[str, Any]:
     return {"status": response.status, "body": body.decode("utf-8", errors="replace")[:500_000]}
 
 
-def default_registry() -> ToolRegistry:
-    registry = ToolRegistry()
-    registry.register(ToolSpec(
-        name="calculator",
-        description="Evaluate a basic arithmetic expression. Use instead of mental arithmetic.",
-        parameters={
-            "type": "object",
-            "properties": {"expression": {"type": "string", "description": "Arithmetic expression"}},
-            "required": ["expression"],
-            "additionalProperties": False,
-        },
-        handler=calculator,
-    ))
+def _register_workspace_read_tools(registry: ToolRegistry) -> None:
     registry.register(ToolSpec(
         name="list_dir",
         description="List files and directories inside the workspace.",
@@ -451,6 +439,40 @@ def default_registry() -> ToolRegistry:
         handler=read_file,
     ))
     registry.register(ToolSpec(
+        name="search_files",
+        description="Find files by glob pattern inside the workspace.",
+        parameters={
+            "type": "object",
+            "properties": {"pattern": {"type": "string"}, "path": {"type": "string"}},
+            "required": ["pattern"],
+            "additionalProperties": False,
+        },
+        handler=search_files,
+    ))
+
+
+def read_only_registry() -> ToolRegistry:
+    """Workspace retrieval tools only; no write, network, or unrelated tools."""
+    registry = ToolRegistry()
+    _register_workspace_read_tools(registry)
+    return registry
+
+
+def default_registry() -> ToolRegistry:
+    registry = ToolRegistry()
+    registry.register(ToolSpec(
+        name="calculator",
+        description="Evaluate a basic arithmetic expression. Use instead of mental arithmetic.",
+        parameters={
+            "type": "object",
+            "properties": {"expression": {"type": "string", "description": "Arithmetic expression"}},
+            "required": ["expression"],
+            "additionalProperties": False,
+        },
+        handler=calculator,
+    ))
+    _register_workspace_read_tools(registry)
+    registry.register(ToolSpec(
         name="write_file",
         description="Write a UTF-8 text file inside the workspace. Requires approval.",
         parameters={
@@ -462,17 +484,6 @@ def default_registry() -> ToolRegistry:
         handler=write_file,
         risk="high",
         requires_approval=True,
-    ))
-    registry.register(ToolSpec(
-        name="search_files",
-        description="Find files by glob pattern inside the workspace.",
-        parameters={
-            "type": "object",
-            "properties": {"pattern": {"type": "string"}, "path": {"type": "string"}},
-            "required": ["pattern"],
-            "additionalProperties": False,
-        },
-        handler=search_files,
     ))
     registry.register(ToolSpec(
         name="now",

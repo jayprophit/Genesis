@@ -193,6 +193,22 @@ python -m genesis_model.cli agent `
   --task "List the files in this workspace"
 ```
 
+For an already-running local Ollama instance, the agent can instead use an
+already-installed model by name. This mode exposes only workspace list/read/
+search tools and refuses non-loopback Ollama hosts; it does not start a server,
+download a model, write files, or enable network tools:
+
+```powershell
+python -m genesis_model.cli agent `
+  --ollama-model <owner-approved-local-model-name> `
+  --task "Summarize this repository" `
+  --workspace C:\path\to\approved\repository
+```
+
+The owner must approve the model/checkpoint and its license, and explicitly
+select the repository root. Repository contents are used as inference context,
+not training data. This adapter does not provide production HTTP serving.
+
 ## 7. 4 GB memory rules
 
 If CUDA runs out of memory:
