@@ -241,6 +241,29 @@ The owner must approve the model/checkpoint and its license, and explicitly
 select the repository root. Repository contents are used as inference context,
 not training data. This adapter does not provide production HTTP serving.
 
+An OpenAI-compatible Chat Completions provider (including compatible services
+such as DeepSeek) is also available, but unlike the preceding options it sends
+the conversation and workspace tool results to the configured HTTPS provider.
+This path is never selected automatically. Set `GENESIS_API_KEY` from an
+approved secret manager or protected environment, then explicitly select the
+provider model and workspace:
+
+```powershell
+python -m genesis_model.cli agent `
+  --api-compatible-model deepseek-v4-pro `
+  --api-compatible-base-url https://api.deepseek.com `
+  --task "Summarize this repository" `
+  --workspace C:\path\to\approved\repository
+```
+
+The base URL defaults to `https://api.openai.com/v1`. The adapter requires HTTPS,
+does not follow redirects, sends no key in the URL, and never prints the key.
+Remote mode provides the same bounded text/tool-call loop but only the
+read-only workspace tools; shell execution, file writes, image/audio/video
+inputs, and Genesis-native model inference are not provided by this adapter.
+The API key is read only when this mode is explicitly selected. No live provider
+request is made by tests.
+
 ## 7. 4 GB memory rules
 
 If CUDA runs out of memory:

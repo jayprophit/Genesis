@@ -51,15 +51,14 @@ independent benchmark or adoption estimate.
 | Vision | Current Flash docs accept image inputs; the pricing table marks V4 Pro vision unsupported. | Genesis has a synthetic vision path only; no qualified real-image workflow. |
 | Search / retrieval | DeepSeek publishes server-side Search and Fetch APIs and web-tool integration; the current pricing page specifies billing. | Genesis offers workspace file retrieval and opt-in bounded HTTP GET, not a cited web search/fetch service or current web-grounding benchmark. |
 | Coding harness | DeepSeek Harness docs describe a separate preview harness with workspace selection, file edits, command execution, delegation, plans, and permission approval. | Genesis has workspace file tools and approval-gated writes, but no tested command sandbox, plan UI, code-diff/review surface, or comparable multi-worker coding harness. |
-| Runtime/provider | DeepSeek API documents OpenAI- and Anthropic-compatible request formats and streaming. | Genesis has a local PyTorch backend and loopback Ollama adapter; no DeepSeek API adapter. The local-first default is intentionally not an automatic cloud route. |
+| Runtime/provider | DeepSeek API documents OpenAI- and Anthropic-compatible request formats and streaming. | Genesis has local PyTorch, loopback Ollama, and an explicitly selected HTTPS OpenAI-compatible Chat Completions adapter. The remote adapter has mocked protocol tests only; no live DeepSeek integration or provider-specific feature qualification. Local-first remains the default. |
 | Evidence / quality | Vendor docs describe features; they do not supply a directly comparable Genesis-vs-DeepSeek result under one shared protocol. | No same-set, same-harness independent comparison is available. Model quality and agent-harness features must be evaluated separately. |
 
-Genesis should not claim parity because a remote API could be connected. A
-DeepSeek integration would be an explicitly selected hosted backend, not a
-Genesis-native model capability, and would send conversation/tool context to
-that provider. It should only be implemented after the owner approves that
-privacy and local-first trade-off. No API credentials were requested or used for
-this comparison.
+Connecting a remote API does not establish model parity. The generic
+OpenAI-compatible adapter is an explicitly selected hosted backend, not a
+Genesis-native model capability; the user must decide whether to send
+conversation and tool context to the configured provider. No live provider
+request or API credential was used to implement or test the adapter.
 
 ## Practical priority order
 

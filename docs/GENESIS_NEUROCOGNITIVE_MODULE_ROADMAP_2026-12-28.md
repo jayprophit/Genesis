@@ -1,6 +1,6 @@
 # Genesis neurocognitive module / core / plugin roadmap (derived reference)
 
-> **Status: PROPOSED DESIGN ONLY.** Derived 2026-12-28 from the absorbed ChatGPT conversation "Chinese Robotics Platforms" (see `docs/GENESIS_CHINESE_ROBOTICS_PLATFORMS_HANDOFF.md` and the catalogue). Nothing in this document is implemented, tested or verified. The only implementation from this absorption is the crosswalk registry tooling (`genesis_model/crosswalk.py`, `tests/test_crosswalk.py`, builder `scripts/build_crosswalk_registry.py` — builder and generated `registry/NEUROCOGNITIVE_CROSSWALK.json` are kept in the session workspace pending commit).
+> **Status: design reference with partial implementation.** Derived 2026-12-28 from the absorbed ChatGPT conversation "Chinese Robotics Platforms" (see `docs/GENESIS_CHINESE_ROBOTICS_PLATFORMS_HANDOFF.md` and the catalogue). The table distinguishes proposals from limited implementations; a prototype is not a qualified cognitive capability. Crosswalk registry tooling exists (`genesis_model/crosswalk.py`, `tests/test_crosswalk.py`, builder `scripts/build_crosswalk_registry.py`); check repository status for generated artifacts.
 >
 > Use this file together with `registry/NEUROCOGNITIVE_CROSSWALK.json` (produced by `python3 scripts/build_crosswalk_registry.py`) as the reference index: every module below names the crosswalk layers it serves, so `python3 -m genesis_model.crosswalk layer <layer>` lists the biological components it is meant to serve.
 
@@ -46,6 +46,7 @@ Rules carried over from the conversation and from repository policy: proposal !=
 | MOD-09 | Visual/auditory sensor contract | uniform sensor descriptor + event stream for cameras/mics/tactile/IMU; simulated sources first | CORE-04 | senses.eye, senses.ear, senses.human | simulated sensors drive a loop deterministically |
 | MOD-10 | Expression/FACS descriptor | data-only mapping of FACS action units to blendshape names (no renderer, no claim of emotion detection) | — | affect.behaviour | schema validation; unknown AU rejected |
 | MOD-11 | Evidence ledger hook | record every capability claim with evidence level E0–E9 and link to file/commit | CORE-08 | all | registry entry can only move off NOT_IMPLEMENTED with evidence ref |
+| MOD-12 | Bounded belief-space planner | score short action sequences under a spatial stay/move belief; return a proposal only | CORE-04, CORE-08 | cognitive.functions(prediction) | known-obstacle detour, uncertainty costs, invalid transition rejection, and no execution (`world_model/stage97_planner.py`, `tests/test_stage97_planner.py`) |
 
 ## 4. Plugins (optional, replaceable, permissioned)
 
@@ -69,3 +70,32 @@ Rules carried over from the conversation and from repository policy: proposal !=
 7. Plugins PLG-01/PLG-02 behind existing seams; PLG-04/PLG-05 only after licence and safety review.
 
 Every step: stdlib-first, CPU-only, no new paid services, tests runnable with `python3 -m unittest`, and an evidence note added before any entry leaves NOT_IMPLEMENTED.
+
+## 6. JEPA and general-intelligence research status (2027-01-02)
+
+Genesis already has a pure-standard-library Stage 91 JEPA-style grid prototype,
+unseen-transition experiments, multiple predictor variants, an observable-state
+selector, hidden-obstacle spatial belief, and associated evidence/tests. Stage 97
+adds bounded finite-horizon planning over the Stage 96 belief interface. This is
+not a V-JEPA implementation: it has no video encoder, learned temporal visual
+representation, robotic dataset, or V-JEPA-scale training. No third-party model,
+weights, dataset, or code were imported for Stage 97.
+
+Stage 97 returns a short action proposal, expected-cost scores, and a most-likely
+path. It does not execute actions, update memory, guarantee the path, or establish
+real-world safety. Its scope is the synthetic 5x5 grid and the Stage 96 binary
+stay/move belief; its unit tests are mechanism checks, not a held-out planning
+benchmark. General intelligence has no single agreed threshold, and this work
+does not qualify Genesis as AGI.
+
+Research claims should retain their source and experimental boundaries. The
+V-JEPA 2 paper reports pretraining on over one million hours of internet video
+and a small action-conditioned robotics data phase; the V-JEPA 2.1 arXiv record
+shows submission on 2026-03-15 (that is not by itself proof of a separate
+product-release date). LeWorldModel reports about 15M trainable parameters and
+up-to-48x planning speed in its evaluated settings. These are paper-reported
+results, not Genesis targets or directly comparable benchmarks:
+
+- [V-JEPA 2 paper](https://arxiv.org/abs/2506.09985)
+- [V-JEPA 2.1 paper](https://arxiv.org/abs/2603.14482)
+- [LeWorldModel paper](https://arxiv.org/abs/2603.19312)

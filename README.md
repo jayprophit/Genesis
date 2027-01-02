@@ -91,6 +91,7 @@ private key, wallet, or transaction capability is enabled by default.
 
 - `docs/COMPONENT_CHECKLIST.md`, `docs/GENESIS_STATUS.yaml`, `docs/EVIDENCE.md`
 - `docs/GENESIS_AGENT_COMPARISON.md` — current capability comparison, including DeepSeek V4 and documented build gaps
+- `docs/LOCAL_FIRST.md` — local run modes, Ollama, and explicit remote-provider setup
 - `docs/architecture/MASTER_ARCHITECTURE.md`, `docs/architecture/ARCHITECTURE_TREE.md`
 - `docs/scope/COMPLETE_PRODUCT_SCOPE.md`
 - `docs/GENESIS_PROJECT_ASSESSMENT_HANDOFF.md` and other handoffs in `docs/ABSORBED_CHATS_REGISTRY.md`

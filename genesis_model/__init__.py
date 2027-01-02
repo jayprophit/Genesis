@@ -15,6 +15,7 @@ _LAZY = {
     "Tokenizer": "tokenizer",
     "load_checkpoint": "checkpoint", "save_checkpoint": "checkpoint",
     "GenesisAgent": "agent", "GenesisModelBackend": "agent", "ScriptedBackend": "agent",
+    "OpenAICompatibleBackend": "openai_compatible_backend",
     "ToolRegistry": "tools", "ToolSpec": "tools", "ToolContext": "tools",
     "default_registry": "tools", "parse_tool_calls": "tools",
     "TrainConfig": "train", "train": "train",
@@ -26,6 +27,7 @@ __all__ = [
     "GenesisModel", "KVCache", "Tokenizer",
     "load_checkpoint", "save_checkpoint",
     "GenesisAgent", "GenesisModelBackend", "ScriptedBackend",
+    "OpenAICompatibleBackend",
     "ToolRegistry", "ToolSpec", "ToolContext", "default_registry", "parse_tool_calls",
     "TrainConfig", "train", "GenesisRuntime", "Ghost",
 ]
